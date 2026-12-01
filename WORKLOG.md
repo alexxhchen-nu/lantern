@@ -52,7 +52,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   不要自行选定主题系统。
   Wait for PR review. No feature code until Alex approves a first
   OpenSpec feature change. Do not pick a theme system.
-- PR: （推送后填写 / to be filled after the PR is opened）
+- PR: [PR #3](https://github.com/alexxhchen-nu/lantern/pull/3)
 
 ## 2026-12-01 15:39 America/Chicago — 规格驱动开发脚手架 / Spec-driven scaffold
 
