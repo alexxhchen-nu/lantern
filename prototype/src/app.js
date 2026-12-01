@@ -33,7 +33,7 @@ let toastT;function toast(msg){const t=$('#toast');t.replaceChildren(ic('ok'),ms
 /* ===== 状态 ===== */
 const S={groups:structuredClone(GROUPS),feeds:structuredClone(FEEDS),articles:structuredClone(ARTICLES),
  view:{t:'all',id:null},onlyUnread:false,sel:null,pinned:new Set(),
- hub:{base:'https://rsshub.example.com',key:''},size:17};
+ hub:{base:'https://rsshub.botgrove.me',key:''},size:17};
 const feedOf=id=>S.feeds.find(f=>f.id===id);
 const groupOf=id=>S.groups.find(g=>g.id===id);
 const unreadOf=fn=>S.articles.filter(a=>a.unread&&fn(a)).length;
@@ -67,9 +67,9 @@ function resolveHub(input,base,key){
 function validateBase(s){
  const v=(s||'').trim();
  if(!v)return{ok:false,msg:'请填写 RSSHub 实例地址',state:'err'};
- let u;try{u=new URL(v)}catch{return{ok:false,msg:'不是有效网址，例如 https://rsshub.example.com',state:'err'}}
+ let u;try{u=new URL(v)}catch{return{ok:false,msg:'不是有效网址，例如 https://rsshub.botgrove.me',state:'err'}}
  if(!/^https?:$/.test(u.protocol))return{ok:false,msg:'只支持 http:// 或 https:// 开头',state:'err'};
- if((u.pathname!=='/'&&u.pathname!=='')||u.search||u.hash)return{ok:false,msg:'只填站点根地址，不要带路径或参数，例如 https://rsshub.example.com',state:'err'};
+ if((u.pathname!=='/'&&u.pathname!=='')||u.search||u.hash)return{ok:false,msg:'只填站点根地址，不要带路径或参数，例如 https://rsshub.botgrove.me',state:'err'};
  const value=u.origin;
  if(u.protocol==='http:'&&!/^(localhost|127\.|192\.168\.|10\.)/.test(u.hostname))return{ok:true,value,state:'warn',msg:'使用 http 会明文传输 ACCESS_KEY，建议改成 https'};
  return{ok:true,value,state:'ok',msg:'地址格式正确'+(value!==v?'（已规范化为 '+value+'）':'')};

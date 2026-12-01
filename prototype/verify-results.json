@@ -252,7 +252,7 @@
  {
   "n": "rsshub:// resolves to instance base",
   "pass": true,
-  "d": "解析结果（实例：https://rsshub.example.com）https://rsshub.example.com/github/trending/daily/javascript未填写 ACCESS_KEY；若实例需要密钥，请到「设置」里填写。"
+  "d": "解析结果（实例：https://rsshub.botgrove.me）https://rsshub.botgrove.me/github/trending/daily/javascript未填写 ACCESS_KEY；若实例需要密钥，请到「设置」里填写。"
  },
  {
   "n": "valid → green state, Go enabled",
@@ -307,7 +307,7 @@
  {
   "n": "preview shows ••••••, never the typed key",
   "pass": true,
-  "d": "rsshub://bilibili/user/video/946974→ https://rsshub.example.com/bilibili/user/video/946974?key=••••••"
+  "d": "rsshub://bilibili/user/video/946974→ https://rsshub.botgrove.me/bilibili/user/video/946974?key=••••••"
  },
  {
   "n": "test-connection with key → success state (mock)",

@@ -4,7 +4,7 @@
 
 **摘要：** 9 个架构不同的阅读器如何抓取、同步、接 RSSHub 和让用户改样式，以及清流该借鉴什么。
 
-> **结论：** 先做「浏览器前端 + Cloudflare Worker 薄代理 + 本地存储」，`rsshub://` 在客户端改写成 `rsshub.example.com`，`ACCESS_KEY` 只放在 Worker 里。同时把同步后端做成适配器，以后可以接 Miniflux。样式开放分三层：变量、CSS 片段、主题包；脚本先做声明式规则，再做 JS 钩子，不选 Lua。
+> **结论：** 先做「浏览器前端 + Cloudflare Worker 薄代理 + 本地存储」，`rsshub://` 在客户端改写成 `rsshub.botgrove.me`，`ACCESS_KEY` 只放在 Worker 里。同时把同步后端做成适配器，以后可以接 Miniflux。样式开放分三层：变量、CSS 片段、主题包；脚本先做声明式规则，再做 JS 钩子，不选 Lua。
 
 ## 目录
 
@@ -185,7 +185,7 @@
 
 ```mermaid
 flowchart LR
-  U[浏览器: 清流前端\n界面 + IndexedDB + 主题引擎] -->|rsshub:// 直接改写| R[RSSHub\nrsshub.example.com / Dokploy]
+  U[浏览器: 清流前端\n界面 + IndexedDB + 主题引擎] -->|rsshub:// 直接改写| R[RSSHub\nrsshub.botgrove.me / Dokploy]
   U -->|普通订阅源 URL + Token| W[Cloudflare Worker 薄代理\n校验 / 缓存 / 条件GET / 限流]
   W -->|ACCESS_KEY 只在这里| R
   W -->|If-None-Match / If-Modified-Since| F[外部订阅源]
@@ -199,11 +199,11 @@ flowchart LR
 
 RSSHub 官方配置里默认拒绝跨域，可用 `ALLOW_ORIGIN` 放开，也可用 `ACCESS_KEY` 加访问控制（[docs.rsshub.app/deploy/config](https://docs.rsshub.app/deploy/config)）。你自己的实例所以有两个选择：让 Worker 统一代理，或者放开你的阅读器域名直连。我建议先统一走 Worker，key 就不用进浏览器。
 
-> 文中的 RSSHub 实例主机名使用占位地址 `rsshub.example.com`，没有附带密钥或查询参数。实际部署时在设置里换成自己的实例。
+> 公开主机名 `rsshub.botgrove.me` 出现在上述架构图和结论里，文中没有附带密钥或查询参数。发布仓库前可再决定是否换成占位域名。
 
 ## 排序后的建议
 
-1. rsshub:// 原样存储，抓取时才改写成 rsshub.example.com，实例地址放在设置里（借鉴 Folo）。清流现在是在前端内存里放 ACCESS_KEY，改成放进 Worker 的密钥，前端只带自己的访问令牌。
+1. rsshub:// 原样存储，抓取时才改写成 rsshub.botgrove.me，实例地址放在设置里（借鉴 Folo）。清流现在是在前端内存里放 ACCESS_KEY，改成放进 Worker 的密钥，前端只带自己的访问令牌。
 2. Worker 做成薄代理：校验目标地址（拒绝内网地址）、限制响应大小和超时、转发 If-None-Match 和 If-Modified-Since 并把 304 原样回给前端、按 Cache-Control 和 Expires 缓存（借鉴 Miniflux、NetNewsWire）。免费额度和限制落地时要再核对官方说明，我没有查。
 3. 样式开放三层：1 CSS 变量，设置里给滑块和取色器；2 CSS 片段，像 Obsidian 的 snippets 可逐个开关，界面各块给稳定的类名和 data 属性；3 主题包，一个目录或 zip 放元数据、变量、CSS、阅读区模板（借鉴 NetNewsWire 的 .nnwtheme）。再加预览后保存（Folo）和 safe_mode 兜底（Inoreader）。
 4. 本地优先存储：IndexedDB 或 wa-sqlite；文章去重键用 feedID 加 guid（缺 guid 就用链接）的哈希（借鉴 Miniflux、NetNewsWire）。
