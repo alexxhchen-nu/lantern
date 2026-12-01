@@ -19,6 +19,41 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-01 15:44 America/Chicago — 采用 OpenSpec / Adopt OpenSpec
+
+- 作者 / Agent or person: Grok Workhorse（编码代理 / coding agent）
+- 规格 / Spec: 无功能变更（流程迁移，见 ADR-0002）。
+  No feature change (process migration; see ADR-0002).
+- 变更 / What changed:
+  用官方 `@fission-ai/openspec@2.2.0` 初始化仓库（`--scope project
+  --tools claude,cursor,codex`）。删除自制 `specs/`。项目约定写入
+  [`openspec/config.yaml`](openspec/config.yaml)。保留
+  [`docs/adr/`](docs/adr/README.md) 与 [`WORKLOG.md`](WORKLOG.md)，
+  并新增 ADR-0002。更新 README「工作方式」、[`AGENTS.md`](AGENTS.md)、
+  [`CLAUDE.md`](CLAUDE.md) 和 PR 模板。OpenSpec 2.2.0 不改写
+  `AGENTS.md`（无托管块）。主题系统仍为未决，未写功能规格或变更提案。
+  Initialized the repo with official `@fission-ai/openspec@2.2.0`
+  (`--scope project --tools claude,cursor,codex`). Removed the homemade
+  `specs/` tree. Project constraints now live in
+  [`openspec/config.yaml`](openspec/config.yaml). Kept
+  [`docs/adr/`](docs/adr/README.md) and [`WORKLOG.md`](WORKLOG.md), and
+  added ADR-0002. Updated the README "How we work" section,
+  [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), and the PR
+  template. OpenSpec 2.2.0 does not write `AGENTS.md` (no managed
+  block). The theme system remains undecided; no feature spec or change
+  proposal was created.
+- 测试 / Tests run + result:
+  `openspec validate --all`、`openspec list`、相对链接检查、
+  markdownlint、gitleaks。结果见本 PR 描述。
+  `openspec validate --all`, `openspec list`, relative-link check,
+  markdownlint, and gitleaks. Results are in this PR's body.
+- 下一步 / Next steps:
+  等待 PR 审阅。在 Alex 批准第一项 OpenSpec 功能变更之前，不写功能代码。
+  不要自行选定主题系统。
+  Wait for PR review. No feature code until Alex approves a first
+  OpenSpec feature change. Do not pick a theme system.
+- PR: （推送后填写 / to be filled after the PR is opened）
+
 ## 2026-12-01 15:39 America/Chicago — 规格驱动开发脚手架 / Spec-driven scaffold
 
 - 作者 / Agent or person: Grok Workhorse（编码代理 / coding agent）
@@ -27,11 +62,11 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   No feature spec (docs and process scaffold; see the docs-or-process
   exception in [`AGENTS.md`](AGENTS.md)).
 - 变更 / What changed:
-  增加规格模板与说明（[`specs/`](specs/README.md)）、ADR 模板与第一条 ADR
+  增加规格模板与说明（`specs/`）、ADR 模板与第一条 ADR
   （[`docs/adr/`](docs/adr/README.md)）、[`AGENTS.md`](AGENTS.md)、
   [`CLAUDE.md`](CLAUDE.md)、本工作日志、PR 模板，并在 README 中加入「工作方式」。
   主题系统明确列为未决，未做选型或规格。未改动已有 RSSHub 内容。
-  Added spec templates and guide ([`specs/`](specs/README.md)), ADR
+  Added spec templates and guide (`specs/`), ADR
   templates plus ADR-0001 ([`docs/adr/`](docs/adr/README.md)),
   [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), this work log, a PR
   template, and a "How we work" section in the README. The theme system is

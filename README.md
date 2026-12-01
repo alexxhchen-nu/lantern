@@ -19,21 +19,32 @@ Obsidian 的 Lucid 主题。当前仓库里是可点击原型：打开
 
 ## 工作方式 / How we work
 
-本仓库按规格驱动开发：想法 → 在 [`specs/`](specs/) 写规格 → 计划 →
-按验收标准写测试 → 实现 → 验证 → 写工作日志。
+本仓库用 [OpenSpec](https://github.com/Fission-AI/OpenSpec) 做规格驱动开发。
+流程是：探索 → 提案 → 审阅批准 → 应用 → 归档。变更写在
+[`openspec/changes/`](openspec/changes/)；归档后，主规格落在
+[`openspec/specs/`](openspec/specs/)。开始前先读 [`AGENTS.md`](AGENTS.md)。
+没有经过审阅的 OpenSpec 变更不要写功能代码（可先提案，然后停下来等批准）。
+在分支上工作并开 PR，不要推 `main`，不要合并。每次结束前必须在
+[`WORKLOG.md`](WORKLOG.md) 追加一条记录。决策记在 [`docs/adr/`](docs/adr/)。
+文档用中英双语（中文在前，或中英并列）。
 
-开始前先读 [`AGENTS.md`](AGENTS.md) 和相关规格。没有 Approved 规格不要写功能代码
-（可先起草规格，然后停下来等批准）。在分支上工作并开 PR，不要推 `main`，不要合并。
-每次结束前必须在 [`WORKLOG.md`](WORKLOG.md) 追加一条记录。决策记在
-[`docs/adr/`](docs/adr/)。文档用中英双语（中文在前，或中英并列）。
+We use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for spec-driven
+work: explore → propose → review and approve → apply → archive. Changes
+live in [`openspec/changes/`](openspec/changes/); after archive, the source
+of truth is [`openspec/specs/`](openspec/specs/). Read
+[`AGENTS.md`](AGENTS.md) first. No feature code until an OpenSpec change
+has been reviewed (propose, then stop for approval). Work on branches and
+open PRs; never push to `main`, never merge. Append a
+[`WORKLOG.md`](WORKLOG.md) entry before finishing. Record decisions in
+[`docs/adr/`](docs/adr/). Docs are bilingual (Chinese first, or
+side-by-side).
 
-We work spec-driven: idea → spec in [`specs/`](specs/) → plan → tests from
-acceptance criteria → implement → verify → worklog. Read
-[`AGENTS.md`](AGENTS.md) first. No feature code without an Approved spec
-(draft one and stop for approval). Work on branches and open PRs; never
-push to `main`, never merge. Append a [`WORKLOG.md`](WORKLOG.md) entry
-before finishing. Record decisions in [`docs/adr/`](docs/adr/). Docs are
-bilingual (Chinese first, or side-by-side).
+Claude Code 和 Cursor 用 `/openspec-propose`；Codex 用 `$openspec-propose`。
+详见 [OpenSpec 快速入门](https://openspec.dev/docs/quickstart)。
+
+In Claude Code and Cursor, use `/openspec-propose`. In Codex, use
+`$openspec-propose`. See the
+[OpenSpec quickstart](https://openspec.dev/docs/quickstart).
 
 ## Open the prototype
 
@@ -85,8 +96,9 @@ lantern/
   AGENTS.md           Rules for every coding agent (read this first)
   CLAUDE.md           Pointer to AGENTS.md
   WORKLOG.md          Reverse-chronological work log
-  specs/              Feature specs and templates (see specs/README.md)
-  docs/adr/           Architecture Decision Records
+  openspec/           OpenSpec config, specs, and changes
+  .agents/skills/     Official OpenSpec workflow skills
+  docs/adr/           Architecture Decision Records (MADR)
   docs/screenshots/   Prototype screenshots at 1440, 1280, and 1024
   prototype/          Clickable prototype (index.html plus source and checks)
   research/           Mechanism research (9 readers) and raw notes

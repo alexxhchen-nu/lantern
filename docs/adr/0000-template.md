@@ -1,5 +1,14 @@
 # ADR-NNNN：{标题} / ADR-NNNN: {title}
 
+本模板是轻量 [MADR](https://adr.github.io/madr/)。官方完整模板见
+[adr-template.md](
+https://github.com/adr/madr/blob/main/template/adr-template.md)。
+
+This is a light [MADR](https://adr.github.io/madr/) template. Official
+full template:
+[adr-template.md](
+https://github.com/adr/madr/blob/main/template/adr-template.md).
+
 - 状态 / Status: Proposed
 - 日期 / Date: YYYY-MM-DD
 - 决策者 / Deciders: Alex Chen

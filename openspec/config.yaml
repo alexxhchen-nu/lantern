@@ -1,0 +1,41 @@
+schema: spec-driven
+skillsScope: project
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+context: |
+  Lantern is a frosted-glass RSS reader. This repo currently holds a
+  clickable prototype, research notes, and early design drafts — not a
+  production app.
+  Docs and OpenSpec artifacts are bilingual: Chinese first, or Chinese
+  and English side by side. Keep them short.
+  The theme system is undecided. Do not pick or spec a theme system
+  until Alex decides.
+  Work on a branch and open a PR against main. Never push to main,
+  never merge.
+  Tests come from OpenSpec scenarios (WHEN / THEN, with GIVEN / AND
+  when needed). Unverified work is not done.
+  Before finishing a session or a PR, append an entry at the top of
+  WORKLOG.md (America/Chicago date, author, OpenSpec change id, what
+  changed, tests and result, next steps, PR link).
+  Do not commit secrets (.env, tokens, keys, or real credentials).
+  Record significant architecture decisions as ADRs in docs/adr/
+  (MADR-lite; official template at
+  https://github.com/adr/madr/blob/main/template/adr-template.md).
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+operations:
+  apply:
+    guidance:
+      - Derive checks from the change's OpenSpec scenarios (WHEN / THEN).
+      - Append a WORKLOG.md entry before finishing apply work.
+  archive:
+    guidance:
+      - Append a WORKLOG.md entry for the archive, including the change id.
