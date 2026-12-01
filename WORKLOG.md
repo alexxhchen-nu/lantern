@@ -44,7 +44,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   等待 PR 审阅。在 Alex 批准第一条功能规格之前，不写功能代码。不要自行选定主题系统。
   Wait for PR review. No feature code until Alex approves a first feature
   spec. Do not pick a theme system.
-- PR: （推送后填写 / to be filled after the PR is opened）
+- PR: [PR #2](https://github.com/alexxhchen-nu/lantern/pull/2)
 
 ## 2026-12-01 15:33 America/Chicago — 仓库初建与 PR #1 / Initial import and PR #1
 
