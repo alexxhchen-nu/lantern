@@ -1,0 +1,37 @@
+# 架构决策记录 / Architecture Decision Records
+
+本目录用轻量
+[MADR](https://adr.github.io/madr/)
+记录已经做出的架构决策，便于之后的代理和人查阅，而不必翻聊天记录。
+
+This directory records architecture decisions in a light
+[MADR](https://adr.github.io/madr/)
+format, so later agents and people can read them without digging through
+chat.
+
+## 如何新增 / How to add one
+
+1. 复制 [`0000-template.md`](0000-template.md) 为 `NNNN-short-name.md`
+   （四位序号，与规格编号相互独立）。
+2. 填写背景、决策、后果和考虑过的方案。
+3. 状态先用 Proposed；Alex 同意后改为 Accepted。
+4. 在 [`WORKLOG.md`](../../WORKLOG.md) 提到这条 ADR，必要时在相关规格里链接它。
+
+Copy [`0000-template.md`](0000-template.md) to `NNNN-short-name.md`
+(four-digit sequence, independent of spec numbers). Fill in context,
+decision, consequences, and alternatives. Start as Proposed; mark
+Accepted after Alex agrees. Mention the ADR in
+[`WORKLOG.md`](../../WORKLOG.md) and link it from the relevant spec when
+needed.
+
+## 状态 / Status
+
+Proposed、Accepted、Deprecated、Superseded（须指向新 ADR）。
+
+Proposed, Accepted, Deprecated, or Superseded (must point to the new ADR).
+
+## 索引 / Index
+
+| 编号 / ID | 标题 / Title | 状态 / Status |
+| --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | 采用 ADR / Adopt ADRs | Accepted |
