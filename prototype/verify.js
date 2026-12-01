@@ -172,7 +172,7 @@ async function grabContrast(p,label){
  ok('already-subscribed → warning, Go disabled',(await p.textContent('#addMsg')).includes('已经订阅')&&await p.locator('#addGo').isDisabled());
  await p.fill('#addUrl','rsshub://github/trending/daily/javascript');
  const res=await p.textContent('#addRes');
- ok('rsshub:// resolves to instance base',res.includes('https://rsshub.example.com/github/trending/daily/javascript'),res.replace(/\s+/g,' ').slice(0,140));
+ ok('rsshub:// resolves to instance base',res.includes('https://rsshub.botgrove.me/github/trending/daily/javascript'),res.replace(/\s+/g,' ').slice(0,140));
  ok('valid → green state, Go enabled',(await p.locator('#addMsg .msg.ok').count())===1&&!(await p.locator('#addGo').isDisabled()));
  await p.screenshot({path:OUT+'04-add-rsshub-1440.png'});
  await grabContrast(p,'add');
@@ -183,13 +183,13 @@ async function grabContrast(p,label){
  await p.locator('#openSettings').click();
  ok('settings dialog opens',await p.locator('#dSet').evaluate(d=>d.open));
  ok('ACCESS_KEY field is masked (type=password) & empty',(await p.getAttribute('#setKey','type'))==='password'&&(await p.inputValue('#setKey'))==='');
- await p.fill('#setBase','rsshub.example.com');
+ await p.fill('#setBase','rsshub.botgrove.me');
  ok('base without scheme → error',(await p.textContent('#baseMsg')).includes('不是有效网址')&&await p.locator('#setSave').isDisabled());
- await p.fill('#setBase','https://rsshub.example.com/some/path');
+ await p.fill('#setBase','https://rsshub.botgrove.me/some/path');
  ok('base with path → error',(await p.textContent('#baseMsg')).includes('只填站点根地址'));
  await p.fill('#setBase','http://rsshub.example.org');
  ok('base http (remote) → warning',(await p.locator('#baseMsg .msg.warn').count())===1);
- await p.fill('#setBase','https://rsshub.example.com/');
+ await p.fill('#setBase','https://rsshub.botgrove.me/');
  ok('base trailing slash → ok & normalized',(await p.locator('#baseMsg .msg.ok').count())===1&&(await p.textContent('#baseMsg')).includes('已规范化'));
  await p.click('#setTest');await p.waitForTimeout(800);
  ok('test-connection w/o key → warning state',(await p.locator('#testMsg .msg.warn').count())===1);
@@ -202,7 +202,7 @@ async function grabContrast(p,label){
  await p.screenshot({path:OUT+'05-settings-1440.png'});
  await grabContrast(p,'settings');
  await p.click('#setSave');
- ok('settings saved → chip shows host',(await p.textContent('#hubHost'))==='rsshub.example.com');
+ ok('settings saved → chip shows host',(await p.textContent('#hubHost'))==='rsshub.botgrove.me');
  const ls=await p.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage)+document.cookie);
  ok('key not persisted to localStorage/sessionStorage/cookies',!ls.includes('demo-not-a-real-key'),ls.length);
  const domHas=await p.evaluate(()=>document.documentElement.outerHTML.includes('demo-not-a-real-key'));

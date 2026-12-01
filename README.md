@@ -115,10 +115,9 @@ These are not implemented in `prototype/index.html` yet.
 
 ## Flagged for a second look
 
-The prototype uses `https://rsshub.example.com` as the default RSSHub
-instance hostname. That is a placeholder, not a live host — no access key,
-no query parameters. Point Settings at your own RSSHub instance before
-using `rsshub://` routes.
+The prototype uses `https://rsshub.botgrove.me` as the default RSSHub
+instance hostname. That is Alex's public RSSHub instance hostname — no
+access key, no query parameters.
 
 The only key-like string in the tree is the obvious placeholder
 `key=PLACEHOLDER-NOT-A-REAL-KEY` in [`prototype/sample.opml`](prototype/sample.opml),
