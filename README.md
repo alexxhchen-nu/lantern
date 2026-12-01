@@ -17,6 +17,24 @@ Obsidian 的 Lucid 主题。当前仓库里是可点击原型：打开
 文章都是编的示例。界面文案目前仍是中文，产品名在原型里仍显示为「清流」
 （定名前的称呼），文档和仓库名已经改用 Lantern。
 
+## 工作方式 / How we work
+
+本仓库按规格驱动开发：想法 → 在 [`specs/`](specs/) 写规格 → 计划 →
+按验收标准写测试 → 实现 → 验证 → 写工作日志。
+
+开始前先读 [`AGENTS.md`](AGENTS.md) 和相关规格。没有 Approved 规格不要写功能代码
+（可先起草规格，然后停下来等批准）。在分支上工作并开 PR，不要推 `main`，不要合并。
+每次结束前必须在 [`WORKLOG.md`](WORKLOG.md) 追加一条记录。决策记在
+[`docs/adr/`](docs/adr/)。文档用中英双语（中文在前，或中英并列）。
+
+We work spec-driven: idea → spec in [`specs/`](specs/) → plan → tests from
+acceptance criteria → implement → verify → worklog. Read
+[`AGENTS.md`](AGENTS.md) first. No feature code without an Approved spec
+(draft one and stop for approval). Work on branches and open PRs; never
+push to `main`, never merge. Append a [`WORKLOG.md`](WORKLOG.md) entry
+before finishing. Record decisions in [`docs/adr/`](docs/adr/). Docs are
+bilingual (Chinese first, or side-by-side).
+
 ## Open the prototype
 
 Just open [`prototype/index.html`](prototype/index.html) in a desktop browser
@@ -62,10 +80,15 @@ click-through checks and 191 contrast samples at or above 4.5:1. See
 
 ## What's in this repository
 
-```
+```text
 lantern/
-  prototype/          Clickable prototype (index.html plus source and checks)
+  AGENTS.md           Rules for every coding agent (read this first)
+  CLAUDE.md           Pointer to AGENTS.md
+  WORKLOG.md          Reverse-chronological work log
+  specs/              Feature specs and templates (see specs/README.md)
+  docs/adr/           Architecture Decision Records
   docs/screenshots/   Prototype screenshots at 1440, 1280, and 1024
+  prototype/          Clickable prototype (index.html plus source and checks)
   research/           Mechanism research (9 readers) and raw notes
   design/             Earlier Folo × Lucid CSS drafts (our own work)
   LICENSE             MIT, Copyright (c) 2026 Alex Chen

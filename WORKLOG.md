@@ -1,0 +1,77 @@
+# 工作日志 / Work log
+
+最新条目在上。每结束一次工作或每个 PR，都必须在文首追加一条。
+
+Newest first. Append an entry at the top before finishing a session or a PR.
+
+## 条目格式 / Entry format
+
+```text
+## YYYY-MM-DD HH:MM America/Chicago — {短标题 / short title}
+
+- 作者 / Agent or person:
+- 规格 / Spec:
+- 变更 / What changed:
+- 测试 / Tests run + result:
+- 下一步 / Next steps:
+- PR:
+```
+
+---
+
+## 2026-12-01 15:39 America/Chicago — 规格驱动开发脚手架 / Spec-driven scaffold
+
+- 作者 / Agent or person: Grok Workhorse（编码代理 / coding agent）
+- 规格 / Spec: 无功能规格（文档与流程脚手架，见 [`AGENTS.md`](AGENTS.md)
+  中「仅文档或流程变更」）。
+  No feature spec (docs and process scaffold; see the docs-or-process
+  exception in [`AGENTS.md`](AGENTS.md)).
+- 变更 / What changed:
+  增加规格模板与说明（[`specs/`](specs/README.md)）、ADR 模板与第一条 ADR
+  （[`docs/adr/`](docs/adr/README.md)）、[`AGENTS.md`](AGENTS.md)、
+  [`CLAUDE.md`](CLAUDE.md)、本工作日志、PR 模板，并在 README 中加入「工作方式」。
+  主题系统明确列为未决，未做选型或规格。未改动已有 RSSHub 内容。
+  Added spec templates and guide ([`specs/`](specs/README.md)), ADR
+  templates plus ADR-0001 ([`docs/adr/`](docs/adr/README.md)),
+  [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md), this work log, a PR
+  template, and a "How we work" section in the README. The theme system is
+  recorded as an open question; it was not chosen or specified. Existing
+  RSSHub content was left untouched.
+- 测试 / Tests run + result:
+  相对链接解析检查；markdownlint；gitleaks。结果见本 PR 描述。
+  Relative-link check; markdownlint; gitleaks. Results are in this PR's body.
+- 下一步 / Next steps:
+  等待 PR 审阅。在 Alex 批准第一条功能规格之前，不写功能代码。不要自行选定主题系统。
+  Wait for PR review. No feature code until Alex approves a first feature
+  spec. Do not pick a theme system.
+- PR: [PR #2](https://github.com/alexxhchen-nu/lantern/pull/2)
+
+## 2026-12-01 15:33 America/Chicago — 仓库初建与 PR #1 / Initial import and PR #1
+
+- 作者 / Agent or person: Grok Workhorse；Prototype Builder 提供初稿目录。
+  Grok Workhorse, with the initial tree from Prototype Builder.
+- 规格 / Spec: 无（当时尚未建立规格流程）。
+  None (the spec process did not exist yet).
+- 变更 / What changed:
+  2026-12-01 以初始提交 `c2ae1e3` 创建公开仓库
+  [alexxhchen-nu/lantern](https://github.com/alexxhchen-nu/lantern)，
+  包含可点击原型、调研与设计草稿。随后
+  [PR #1](https://github.com/alexxhchen-nu/lantern/pull/1)
+  将默认 RSSHub 主机恢复为 `rsshub.botgrove.me`，并删去 README 里过时的
+  「发布前再决定」句；于 15:33 America/Chicago 合并为 `c8ae628`。
+  On 2026-12-01 the public repo
+  [alexxhchen-nu/lantern](https://github.com/alexxhchen-nu/lantern)
+  was created from initial commit `c2ae1e3` (clickable prototype, research,
+  and design drafts).
+  [PR #1](https://github.com/alexxhchen-nu/lantern/pull/1)
+  then restored the default RSSHub host to `rsshub.botgrove.me` and removed
+  the stale pre-publish decision sentence from the README; it merged at
+  15:33 America/Chicago as `c8ae628`.
+- 测试 / Tests run + result:
+  PR #1 期间用临时修补的 `prototype/verify.js` 跑了 77/77；gitleaks 未发现泄漏。
+  合并后 `main` 为 `c8ae628`。
+  During PR #1, a temporarily patched `prototype/verify.js` ran 77/77;
+  gitleaks found no leaks. After the merge, `main` is `c8ae628`.
+- 下一步 / Next steps: 已完成；后续工作见上一条脚手架。
+  Done; later work is in the scaffold entry above.
+- PR: [PR #1](https://github.com/alexxhchen-nu/lantern/pull/1)（已合并 / merged）
