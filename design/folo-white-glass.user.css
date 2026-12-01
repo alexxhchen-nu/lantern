@@ -1,0 +1,61 @@
+/* ==UserStyle==
+@name         Folo · Lucid 白色毛玻璃
+@namespace    jk-garden
+@version      1.1.0
+@description  Folo 网页版整体白色半透明毛玻璃（Lucid 配色）。只在 Stylus 里用。
+@author       JK 数字花园
+==/UserStyle== */
+
+@-moz-document domain("app.folo.is") {
+  /* 1. 底图：柔和蓝青渐变，毛玻璃才有东西可透 */
+  html[data-theme="light"],
+  html[data-theme="light"] body {
+    background:
+      radial-gradient(1200px 800px at 8% 0%, rgba(61, 143, 230, 0.30), transparent 60%),
+      radial-gradient(1000px 700px at 100% 100%, rgba(78, 205, 196, 0.28), transparent 60%),
+      linear-gradient(135deg, #eef4fb 0%, #e8f1f8 100%) fixed !important;
+  }
+
+  /* 2. 把 Folo 的不透明底色变量改成半透明白 */
+  html[data-theme="light"] {
+    --fo-background: rgba(255, 255, 255, 0.42) !important;
+    --fo-text-primary: 216 57% 15%;
+  }
+
+  html[data-theme="light"] #root,
+  html[data-theme="light"] #root > div {
+    background: transparent !important;
+  }
+
+  /* 3. 主区、列表、文章：半透明白玻璃 */
+  html[data-theme="light"] [class*="bg-background"],
+  html[data-theme="light"] [class*="bg-theme-background"],
+  html[data-theme="light"] [class*="bg-white"],
+  html[data-theme="light"] [class*="bg-zinc-50"],
+  html[data-theme="light"] [class*="bg-native"],
+  html[data-theme="light"] [class*="bg-material"],
+  html[data-theme="light"] main {
+    background-color: rgba(255, 255, 255, 0.42) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+            backdrop-filter: blur(24px) saturate(1.6);
+  }
+
+  /* 4. 侧栏：更通透一点 */
+  html[data-theme="light"] [class*="bg-sidebar"] {
+    background-color: rgba(255, 255, 255, 0.30) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+            backdrop-filter: blur(28px) saturate(1.7);
+    border-right: 1px solid rgba(255, 255, 255, 0.70) !important;
+  }
+
+  /* 5. 弹窗和菜单：白玻璃卡片 */
+  html[data-theme="light"] [role="dialog"],
+  html[data-theme="light"] [role="menu"] {
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+            backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    border-radius: 9px;
+    box-shadow: 0 6px 22px rgba(20, 18, 14, 0.10);
+  }
+}

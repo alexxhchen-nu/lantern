@@ -1,0 +1,77 @@
+/* =================================================================
+   SECTION A — official Custom CSS (article Shadow DOM only)
+   Safe to paste into Settings → Appearance → Custom CSS.
+   ================================================================= */
+
+#shadow-html {
+  /* Lucid body / heading / code fonts */
+  --lucid-font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --lucid-font-heading: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --lucid-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Lucid dark-first palette (theme.css :root dark tokens) */
+  --lucid-accent: #3d8fe6;
+  --lucid-accent-2: #4ecdc4;
+  --lucid-accent-rgb: 61, 143, 230;
+  --lucid-italic: #4ecdc4;
+  --lucid-radius: 9px;
+  --lucid-border: color-mix(in srgb, currentColor 16%, transparent);
+  --lucid-shadow-card: 0 6px 22px rgba(0, 0, 0, 0.40);
+
+  font-family: var(--lucid-font-body);
+}
+
+#shadow-html[data-theme="light"] {
+  --lucid-italic: #0d7d72;
+  --lucid-shadow-card: 0 6px 22px rgba(20, 18, 14, 0.10);
+}
+
+/* Light: white translucent frosted glass for blocks */
+#shadow-html[data-theme="light"] pre,
+#shadow-html[data-theme="light"] blockquote {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.70) !important;
+  box-shadow: 0 6px 22px rgba(20, 18, 14, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.80) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+          backdrop-filter: blur(22px) saturate(1.6);
+}
+
+#shadow-html a {
+  color: var(--lucid-accent);
+}
+
+#shadow-html em,
+#shadow-html i {
+  color: var(--lucid-italic);
+}
+
+#shadow-html h1,
+#shadow-html h2,
+#shadow-html h3 {
+  font-family: var(--lucid-font-heading);
+  letter-spacing: -0.01em;
+}
+
+#shadow-html pre,
+#shadow-html code {
+  font-family: var(--lucid-font-mono);
+}
+
+#shadow-html pre,
+#shadow-html blockquote {
+  /* Lucid infobox frost: blur(22px) saturate(1.6), 60% pane + tint.
+     Token --mwg-card-blur exists in Lucid (16px in CSS, Style Settings
+     default 24px) but v2.0.0 card skins no longer use it; only the
+     infobox still has a real backdrop-filter. */
+  background: color-mix(in srgb, var(--lucid-accent) 8%, transparent);
+  border: 1px solid var(--lucid-border);
+  border-radius: var(--lucid-radius);
+  box-shadow: var(--lucid-shadow-card);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+          backdrop-filter: blur(22px) saturate(1.6);
+}
+
+#shadow-html ::selection {
+  background: color-mix(in srgb, var(--lucid-accent) 14%, transparent);
+}
+

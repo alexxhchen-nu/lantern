@@ -1,0 +1,88 @@
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="app" id="app">
+  <nav class="pane glass" aria-label="订阅源" id="side">
+    <div class="brand"><span class="logo" id="logo"></span>清流<small>原型</small></div>
+    <div class="scroll" id="sideScroll"></div>
+    <div class="side-foot">
+      <button class="navbtn" id="openSettings" style="margin:0;width:100%"><span id="icoSet"></span><span class="lbl">设置</span><span class="chip" id="hubChip"><span class="dot"></span><span id="hubHost"></span></span></button>
+    </div>
+  </nav>
+  <section class="pane glass" aria-label="文章列表" id="tl">
+    <div class="thead">
+      <h2 id="tlTitle"></h2>
+      <div class="sub" id="tlSub"></div>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="筛选">
+          <button id="fAll" aria-pressed="true">全部</button><button id="fUnread" aria-pressed="false">仅未读</button>
+        </div>
+        <span class="grow"></span>
+        <button class="btn sm" id="markAll"><span id="icoCheck"></span>全部标为已读</button>
+      </div>
+    </div>
+    <div class="scroll" id="tlScroll"><ul class="list" id="list" aria-label="文章"></ul></div>
+    <div class="hint"><span><kbd>j</kbd> 下一篇</span><span><kbd>k</kbd> 上一篇</span><span><kbd>s</kbd> 星标</span><span><kbd>m</kbd> 已读/未读</span></div>
+  </section>
+  <main class="pane glass" aria-label="阅读" id="rd">
+    <div class="rtool" id="rtool"></div>
+    <div class="article" id="article" tabindex="-1"></div>
+  </main>
+</div>
+
+<!-- 添加订阅 -->
+<dialog class="dlg" id="dAdd" aria-labelledby="addT">
+  <div class="dh"><h3 id="addT">添加订阅</h3><button class="ibtn" data-close aria-label="关闭"></button></div>
+  <div class="db">
+    <label class="fl" for="addUrl">订阅地址</label>
+    <input class="in mono" id="addUrl" autocomplete="off" spellcheck="false" placeholder="https://example.com/feed.xml 或 rsshub://bilibili/user/video/946974" aria-describedby="addMsg addRes">
+    <div class="help">支持普通 RSS / Atom 地址，以及 <code>rsshub://路由</code> 简写。</div>
+    <div id="addMsg" role="status" aria-live="polite"></div>
+    <div id="addRes"></div>
+    <label class="fl" for="addGroup">放入分组</label>
+    <select class="in" id="addGroup"></select>
+    <input class="in" id="addNewGroup" placeholder="新分组名称" hidden style="margin-top:8px" aria-label="新分组名称">
+  </div>
+  <div class="df"><span class="note" id="addNote">演示版不会真的联网检测</span><button class="btn" data-close>取消</button><button class="btn pri" id="addGo" disabled>检测并添加</button></div>
+</dialog>
+
+<!-- 导入 OPML -->
+<dialog class="dlg wide" id="dOpml" aria-labelledby="opT">
+  <div class="dh"><h3 id="opT">导入 OPML</h3><button class="ibtn" data-close aria-label="关闭"></button></div>
+  <div class="db">
+    <div id="opDrop">
+      <label class="drop" id="dropZone" for="opFile">
+        <span class="big" id="icoUp"></span>
+        <strong>拖入 .opml 文件，或点击选择</strong>
+        <span class="help" style="margin:0">文件只在浏览器里解析，不会上传。</span>
+        <input type="file" id="opFile" accept=".opml,.xml,text/xml,application/xml" class="sr">
+      </label>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn sm" id="opSample">试用内置示例（同 sample.opml）</button><span class="help" style="margin:0">含 2 个已存在的订阅，用来演示去重。</span></div>
+    </div>
+    <div id="opErr" role="alert"></div>
+    <div id="opPrev" hidden>
+      <div class="sum" id="opSum"></div>
+      <div id="opNotice"></div>
+      <div class="tree" id="opTree"></div>
+    </div>
+  </div>
+  <div class="df"><span class="note" id="opFileName"></span><button class="btn" id="opBack" hidden>重新选择</button><button class="btn" data-close>取消</button><button class="btn pri" id="opGo" disabled>导入</button></div>
+</dialog>
+
+<!-- 设置 -->
+<dialog class="dlg" id="dSet" aria-labelledby="setT">
+  <div class="dh"><h3 id="setT">设置 · RSSHub</h3><button class="ibtn" data-close aria-label="关闭"></button></div>
+  <div class="db">
+    <label class="fl" for="setBase">RSSHub 实例地址</label>
+    <input class="in mono" id="setBase" autocomplete="off" spellcheck="false" placeholder="https://rsshub.example.com" aria-describedby="baseMsg">
+    <div id="baseMsg" role="status" aria-live="polite"></div>
+    <label class="fl" for="setKey">ACCESS_KEY</label>
+    <div class="irow"><input class="in mono" id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴你的 ACCESS_KEY（演示版不保存、不发送）" aria-describedby="keyHelp"><button class="btn" id="keyEye" type="button" aria-pressed="false" aria-label="显示密钥"></button></div>
+    <div class="help" id="keyHelp">仅保存在当前页面内存里，刷新即清空；不会写入 localStorage，也不会出现在下面的预览中。</div>
+    <label class="fl">解析预览</label>
+    <div class="resolved" id="setPrev"></div>
+    <div id="testMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="df"><button class="btn" id="setTest" style="margin-right:auto">测试连接（演示）</button><button class="btn" data-close>取消</button><button class="btn pri" id="setSave">保存</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

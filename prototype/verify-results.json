@@ -1,0 +1,387 @@
+[
+ {
+  "n": "backdrop-filter supported in Chromium",
+  "pass": true,
+  "d": "\"blur(22px) saturate(1.6)\""
+ },
+ {
+  "n": "all 3 panes have blur+saturate applied",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "glass is translucent (alpha<1)",
+  "pass": true,
+  "d": "rgba(255, 255, 255, 0.55)"
+ },
+ {
+  "n": "@supports-not fallback rule present",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "timeline starts at 全部文章",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "smart views exist: 全部/未读/星标",
+  "pass": true,
+  "d": "unread=14"
+ },
+ {
+  "n": "group expanded initially",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "group collapses (aria-expanded=false, list hidden)",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "group re-expands",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "collapsed-by-default group (中文播客精读) can expand",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "select feed → title",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "feed view lists only that feed",
+  "pass": true,
+  "d": "2"
+ },
+ {
+  "n": "feed URL in subtitle",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "select group → title",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "group view lists group feeds",
+  "pass": true,
+  "d": "5"
+ },
+ {
+  "n": "open article shows h1 in reader",
+  "pass": true,
+  "d": "潮流周刊（示例）第 128 期：终端工具、设计灵感与一本好书"
+ },
+ {
+  "n": "opening marks it read (dot removed)",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "group unread count decremented",
+  "pass": true,
+  "d": "4→3"
+ },
+ {
+  "n": "「打开原文」link present with rel=noopener",
+  "pass": true,
+  "d": "https://weekly.tw93.fun/"
+ },
+ {
+  "n": "reading typography",
+  "pass": true,
+  "d": "17px / lh 33.15px"
+ },
+ {
+  "n": "star toggles (aria-pressed)",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "star count in sidebar =3",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "星标 view lists starred",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "mark unread works",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "mark read works",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "仅未读 filter hides read items",
+  "pass": true,
+  "d": "13"
+ },
+ {
+  "n": "全部 filter restores",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "j → next, j → next, k → prev",
+  "pass": true,
+  "d": "把零散的笔记，整|海外开发者圈这周|把零散的笔记，整"
+ },
+ {
+  "n": "s toggles star",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "m toggles read state",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "全部标为已读 clears group unread",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "OPML dialog opens",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "invalid OPML → error state",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "OPML without feeds → error state",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "OPML preview: 4 groups / 11 feeds / 4 rsshub / 2 dup",
+  "pass": true,
+  "d": "4 个分组11 个订阅源4 个 rsshub://2 个已存在（跳过）"
+ },
+ {
+  "n": "secret-like key param scrubbed + notice shown",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "duplicates are disabled & tagged",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "confirm button shows count (9)",
+  "pass": true,
+  "d": "导入 9 个订阅源"
+ },
+ {
+  "n": "unchecking a feed lowers the count (8)",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "import adds 8 feeds",
+  "pass": true,
+  "d": "18→26"
+ },
+ {
+  "n": "import adds 3 new groups (Bilibili/科技媒体/未分组), merges 中文博客",
+  "pass": true,
+  "d": "乔木网站,中文博客,微信公众号,中文播客精读,RSSHub（自建）,Bilibili 科技（rsshub://）,科技媒体,未分组"
+ },
+ {
+  "n": "no key leaked into stored URLs",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "imported rsshub:// feed visible in sidebar",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "imported feed with no articles → empty state",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "add dialog opens & Go disabled when empty",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "rsshub:// (no route) → error + aria-invalid",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "rsshub:// with space → error",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "unsupported scheme → error",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "namespace-only route → warning but allowed",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "already-subscribed → warning, Go disabled",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "rsshub:// resolves to instance base",
+  "pass": true,
+  "d": "解析结果（实例：https://rsshub.example.com）https://rsshub.example.com/github/trending/daily/javascript未填写 ACCESS_KEY；若实例需要密钥，请到「设置」里填写。"
+ },
+ {
+  "n": "valid → green state, Go enabled",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "add → feed appears and is selected",
+  "pass": true,
+  "d": "RSSHub · github/trending/daily"
+ },
+ {
+  "n": "settings dialog opens",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "ACCESS_KEY field is masked (type=password) & empty",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "base without scheme → error",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "base with path → error",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "base http (remote) → warning",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "base trailing slash → ok & normalized",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "test-connection w/o key → warning state",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "key field still masked after typing",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "preview shows ••••••, never the typed key",
+  "pass": true,
+  "d": "rsshub://bilibili/user/video/946974→ https://rsshub.example.com/bilibili/user/video/946974?key=••••••"
+ },
+ {
+  "n": "test-connection with key → success state (mock)",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "settings saved → chip shows host",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "key not persisted to localStorage/sessionStorage/cookies",
+  "pass": true,
+  "d": "4"
+ },
+ {
+  "n": "key not present in DOM as text",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "Esc closes dialog and returns focus to trigger",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "add preview shows masked key marker after settings",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "focus-visible outline on keyboard focus",
+  "pass": true,
+  "d": "solid 2px"
+ },
+ {
+  "n": "no external requests (all requests same-origin)",
+  "pass": true,
+  "d": "1 requests"
+ },
+ {
+  "n": "no console errors / page errors",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "no CSP violations",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "1440: no console errors",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "1280: no console errors",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "1024: no horizontal overflow",
+  "pass": true,
+  "d": "{\"sw\":1024,\"cw\":1024,\"panes\":[216,316,444]}"
+ },
+ {
+  "n": "1024: no console errors",
+  "pass": true,
+  "d": ""
+ },
+ {
+  "n": "file:// works offline (OPML built-in sample parses, no errors)",
+  "pass": true,
+  "d": ""
+ }
+]

@@ -1,0 +1,57 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!.gitkeep
+credentials.json
+secrets/
+
+# Dependencies and caches
+node_modules/
+.cache/
+.npm/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+coverage/
+.nyc_output/
+
+# Build outputs we can regenerate
+# (keep the checked-in single-file prototype)
+dist/
+build/
+out/
+target/
+
+# Third-party binaries and extracted apps — never commit these
+*.asar
+*.deb
+*.dmg
+*.exe
+*.dll
+*.app
+*.app/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.pak
+*.bin
+*.dat
+
+# Logs
+*.log

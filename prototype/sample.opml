@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>清流演示：示例订阅（sample.opml）</title>
+    <docs>http://opml.org/spec2.opml</docs>
+  </head>
+  <body>
+    <outline text="Bilibili 科技（rsshub://）" title="Bilibili 科技（rsshub://）">
+      <outline type="rss" text="老师好我叫何同学" title="老师好我叫何同学" xmlUrl="rsshub://bilibili/user/video/163637592" htmlUrl="https://space.bilibili.com/163637592" />
+      <outline type="rss" text="科技美学" title="科技美学" xmlUrl="rsshub://bilibili/user/video/3766866" htmlUrl="https://space.bilibili.com/3766866" />
+      <outline type="rss" text="程序员鱼皮" title="程序员鱼皮" xmlUrl="rsshub://bilibili/user/video/12890453" htmlUrl="https://space.bilibili.com/12890453" />
+      <outline type="rss" text="稚晖君" title="稚晖君" xmlUrl="rsshub://bilibili/user/video/20259914?key=PLACEHOLDER-NOT-A-REAL-KEY" htmlUrl="https://space.bilibili.com/20259914" />
+    </outline>
+    <outline text="科技媒体" title="科技媒体">
+      <outline type="rss" text="少数派" title="少数派" xmlUrl="https://sspai.com/feed" htmlUrl="https://sspai.com/" />
+      <outline type="rss" text="36氪" title="36氪" xmlUrl="https://36kr.com/feed" htmlUrl="https://36kr.com/" />
+      <outline type="rss" text="爱范儿" title="爱范儿" xmlUrl="https://www.ifanr.com/feed" htmlUrl="https://www.ifanr.com/" />
+    </outline>
+    <outline text="中文博客" title="中文博客">
+      <outline type="rss" text="潮流周刊 · Tw93" title="潮流周刊 · Tw93" xmlUrl="https://weekly.tw93.fun/rss.xml" htmlUrl="https://weekly.tw93.fun/" />
+      <outline type="rss" text="阮一峰的网络日志" title="阮一峰的网络日志" xmlUrl="https://www.ruanyifeng.com/blog/atom.xml" htmlUrl="https://www.ruanyifeng.com/blog/" />
+      <outline type="rss" text="张鑫旭的技术作品" title="张鑫旭的技术作品" xmlUrl="https://www.zhangxinxu.com/wordpress/feed/" htmlUrl="https://www.zhangxinxu.com/" />
+    </outline>
+    <outline type="rss" text="不在任何分组的订阅" title="不在任何分组的订阅" xmlUrl="https://reorx.com/feed.xml" htmlUrl="https://reorx.com/" />
+  </body>
+</opml>

@@ -1,0 +1,138 @@
+/* lucid-glass.css
+ *
+ * Draft: Lucid-inspired frosted-glass styles for Folo (RSSNext/Folo, branch dev).
+ * Written 2026-11-30 (America/Chicago). Not installed into any Folo account.
+ *
+ * Color / blur tokens are taken from the official Lucid Obsidian theme
+ * (bsbbera/lucid-obsidian v2.0.0, MIT):
+ *   https://github.com/bsbbera/lucid-obsidian
+ *   https://community.obsidian.md/themes/lucid
+ * This file does not copy Lucid's Obsidian selectors.
+ *
+ * Folo selectors and CSS variables were checked against:
+ *   packages/internal/components/assets/colors.css
+ *   packages/internal/shared/src/settings/interface.ts
+ *   apps/desktop/layer/renderer/src/modules/entry-content/components/layouts/ArticleLayout.tsx
+ *   apps/desktop/layer/renderer/src/components/common/ShadowDOM.tsx
+ *   locales/settings/en.json  (appearance.custom_css.description)
+ *   locales/settings/zh-CN.json
+ *
+ * ============================================================
+ * HOW TO USE
+ * ============================================================
+ *
+ * A) Official path (desktop app and app.folo.is):
+ *    Settings → Appearance → Custom CSS → Edit, paste SECTION A only, Save.
+ *    Official copy says this CSS is "for content" / "用于条目内容".
+ *    In source it is injected only inside the article Shadow DOM
+ *    (#shadow-html), so it will not restyle the sidebar, timeline, or
+ *    window chrome. Social / video / picture layouts were not found
+ *    applying customCSS.
+ *
+ * B) Unofficial path (browser Stylus etc., web app only):
+ *    Paste SECTION A + SECTION B into a userstyle for https://app.folo.is.
+ *    Does not apply to the desktop Electron app or to iOS/Android.
+ *    Must be reinstalled on each browser / computer. Folo updates may
+ *    break class-based rules; variable overrides are more stable.
+ *
+ * Do not expect backdrop-filter on the sidebar to look like macOS
+ * vibrancy in the browser: there is no transparent window behind it.
+ * Real window glass on macOS is already built into the desktop app
+ * (vibrancy: "sidebar") when "Opaque Sidebars" is off.
+ */
+
+/* =================================================================
+   SECTION A — official Custom CSS (article Shadow DOM only)
+   Safe to paste into Settings → Appearance → Custom CSS.
+   ================================================================= */
+
+#shadow-html {
+  /* Lucid body / heading / code fonts */
+  --lucid-font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --lucid-font-heading: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --lucid-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Lucid dark-first palette (theme.css :root dark tokens) */
+  --lucid-accent: #3d8fe6;
+  --lucid-accent-2: #4ecdc4;
+  --lucid-accent-rgb: 61, 143, 230;
+  --lucid-italic: #4ecdc4;
+  --lucid-radius: 9px;
+  --lucid-border: color-mix(in srgb, currentColor 16%, transparent);
+  --lucid-shadow-card: 0 6px 22px rgba(0, 0, 0, 0.40);
+
+  font-family: var(--lucid-font-body);
+}
+
+#shadow-html[data-theme="light"] {
+  --lucid-italic: #0d7d72;
+  --lucid-shadow-card: 0 6px 22px rgba(20, 18, 14, 0.10);
+}
+
+#shadow-html a {
+  color: var(--lucid-accent);
+}
+
+#shadow-html em,
+#shadow-html i {
+  color: var(--lucid-italic);
+}
+
+#shadow-html h1,
+#shadow-html h2,
+#shadow-html h3 {
+  font-family: var(--lucid-font-heading);
+  letter-spacing: -0.01em;
+}
+
+#shadow-html pre,
+#shadow-html code {
+  font-family: var(--lucid-font-mono);
+}
+
+#shadow-html pre,
+#shadow-html blockquote {
+  /* Lucid infobox frost: blur(22px) saturate(1.6), 60% pane + tint.
+     Token --mwg-card-blur exists in Lucid (16px in CSS, Style Settings
+     default 24px) but v2.0.0 card skins no longer use it; only the
+     infobox still has a real backdrop-filter. */
+  background: color-mix(in srgb, var(--lucid-accent) 8%, transparent);
+  border: 1px solid var(--lucid-border);
+  border-radius: var(--lucid-radius);
+  box-shadow: var(--lucid-shadow-card);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+          backdrop-filter: blur(22px) saturate(1.6);
+}
+
+#shadow-html ::selection {
+  background: color-mix(in srgb, var(--lucid-accent) 14%, transparent);
+}
+
+/* =================================================================
+   SECTION B — unofficial chrome (NOT applied by official Custom CSS)
+   Use only via Stylus (or a fork that injects CSS into document.head).
+   Selectors below are Folo CSS variables / attributes verified in source.
+   ================================================================= */
+
+/* Uncomment this whole block only in Stylus / a global inject. */
+
+/*
+html[data-theme="dark"] {
+  // Lucid dark chrome: near-black surfaces, white text, blue accent
+  --fo-text-primary: 0 0% 100%;
+  --fo-sidebar: 220 21% 6%;
+  --fo-sidebar-active: 220 16% 10%;
+}
+
+html[data-theme="light"] {
+  --fo-text-primary: 216 57% 15%;
+  --fo-sidebar: 210 33% 95%;
+  --fo-sidebar-active: 210 20% 90%;
+}
+
+.bg-sidebar {
+  background-color: hsl(var(--fo-sidebar) / 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+          backdrop-filter: blur(22px) saturate(1.6);
+}
+*/
