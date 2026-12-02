@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lantern-proxy",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-02",
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:5173"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

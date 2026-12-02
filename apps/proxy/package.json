@@ -1,0 +1,21 @@
+{
+  "name": "@lantern/proxy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@lantern/protocol": "workspace:*",
+    "hono": "^4.7.6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250408.0",
+    "wrangler": "^4.10.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "typecheck": "tsc -b",
+    "build": "tsc -b",
+    "test": "vitest run"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "lantern-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "typecheck": "tsc -b",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "dev:web": "pnpm --filter @lantern/web dev",
+    "dev:proxy": "pnpm --filter @lantern/proxy dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
