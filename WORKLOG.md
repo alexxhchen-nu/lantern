@@ -34,7 +34,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   待 PR 合并后切实现分支执行 `stage1-web-reader-ui` 全部 13 项前端开发与场景测试任务。
   Implement `stage1-web-reader-ui` after PR review and merge.
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#9](https://github.com/alexxhchen-nu/lantern/pull/9)
 
 ## 2026-12-02 16:30 America/Chicago — 提案 Stage 1 前端阅读器主界面 / Propose Stage 1 Web Reader UI
 
