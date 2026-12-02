@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   推送 `adr-theme-and-design-system` 开 PR；合并后可进入中英混排字体专题或用 OpenSpec 起草阶段 1 首条功能变更提案。
   Push `adr-theme-and-design-system` and open a PR; after merge, run the typography pass or propose the first Stage 1 OpenSpec change.
-- PR: 待推送开 PR / Ready to push and open PR
+- PR: [PR #5](https://github.com/alexxhchen-nu/lantern/pull/5)
 
 ## 2026-12-02 11:26 America/Chicago — 阶段 1 技术栈与模块化骨架 ADR（已批准 + C4 架构图）/ Stage 1 modular tech stack ADR (Accepted + C4)
 
