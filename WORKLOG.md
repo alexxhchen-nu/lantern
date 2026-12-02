@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   等 Alex 审阅批准 `stage1-web-reader-ui` 后进入 OpenSpec apply 实现阶段；期间可继续在 Mobbin 深挖清空态、命令面板与侧栏分组参考。
   Await Alex's review and approval of `stage1-web-reader-ui`, then implement via `openspec-apply-change`.
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#8](https://github.com/alexxhchen-nu/lantern/pull/8)
 
 ## 2026-12-02 15:12 America/Chicago — 沉淀品牌哲学、视觉调研与设计规范治理 / Brand philosophy, visual moodboards & DESIGN.md governance
 
