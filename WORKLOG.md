@@ -36,7 +36,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   生成 3 版融合纸本水彩与「一灯一世界」DNA 的 Lantern 原创视觉图，并在 PR 合并后起草前端主界面 OpenSpec 提案 `stage1-web-reader-ui`。
   Generate 3 final original Lantern editorial visuals and propose `stage1-web-reader-ui` after PR review.
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#7](https://github.com/alexxhchen-nu/lantern/pull/7)
 - PR: 本地草稿，尚未推送 / Local draft, not pushed yet
 
 ## 2026-12-02 13:31 America/Chicago — 阶段 1 Monorepo 骨架 OpenSpec 提案与实现 / Stage 1 monorepo scaffold proposed & implemented
