@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 12:12 America/Chicago — 主题系统与设计系统落盘（ADR-0004 + DESIGN.md）/ Theme & Design System (ADR-0004 + DESIGN.md)
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已拍板定案。
+- 规格 / Spec: 无功能规格（架构决策与设计规范文档，见 [`AGENTS.md`](AGENTS.md) 中「仅文档或流程变更」）。
+  No feature spec (architecture decision & design spec; see the docs-or-process exception in [`AGENTS.md`](AGENTS.md)).
+- 变更 / What changed:
+  在分支 `adr-theme-and-design-system` 新增 [`docs/adr/0004-theme-and-design-system.md`](docs/adr/0004-theme-and-design-system.md)（状态 Accepted）、按 `VoltAgent/awesome-design-md` 规范编写的 [`DESIGN.md`](DESIGN.md)、[`PRODUCT.md`](PRODUCT.md)（通过 `/impeccable init` 确立 `adaptive` 全平台与双层用户定位）以及 `.impeccable/config.json`（`buildPath: comp`）。确立三层递进主题架构、Obsidian 全界面开放、象牙白 `#fffef8` 加 DailyArt 现代画册平衡、Web 端采用 Tailwind CSS v4 + `shadcn/ui` 底座叠加 `glisse` 液态玻璃组件，以及通过 `/impeccable typeset` 核验的「现代画报混搭」中英混排字体系统。同步修订 [`docs/adr/0003-stage1-tech-stack.md`](docs/adr/0003-stage1-tech-stack.md) 并更新 [`docs/adr/README.md`](docs/adr/README.md)、[`AGENTS.md`](AGENTS.md) 与 [`openspec/config.yaml`](openspec/config.yaml)。
+  Added accepted [`docs/adr/0004-theme-and-design-system.md`](docs/adr/0004-theme-and-design-system.md), [`DESIGN.md`](DESIGN.md) (following `VoltAgent/awesome-design-md` YAML + Markdown format), [`PRODUCT.md`](PRODUCT.md) (`adaptive` platform via `/impeccable init`), and `.impeccable/config.json` (`buildPath: comp`) on branch `adr-theme-and-design-system`. Locked the three-layer theme system, Obsidian full-UI scope, Ivory White + DailyArt modern gallery balance, Glisse-first React components, and `/impeccable typeset`-verified Modern Editorial Hybrid typography. Updated [`docs/adr/README.md`](docs/adr/README.md), [`AGENTS.md`](AGENTS.md), and [`openspec/config.yaml`](openspec/config.yaml).
+- 测试 / Tests run + result:
+  相对链接检查与 `openspec validate --all` 验证通过。
+  Relative-link check and `openspec validate --all` passed.
+- 下一步 / Next steps:
+  推送 `adr-theme-and-design-system` 开 PR；合并后可进入中英混排字体专题或用 OpenSpec 起草阶段 1 首条功能变更提案。
+  Push `adr-theme-and-design-system` and open a PR; after merge, run the typography pass or propose the first Stage 1 OpenSpec change.
+- PR: [PR #5](https://github.com/alexxhchen-nu/lantern/pull/5)
+
 ## 2026-12-02 11:26 America/Chicago — 阶段 1 技术栈与模块化骨架 ADR（已批准 + C4 架构图）/ Stage 1 modular tech stack ADR (Accepted + C4)
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已批准并通过 `/grill-me` 完成 5 轮模块化细化。

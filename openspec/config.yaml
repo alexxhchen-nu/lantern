@@ -11,8 +11,9 @@ context: |
   production app.
   Docs and OpenSpec artifacts are bilingual: Chinese first, or Chinese
   and English side by side. Keep them short.
-  The theme system is undecided. Do not pick or spec a theme system
-  until Alex decides.
+  The theme and design system is decided in docs/adr/0004-theme-and-design-system.md
+  and DESIGN.md (three-layer theming, Obsidian full-UI scope, light Neo-Chinese
+  zhongguose palettes + Liquid Glass + DailyArt pacing; typography pass pending).
   Work on a branch and open a PR against main. Never push to main,
   never merge.
   Tests come from OpenSpec scenarios (WHEN / THEN, with GIVEN / AND
