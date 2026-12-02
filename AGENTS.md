@@ -5,25 +5,57 @@
 These rules apply to every coding agent in this repository. Read them
 before you start.
 
+OpenSpec 2.x 不改写本文件（官方说明：目标是 [`.agents/`](.agents/skills/)
+目录，不是 `AGENTS.md`）。下面的规则由本仓库维护，写在任何托管块之外。
+若未来 `openspec init` 或 `openspec update` 插入托管块，须原样保留该块，
+把本仓库规则放在块外。
+
+OpenSpec 2.x does not write this file (official docs: the target is the
+[`.agents/`](.agents/skills/) folder, not `AGENTS.md`). The rules below
+are maintained here, outside any managed block. If a later `openspec init`
+or `openspec update` inserts a managed block, leave that block intact and
+keep these rules outside it.
+
 ## 先读 / Read first
 
 1. 本文件。
-2. 本次工作相关的规格：[`specs/`](specs/README.md)。
+2. OpenSpec：[快速入门](https://openspec.dev/docs/quickstart) 与本仓库的
+   [`openspec/`](openspec/)。
 3. 近期决策与记录：[`docs/adr/`](docs/adr/README.md)、[`WORKLOG.md`](WORKLOG.md)。
+
+## 工作流 / Workflow
+
+本仓库使用 [OpenSpec](https://github.com/Fission-AI/OpenSpec)
+（`@fission-ai/openspec`）做规格驱动开发，不要再手写一套规格流程。
+
+1. **探索 / Explore** — 先把问题想清楚，不写代码。
+2. **提案 / Propose** — 生成 `openspec/changes/<id>/`（proposal、delta
+   specs、design、tasks）。提案阶段只写计划，不要实现。
+3. **审阅批准 / Review and approve** — Alex 审阅计划后再写功能代码。
+4. **应用 / Apply** — 按 `tasks.md` 实现，并用规格场景做验证。
+5. **归档 / Archive** — 把 delta 合并进 [`openspec/specs/`](openspec/specs/)，
+   变更文件夹移到 `openspec/changes/archive/`。
+6. 在 [`WORKLOG.md`](WORKLOG.md) 记一笔，然后开 PR。
+
+在 Claude Code 或 Cursor 中用 `/openspec`、`/openspec-explore`、
+`/openspec-propose`、`/openspec-apply-change`、`/openspec-archive-change`。
+在 Codex 中用 `$openspec`、`$openspec-propose` 等（Codex 不识别以 `/`
+开头的技能名）。技能文件在 [`.agents/skills/`](.agents/skills/)；
+Claude Code 还有 [`.claude/skills/`](.claude/skills/) 下的链接。
 
 ## 规则 / Rules
 
-- **先有规格，再写代码。** 没有状态为 Approved 的规格，不得写功能代码。
-  若还没有规格，先按 [`specs/_template/`](specs/_template/) 起草，然后停下来等待批准。
-- **仅文档或流程变更** 可以不对应功能规格，但仍须开 PR，并在结束前追加工作日志。
+- **先有已批准的 OpenSpec 变更，再写功能代码。** 没有经过审阅的
+  `openspec/changes/<id>/` 不得实现。可以先跑 propose，然后停下来等批准。
+- **仅文档或流程变更** 可以不对应 OpenSpec 变更，但仍须开 PR，并在结束前追加工作日志。
 - **在分支上工作。** 开 PR，以 `main` 为基线。禁止向 `main` 推送，禁止合并。
-- **测试来自验收标准。** 实现前把验收标准写成可运行的检查（Given/When/Then，
-  或 EARS：`WHEN … THE SYSTEM SHALL …`）。未验证的代码不得称为完成。
+- **测试来自 OpenSpec 场景。** 实现前把 delta 规格里的场景写成可运行的检查
+  （`WHEN` / `THEN`，需要时加上 `GIVEN` / `AND`）。未验证的代码不得称为完成。
 - **结束前必须追加 [`WORKLOG.md`](WORKLOG.md)。** 每结束一次工作或每个 PR，
-  都要在文首追加一条：日期（America/Chicago）、作者、规格引用、改了什么、
-  跑了哪些测试及结果、下一步、PR 链接。
-- **更新规格状态。** 实现并验证后标为 Implemented；被替代的标为 Superseded，
-  并指向新规格。
+  都要在文首追加一条：日期（America/Chicago）、作者、OpenSpec 变更 id、
+  改了什么、跑了哪些测试及结果、下一步、PR 链接。
+- **归档后更新主规格。** 用 OpenSpec 的 archive 流程，让
+  [`openspec/specs/`](openspec/specs/) 成为系统当前行为的真实来源。
 - **重要决策写成 ADR。** 按 [`docs/adr/`](docs/adr/README.md) 新增，
   不要只写在聊天里。
 - **密钥不得入库。** 不要提交 `.env`、令牌、密钥或真实凭据。
@@ -32,17 +64,13 @@ before you start.
 - **主题系统尚未决定。** 不要自行选定或编写主题规格，直到 Alex 拍板。
   把它留作未决问题。
 
-## 工作流 / Workflow
-
-想法 → [`specs/`](specs/) 中的规格（Draft → Approved）→ 计划（design + tasks）→
-按验收标准写测试 → 实现 → 验证 → 工作日志 → PR。
-
 ## 仓库地图 / Repo map
 
 | 路径 | 用途 / Purpose |
 | --- | --- |
-| [`specs/`](specs/README.md) | 功能规格；从 `_template/` 复制 / Feature specs |
-| [`docs/adr/`](docs/adr/README.md) | 架构决策记录 / Architecture Decision Records |
+| [`openspec/`](openspec/) | OpenSpec 配置、主规格与变更 / Config, specs, and changes |
+| [`.agents/skills/`](.agents/skills/) | OpenSpec 技能 / Official skills |
+| [`docs/adr/`](docs/adr/README.md) | 架构决策（MADR） / ADRs |
 | [`WORKLOG.md`](WORKLOG.md) | 倒序工作日志 / Work log, newest first |
 | [`prototype/`](prototype/) | 可点击原型 / Clickable prototype |
 | [`docs/screenshots/`](docs/screenshots/) | 原型截图 / Prototype screenshots |
