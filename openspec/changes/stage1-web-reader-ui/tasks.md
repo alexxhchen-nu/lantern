@@ -4,7 +4,7 @@
 
 - [ ] 1.1 将已定案的两张原创浅色素宣灯笼画册图优化落盘到 `apps/web/public/brand/`（`lantern-solitary.webp` 与 `lantern-trio.webp`），并核对两文件均存在且体积精简。
 - [ ] 1.2 通过官方 `npx shadcn@latest add` 在 `apps/web` 按需引入 `resizable`、`dialog`、`command`、`input`、`switch` 组件源码，并验证 `pnpm typecheck` 通过。
-- [ ] 1.3 在 `apps/web/src/styles/tokens.css` 补齐三套官方中国色预设（`ivory` / `celadon` / `bamboo`）、三档正文体变量与 `oil-motion-effect` 手感变量（`snap` / `glide` 与单处 4-2-6 呼吸动画 + `prefers-reduced-motion` 降级），并验证 `vite build` 通过。
+- [ ] 1.3 在 `apps/web/src/styles/tokens.css` 确立纯白 `#ffffff` 棉纸微肌理默认语义令牌（完整保留 `--lantern-*` 扩展契约供未来多主题接入）、三档正文体变量与 `oil-motion-effect` 手感变量（`snap` / `glide` 与单处 4-2-6 呼吸动画 + `prefers-reduced-motion` 降级），并验证 `vite build` 通过。
 
 ## 2. 状态与精选书单层 / App-State & Starter Packs
 
@@ -16,14 +16,14 @@
 - [ ] 3.1 实现零订阅时的「天空中的孔明灯」双入口欢迎画册页（展示素宣纯净三灯组、`先点亮几盏你喜欢的灯` 精选书单一键入口与 OPML/链接导入入口），并编写对应 OpenSpec 场景 Vitest 测试验证 1–2 次点击直达阅读工作区。
 - [ ] 3.2 实现清空态画册视图（展示素宣独灯、`天空清朗，歇一会儿` 平静文案与单处可降级呼吸动画），并编写 Vitest 场景测试验证标记最后一篇未读后自动切入清空态。
 
-## 4. 三栏可拖拽阅读工作区与键盘流 / Resizable 3-Pane Workspace & Shortcuts
+## 4. 居中三栏可拖拽阅读工作区与键盘流 / Centered 3-Pane Workspace & Shortcuts
 
-- [ ] 4.1 实现单行液态玻璃顶栏与三栏可拖拽工作区（`sidebar` / `timeline` / `reader`），确保三行带缩略图时间线在无图时横向铺满且未读/已读/选中/键盘焦点四态可区分、正文限制 39rem 且无标题上方眉标，编写对应 OpenSpec 场景 Vitest 测试验证通过。
+- [ ] 4.1 实现无切屏顶条的全高居中三栏可拖拽工作区（左 `sidebar` + 中 `reader` 与底部悬浮磨砂胶囊 `toolbar` + 右无框排版 `timeline` 队列），确保无图文章横向铺满、四态可区分且正文限制 39rem 无眉标，编写对应 OpenSpec 场景 Vitest 测试验证通过。
 - [ ] 4.2 接线 `j`/`k`/`s`/`m`/`o` 阅读快捷键与 `Cmd/Ctrl+K` 命令面板及侧栏「隐藏未读角标」开关，并编写 Vitest 场景测试覆盖所有快捷键与开关行为。
 
-## 5. 第 1 层与第 2 层实时主题定制浮层 / Live Theme & CSS Snippet Controls
+## 5. 排版偏好与第 2 层 CSS 片段浮层 / Typography & Layer 2 CSS Snippet Controls
 
-- [ ] 5.1 实现第 1 层主题与排版控制浮层（`data-lantern-region="controls"`：中国色三预设、正文体切换、`--p-scale` 缩放、玻璃通透与隐藏未读角标），并编写 Vitest 场景测试验证实时切换立即生效。
+- [ ] 5.1 实现轻量排版与零焦虑控制浮层（`data-lantern-region="controls"`：正文体切换、`--p-scale` 缩放与隐藏未读角标，暂不上多色主题切换器），并编写 Vitest 场景测试验证实时切换立即生效。
 - [ ] 5.2 实现第 2 层 Obsidian 风格全界面 CSS 片段编辑器（新建、开关、实时预览、保存剥离 HTML 标签、`?safe_mode=1` 禁用兜底与安全模式提示条），并编写 Vitest 场景测试覆盖实时生效与安全模式绕过。
 
 ## 6. 全量校验与视觉验收 / Integration Verification & Visual Audit

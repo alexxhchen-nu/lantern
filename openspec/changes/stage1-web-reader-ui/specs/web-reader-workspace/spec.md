@@ -2,14 +2,14 @@
 
 ## ADDED Requirements
 
-### Requirement: Single-row workspace toolbar and resizable three-pane layout
-The web reader workspace SHALL present a single-row translucent toolbar without stacking a separate brand header row, above a desktop three-pane resizable layout containing a subscription sidebar, an article timeline, and a reading canvas with stable `data-lantern-region` hooks.
+### Requirement: Centered reader three-pane layout with floating reader dock
+The web reader workspace SHALL present a full-height three-pane resizable desktop layout placing the reading canvas in the center (`sidebar` on the left, `reader` in the center, and borderless `timeline` queue on the right) on a pure-white textured paper surface without a full-width stacked header bar, paired with a floating frosted-glass action dock at the bottom-center of the reader and stable `data-lantern-region` hooks.
 
-#### Scenario: Desktop three-pane workspace renders with single-row chrome
+#### Scenario: Desktop centered-reader workspace renders with borderless chrome
 - **GIVEN** the user has at least one active subscription
 - **WHEN** the desktop web reader loads at a wide viewport
-- **THEN** a single-row top toolbar appears above resizable `sidebar`, `timeline`, and `reader` regions
-- **AND** all five stable region hooks (`toolbar`, `sidebar`, `timeline`, `reader`, `controls` when opened) are present for CSS snippet targeting
+- **THEN** a three-pane resizable layout renders with `sidebar` on the left, `reader` centered, `timeline` queue on the right, and a floating `toolbar` dock at the bottom-center of the reader
+- **AND** all stable region hooks (`toolbar`, `sidebar`, `timeline`, `reader`, and `controls` when opened) are present for CSS snippet targeting
 
 ### Requirement: Three-line thumbnail article rows with four-state distinction
 Each timeline row MUST preserve a three-line structure with optional thumbnail: long titles truncate to two lines, items without thumbnails expand horizontally without empty boxes, and unread, read, selected, and keyboard-focused states SHALL be distinguished by typography/markers/borders rather than color alone.

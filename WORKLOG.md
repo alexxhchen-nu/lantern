@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 17:25 America/Chicago — 确立纯白棉纸质感、居中阅读器与无框组件规范 / Pure-white cotton texture, centered reader & borderless UI spec
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-web-reader-ui/`](openspec/changes/stage1-web-reader-ui/proposal.md)（规格同步更新，未改业务代码）。
+  Updated `stage1-web-reader-ui` planning artifacts and `DESIGN.md` after visual preview sign-off.
+- 变更 / What changed:
+  1. 更新 [`DESIGN.md`](DESIGN.md)：将阶段 1 默认画布锁定为纯白 `#ffffff` 叠加极细棉纸微肌理（底层保留 `--lantern-*` 语义变量供后续扩展多主题，暂缓多色主题切换器 UI），桌面三栏调整为「左轻导航 + 中央 39rem 主阅读画布与底部悬浮磨砂胶囊 + 右侧无框排版队列」。
+  2. 同步修订 [`openspec/changes/stage1-web-reader-ui/`](openspec/changes/stage1-web-reader-ui/design.md) 中的 `design.md`、`tasks.md` 及两份增量规格（`web-reader-workspace`、`live-theme-customization`），使规格与最新纯白居中无框预览完全一致。
+  Aligned `DESIGN.md` and `stage1-web-reader-ui` specs/design/tasks with pure-white cotton-paper texture, centered reader layout, floating bottom reader dock, borderless right queue, and deferred multi-color theme picker UI.
+- 测试 / Tests run + result:
+  1. `python C:\Users\xiaohanchen\.agents\skills\oil-ui-pro\scripts\check_design_md.py DESIGN.md` -> 通过（exit 0，零报错、零未标来源告警）。
+  2. `npx openspec validate --strict stage1-web-reader-ui` -> `Change 'stage1-web-reader-ui' is valid`（exit 0）。
+- 下一步 / Next steps:
+  待 PR 合并后切实现分支执行 `stage1-web-reader-ui` 全部 13 项前端开发与场景测试任务。
+  Implement `stage1-web-reader-ui` after PR review and merge.
+- PR: [#9](https://github.com/alexxhchen-nu/lantern/pull/9)
+
 ## 2026-12-02 16:30 America/Chicago — 提案 Stage 1 前端阅读器主界面 / Propose Stage 1 Web Reader UI
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
