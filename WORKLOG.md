@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 13:31 America/Chicago — 阶段 1 Monorepo 骨架 OpenSpec 提案与实现 / Stage 1 monorepo scaffold proposed & implemented
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已批准并执行 `openspec-apply-change`。
+- 规格 / Spec: OpenSpec 变更 `stage1-monorepo-scaffold`（`openspec/changes/stage1-monorepo-scaffold/`，12/12 任务已完成）。
+  OpenSpec change `stage1-monorepo-scaffold` (12/12 tasks implemented & verified).
+- 变更 / What changed:
+  在分支 `openspec-stage1-monorepo-scaffold` 完成阶段 1 最小端到端骨架：根目录 `pnpm-workspace.yaml`、`package.json`、`tsconfig.base.json`、`tsconfig.json`；4 个单职责共享包（`@lantern/protocol`、`@lantern/feed-engine`、`@lantern/storage-dexie`、`@lantern/app-state`）；独立 Hono Cloudflare Worker `apps/proxy`（含 `/api/health`、恒定时间 Bearer 鉴权、CORS、`wrangler types` 与可观测性配置）；独立前端 `apps/web`（React 19 + Vite + Tailwind CSS v4 + 官方 CLI 生成的 `shadcn/ui` Button + `glisse` `SegmentedControl` + `DESIGN.md` 象牙白 `#fffef8` 令牌 + 四处 `data-lantern-region` + `?safe_mode=1` + `MockFetcher` 组合根）。既有 `prototype/`、`research/`、`design/` 保持原样未动。
+  Implemented the full Stage 1 monorepo scaffold on branch `openspec-stage1-monorepo-scaffold`: root pnpm workspace + TypeScript Project References, 4 shared packages (`protocol`, `feed-engine`, `storage-dexie`, `app-state`), standalone Hono Worker `apps/proxy`, and React 19 + Vite + Tailwind v4 + `shadcn/ui` + `glisse` visual shell `apps/web`. Existing `prototype/`, `research/`, and `design/` were left untouched.
+- 测试 / Tests run + result:
+  `openspec validate --strict stage1-monorepo-scaffold` 通过；`pnpm typecheck`（`tsc -b`）全仓 0 错误；`pnpm test` 6/6 项目共 14/14 场景测试全部通过；`pnpm --filter @lantern/web build` 生产构建通过；跨层非法引用负面验证触发 `TS2307` 退出码 2 后已还原复测通过。
+  `openspec validate --strict`, `pnpm typecheck` (0 errors), `pnpm test` (6/6 projects, 14/14 tests passed), `apps/web` production build passed, and negative cross-layer import check confirmed `TS2307` failure (exit 2) before revert.
+- 下一步 / Next steps:
+  等 Alex 确认后推送 `openspec-stage1-monorepo-scaffold` 开 PR #6；合并后执行 `openspec-archive-change` 归档，再起草阶段 1 下一条变更（真实抓取代理与 `feedsmith` 解析引擎）。
+  Wait for Alex's confirmation to push `openspec-stage1-monorepo-scaffold` and open PR #6; after merge, archive the change and propose the next Stage 1 change (real fetch proxy + `feedsmith` engine).
+- PR: 本地已验证，待确认后推送开 PR / Verified locally, ready to push on approval
+
 ## 2026-12-02 12:12 America/Chicago — 主题系统与设计系统落盘（ADR-0004 + DESIGN.md）/ Theme & Design System (ADR-0004 + DESIGN.md)
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已拍板定案。

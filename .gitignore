@@ -55,3 +55,8 @@ target/
 
 # Logs
 *.log
+
+# Wrangler, TypeScript incremental builds, and local Archify previews
+.wrangler/
+*.tsbuildinfo
+.archify/

@@ -1,0 +1,46 @@
+/* Lantern 3-Layer Design Tokens (from DESIGN.md & zhongguose MCP) */
+:root {
+  /* Layer A: zhongguose MCP primitives */
+  --zgs-xiangyabai: #fffef8;
+  --zgs-hanbaiyu: #f8f4ed;
+  --zgs-liroubai: #f2e6ce;
+  --zgs-mose: #171615;
+  --zgs-songyanmo: #343336;
+  --zgs-lancuizhu: #3f7a78;
+  --zgs-zhuqiang: #c41e3a;
+
+  /* Layer B: Stable public semantic tokens (--lantern-*) */
+  --lantern-canvas: var(--zgs-xiangyabai);
+  --lantern-surface-soft: #f7f5ee;
+  --lantern-surface-warm: var(--zgs-liroubai);
+  --lantern-ink-title: var(--zgs-mose);
+  --lantern-ink-body: var(--zgs-songyanmo);
+  --lantern-ink-muted: #6e6961;
+  --lantern-accent: var(--zgs-lancuizhu);
+  --lantern-ochre: #8c7656;
+  --lantern-slate: #4f6473;
+  --lantern-seal: var(--zgs-zhuqiang);
+  --lantern-hairline: rgba(87, 73, 54, 0.10);
+  --lantern-glass: rgba(255, 254, 248, 0.80);
+
+  /* Typography ramp driven by --p-scale */
+  --p-scale: 1;
+  --lantern-font-display: "Newsreader", "Noto Serif SC", "Songti SC", serif;
+  --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+  --lantern-font-ui: "Hedvig Letters Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+  --lantern-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Layer C: Bridge to shadcn/ui & Glisse (--lg-*) */
+  --background: var(--lantern-canvas);
+  --foreground: var(--lantern-ink-body);
+  --card: var(--lantern-surface-soft);
+  --card-foreground: var(--lantern-ink-title);
+  --primary: var(--lantern-accent);
+  --primary-foreground: #fffef8;
+  --muted: var(--lantern-surface-soft);
+  --muted-foreground: var(--lantern-ink-muted);
+  --border: var(--lantern-hairline);
+  --ring: var(--lantern-accent);
+  --radius: 0.75rem;
+  --lg-fill: var(--lantern-accent);
+}

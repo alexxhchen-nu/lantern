@@ -1,0 +1,88 @@
+export interface Group {
+  id: string;
+  name: string;
+  parentId: string | null;
+  sortOrder: number;
+}
+
+export interface Feed {
+  id: string;
+  title: string;
+  /** Raw feed URL: preserves rsshub:// until fetch time */
+  rawUrl: string;
+  siteUrl: string | null;
+  groupId: string | null;
+  etag: string | null;
+  lastModified: string | null;
+  lastFetchedAt: number | null;
+}
+
+export interface Article {
+  /** Stable dedupe key derived from SHA256(feedId + guidOrLink) */
+  id: string;
+  feedId: string;
+  guid: string;
+  title: string;
+  url: string | null;
+  author: string | null;
+  summary: string;
+  contentHtml: string;
+  thumbnailUrl: string | null;
+  publishedAt: number;
+  isRead: boolean;
+  isStarred: boolean;
+}
+
+export interface ThemeSnippet {
+  id: string;
+  name: string;
+  css: string;
+  enabled: boolean;
+}
+
+export interface ConditionalGetHeaders {
+  etag?: string | null;
+  lastModified?: string | null;
+}
+
+export interface FetchFeedRequest {
+  rawUrl: string;
+  rsshubInstance?: string;
+  conditional?: ConditionalGetHeaders;
+}
+
+export interface FetchFeedResponse {
+  status: number;
+  notModified: boolean;
+  contentType: string | null;
+  bodyBytes: Uint8Array | null;
+  etag: string | null;
+  lastModified: string | null;
+}
+
+export interface FeedFetcher {
+  fetchFeed(req: FetchFeedRequest): Promise<FetchFeedResponse>;
+}
+
+export interface StorageAdapter {
+  listGroups(): Promise<Group[]>;
+  upsertGroup(group: Group): Promise<void>;
+  listFeeds(): Promise<Feed[]>;
+  upsertFeed(feed: Feed): Promise<void>;
+  listArticles(feedId?: string): Promise<Article[]>;
+  upsertArticles(articles: Article[]): Promise<void>;
+  markArticleRead(articleId: string, isRead: boolean): Promise<void>;
+  toggleArticleStar(articleId: string, isStarred: boolean): Promise<void>;
+  listSnippets(): Promise<ThemeSnippet[]>;
+  upsertSnippet(snippet: ThemeSnippet): Promise<void>;
+}
+
+export interface SyncAdapter {
+  readonly kind: "local" | "personal-cloud" | "miniflux";
+  syncNow(): Promise<{ syncedAt: number }>;
+}
+
+export interface ProxyHealthResponse {
+  ok: true;
+  service: "lantern-proxy";
+}
