@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   等 Alex 确认后推送 `openspec-stage1-monorepo-scaffold` 开 PR #6；合并后执行 `openspec-archive-change` 归档，再起草阶段 1 下一条变更（真实抓取代理与 `feedsmith` 解析引擎）。
   Wait for Alex's confirmation to push `openspec-stage1-monorepo-scaffold` and open PR #6; after merge, archive the change and propose the next Stage 1 change (real fetch proxy + `feedsmith` engine).
-- PR: 本地已验证，待确认后推送开 PR / Verified locally, ready to push on approval
+- PR: [PR #6](https://github.com/alexxhchen-nu/lantern/pull/6)
 
 ## 2026-12-02 12:12 America/Chicago — 主题系统与设计系统落盘（ADR-0004 + DESIGN.md）/ Theme & Design System (ADR-0004 + DESIGN.md)
 
