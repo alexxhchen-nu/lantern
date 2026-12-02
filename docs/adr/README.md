@@ -42,3 +42,4 @@ Proposed, Accepted, Deprecated, or Superseded (must point to the new ADR).
 | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | 采用 ADR / Adopt ADRs | Accepted |
 | [0002](0002-adopt-openspec.md) | 采用 OpenSpec / Adopt OpenSpec | Accepted |
+| [0003](0003-stage1-tech-stack.md) | 阶段 1 技术栈与全平台骨架 / Stage 1 tech stack and multi-platform foundation | Accepted |

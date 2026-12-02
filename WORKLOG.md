@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 11:26 America/Chicago — 阶段 1 技术栈与模块化骨架 ADR（已批准 + C4 架构图）/ Stage 1 modular tech stack ADR (Accepted + C4)
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已批准并通过 `/grill-me` 完成 5 轮模块化细化。
+- 规格 / Spec: 无功能规格（架构决策文档，见 [`AGENTS.md`](AGENTS.md) 中「仅文档或流程变更」）。
+  No feature spec (architecture decision record; see the docs-or-process exception in [`AGENTS.md`](AGENTS.md)).
+- 变更 / What changed:
+  在本地分支 `adr-stage1-tech-stack` 完成 [`docs/adr/0003-stage1-tech-stack.md`](docs/adr/0003-stage1-tech-stack.md)（状态 Accepted，预留 0002 给待审 OpenSpec PR #3）并更新 [`docs/adr/README.md`](docs/adr/README.md)。确立 4 个单职责共享包（`protocol`、`feed-engine`、`storage-dexie`、`app-state`）、2 个独立 Cloudflare Worker（`apps/web` 与 `apps/proxy`）、`FeedFetcher` / `StorageAdapter` 端口解耦以及 pnpm + TypeScript Project References 编译器单向依赖守护，并补充 C4 Level 1/2 架构图。同时全局安装 `honojs/skills@hono`、`antfu/skills@vitest` 与 `archify`。主题系统保持未决。
+  Completed [`docs/adr/0003-stage1-tech-stack.md`](docs/adr/0003-stage1-tech-stack.md) (Accepted; reserving 0002 for open OpenSpec PR #3) and updated [`docs/adr/README.md`](docs/adr/README.md) on local branch `adr-stage1-tech-stack`. Defined 4 single-purpose shared packages (`protocol`, `feed-engine`, `storage-dexie`, `app-state`), 2 independent Cloudflare Workers (`apps/web`, `apps/proxy`), `FeedFetcher` / `StorageAdapter` ports, compiler-enforced TypeScript Project References, and C4 Level 1/2 diagrams. Installed `honojs/skills@hono`, `antfu/skills@vitest`, and `archify` globally. Theme system remains undecided.
+- 测试 / Tests run + result:
+  相对链接解析检查通过；Archify 交互式架构图通过 validate/deliver/check/browser-check 全门禁。
+  Relative-link check passed; Archify interactive architecture diagram passed all gates.
+- 下一步 / Next steps:
+  推送分支 `adr-stage1-tech-stack` 并开 PR；合并 PR #3（OpenSpec）后起草第一条阶段 1 功能规格。
+  Push branch `adr-stage1-tech-stack` and open a PR; after PR #3 (OpenSpec) merges, propose the first Stage 1 feature spec.
+- PR: [PR #4](https://github.com/alexxhchen-nu/lantern/pull/4)
+
 ## 2026-12-01 15:44 America/Chicago — 采用 OpenSpec / Adopt OpenSpec
 
 - 作者 / Agent or person: Grok Workhorse（编码代理 / coding agent）
