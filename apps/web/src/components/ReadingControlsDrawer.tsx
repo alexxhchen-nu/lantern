@@ -1,0 +1,215 @@
+import { useState } from "react";
+import type { ReaderBodyFont } from "@lantern/app-state";
+import type { ThemeSnippet } from "@lantern/protocol";
+import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { X, Plus, Trash2 } from "lucide-react";
+
+const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string }> = [
+  { value: "sans", label: "现代画报" },
+  { value: "serif", label: "宋韵画册" },
+  { value: "wenkai", label: "温润文楷" }
+];
+
+export function ReadingControlsDrawer({
+  open,
+  onClose,
+  bodyFont,
+  onChangeBodyFont,
+  fontScale,
+  onChangeFontScale,
+  hideUnreadBadges,
+  onChangeHideUnreadBadges,
+  snippets,
+  onAddSnippet,
+  onToggleSnippet,
+  onUpdateSnippetCss,
+  onRemoveSnippet
+}: {
+  open: boolean;
+  onClose: () => void;
+  bodyFont: ReaderBodyFont;
+  onChangeBodyFont: (font: ReaderBodyFont) => void;
+  fontScale: number;
+  onChangeFontScale: (scale: number) => void;
+  hideUnreadBadges: boolean;
+  onChangeHideUnreadBadges: (hide: boolean) => void;
+  snippets: readonly ThemeSnippet[];
+  onAddSnippet: (name: string, css: string) => void;
+  onToggleSnippet: (id: string) => void;
+  onUpdateSnippetCss: (id: string, css: string) => void;
+  onRemoveSnippet: (id: string) => void;
+}) {
+  const [newName, setNewName] = useState("");
+  const [newCss, setNewCss] = useState(
+    '[data-lantern-region="reader"] h1 {\n  letter-spacing: -0.015em;\n}'
+  );
+
+  if (!open) return null;
+
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCss.trim()) return;
+    onAddSnippet(newName || "自定义片段", newCss);
+    setNewName("");
+  };
+
+  return (
+    <div className="fixed inset-0 z-40">
+      <button
+        type="button"
+        aria-label="关闭排版与样式片段浮层"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/10 backdrop-blur-[2px]"
+      />
+
+      <aside
+        data-lantern-region="controls"
+        aria-label="排版偏好与样式片段"
+        className="fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] p-5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+      >
+        <div className="flex items-center justify-between">
+          <h2
+            className="text-[17px] font-semibold text-[var(--lantern-ink-title)]"
+            style={{ fontFamily: "var(--lantern-font-display)" }}
+          >
+            排版与样式片段
+          </h2>
+          <button
+            type="button"
+            aria-label="关闭"
+            onClick={onClose}
+            className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Layer 1: Typography & Calm Mode */}
+        <section className="space-y-3 border-b border-[var(--lantern-hairline)] pb-5">
+          <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+            正文体切换
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
+            {FONT_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={bodyFont === opt.value}
+                onClick={() => onChangeBodyFont(opt.value)}
+                className={`lantern-press rounded-full py-1.5 text-[12px] font-medium ${
+                  bodyFont === opt.value
+                    ? "bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] shadow-xs"
+                    : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between text-[12px] text-[var(--lantern-ink-muted)]">
+              <span>字阶比例</span>
+              <span className="tabular-nums font-medium text-[var(--lantern-ink-title)]">
+                {fontScale.toFixed(2)}×
+              </span>
+            </div>
+            <input
+              aria-label="字阶比例"
+              type="range"
+              min={0.85}
+              max={1.3}
+              step={0.05}
+              value={fontScale}
+              onChange={(e) => onChangeFontScale(Number(e.target.value))}
+              className="w-full accent-[var(--lantern-ink-title)]"
+            />
+          </div>
+
+          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
+            <span>隐藏侧栏未读数字角标</span>
+            <Switch
+              aria-label="隐藏侧栏未读数字角标"
+              checked={hideUnreadBadges}
+              onCheckedChange={onChangeHideUnreadBadges}
+            />
+          </label>
+        </section>
+
+        {/* Layer 2: Obsidian-style Full-UI CSS Snippets */}
+        <section className="space-y-3">
+          <div>
+            <div className="text-[12px] font-medium text-[var(--lantern-ink-title)]">
+              第 2 层 · Obsidian 风格全界面 CSS 片段
+            </div>
+            <p className="mt-0.5 text-[11.5px] text-[var(--lantern-ink-muted)]">
+              实时预览生效；保存自动剥离 HTML 标签；访问 ?safe_mode=1 可一键禁用全部片段。
+            </p>
+          </div>
+
+          <form onSubmit={handleAdd} className="space-y-2">
+            <Input
+              aria-label="片段名称"
+              placeholder="片段名称（例如：加宽正文）"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className="h-8 bg-[var(--lantern-canvas)] text-xs"
+            />
+            <textarea
+              aria-label="自定义 CSS 内容"
+              rows={4}
+              value={newCss}
+              onChange={(e) => setNewCss(e.target.value)}
+              className="w-full rounded-xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2.5 font-mono text-[11.5px] leading-relaxed text-[var(--lantern-ink-body)] outline-none focus:border-[var(--lantern-ink-title)]"
+            />
+            <Button type="submit" size="sm" className="w-full rounded-full text-xs">
+              <Plus className="mr-1 h-3.5 w-3.5" />
+              保存并实时启用片段
+            </Button>
+          </form>
+
+          {snippets.length > 0 ? (
+            <div className="space-y-2 pt-1">
+              {snippets.map((snippet) => (
+                <div
+                  key={snippet.id}
+                  className="rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] p-2.5"
+                >
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-medium text-[var(--lantern-ink-title)]">
+                      {snippet.name}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        aria-label={`切换片段 ${snippet.name}`}
+                        checked={snippet.enabled}
+                        onCheckedChange={() => onToggleSnippet(snippet.id)}
+                      />
+                      <button
+                        type="button"
+                        aria-label={`删除片段 ${snippet.name}`}
+                        onClick={() => onRemoveSnippet(snippet.id)}
+                        className="text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-seal)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <textarea
+                    aria-label={`编辑片段 ${snippet.name}`}
+                    rows={2}
+                    value={snippet.css}
+                    onChange={(e) => onUpdateSnippetCss(snippet.id, e.target.value)}
+                    className="w-full rounded-lg bg-[var(--lantern-surface-soft)] p-2 font-mono text-[11px] text-[var(--lantern-ink-body)] outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      </aside>
+    </div>
+  );
+}

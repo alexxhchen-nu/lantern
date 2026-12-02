@@ -1,31 +1,146 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { CURATED_STARTER_PACKS } from "@lantern/app-state";
 import { App } from "./App";
 import { createWebPorts } from "./bootstrap";
 
-describe("@lantern/web OpenSpec scenarios", () => {
-  it("Scenario: Default web shell renders all four stable data-lantern-region hooks", () => {
+const PACK = CURATED_STARTER_PACKS[0]!;
+
+describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
+  it("Scenario: First-time user lights a curated starter pack in one click into centered 3-pane workspace", () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(<App ports={ports} search="" />);
 
-    expect(container.querySelector('[data-lantern-region="toolbar"]')).not.toBeNull();
+    expect(container.querySelector('[data-lantern-screen="welcome"]')).not.toBeNull();
+    expect(screen.getByText("先点亮几盏你喜欢的灯")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("一键点亮"));
+
     expect(container.querySelector('[data-lantern-region="sidebar"]')).not.toBeNull();
-    expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
     expect(container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+    expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
+    expect(container.querySelector('[data-lantern-region="toolbar"]')).not.toBeNull();
   });
 
-  it("Scenario: Safe mode (?safe_mode=1) bypasses user CSS snippets and shows banner", () => {
+  it("Scenario: Experienced RSS reader imports rsshub:// URL from welcome gallery", () => {
     const ports = createWebPorts({ useMemoryStore: true });
-    const snippets = [
-      { id: "snip-1", name: "Test CSS", css: "body { opacity: 0; }", enabled: true }
-    ];
+    const { container } = render(<App ports={ports} search="" />);
 
-    const normal = render(<App ports={ports} initialSnippets={snippets} search="" />);
-    expect(normal.container.querySelector('style[data-lantern-snippet="snip-1"]')).not.toBeNull();
-    normal.unmount();
+    fireEvent.click(screen.getByText(/导入 OPML 或粘贴订阅链接/));
+    const input = screen.getByLabelText("OPML 或订阅链接输入");
+    fireEvent.change(input, { target: { value: "rsshub://sspai/matrix" } });
+    fireEvent.click(screen.getByText("导入并开始阅读"));
 
+    expect(container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+    expect(screen.getAllByText(/RSSHub · sspai\/matrix/).length).toBeGreaterThan(0);
+  });
+
+  it("Scenario: Article without thumbnail expands full-width without blank placeholder box", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    const noThumbRow = container.querySelector('[data-lantern-article-id="art-local-first"]');
+    expect(noThumbRow).not.toBeNull();
+    expect(noThumbRow?.querySelector("img")).toBeNull();
+
+    const thumbRow = container.querySelector('[data-lantern-article-id="art-cotton-order"]');
+    expect(thumbRow?.querySelector("img")).not.toBeNull();
+  });
+
+  it("Scenario: Keyboard shortcuts j/s/m navigate, star, and mark read; completing last unread shows solitary lantern empty state", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const singleUnread = [PACK.articles[0]!];
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={singleUnread}
+        search=""
+      />
+    );
+
+    // Toggle star via 's'
+    fireEvent.keyDown(window, { key: "s" });
+    const starBtn = screen.getByLabelText("切换朱印收藏");
+    expect(starBtn.getAttribute("aria-pressed")).toBe("false");
+
+    // Mark last unread article as read via 'm' -> serene empty state
+    fireEvent.keyDown(window, { key: "m" });
+    expect(container.querySelector('[data-lantern-empty="true"]')).not.toBeNull();
+    expect(screen.getByText("天空清朗，歇一会儿")).toBeTruthy();
+  });
+
+  it("Scenario: Ctrl+K opens command palette", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    expect(screen.getByPlaceholderText("搜索视图、订阅源或快捷操作…")).toBeTruthy();
+  });
+
+  it("Scenario: Layer 1 typography & hide-unread-badges update live; Layer 2 CSS snippets strip HTML and respect ?safe_mode=1", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container, unmount } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    expect(container.querySelectorAll('[data-lantern-unread-badge="true"]').length).toBeGreaterThan(0);
+
+    // Open controls drawer
+    fireEvent.click(screen.getByLabelText("打开排版设置"));
+    expect(container.querySelector('[data-lantern-region="controls"]')).not.toBeNull();
+
+    // Switch body typography to 宋韵画册
+    fireEvent.click(screen.getByText("宋韵画册"));
+    expect(document.documentElement.getAttribute("data-lantern-font")).toBe("serif");
+
+    // Hide unread badges
+    fireEvent.click(screen.getByLabelText("隐藏侧栏未读数字角标"));
+    expect(container.querySelectorAll('[data-lantern-unread-badge="true"]').length).toBe(0);
+
+    // Add CSS snippet with HTML tags -> stripped & applied live
+    fireEvent.change(screen.getByLabelText("片段名称"), { target: { value: "读者片段" } });
+    fireEvent.change(screen.getByLabelText("自定义 CSS 内容"), {
+      target: { value: "<script>alert(1)</script>body { opacity: 0.99; }" }
+    });
+    fireEvent.click(screen.getByText("保存并实时启用片段"));
+
+    const styleEl = container.querySelector("style[data-lantern-snippet]");
+    expect(styleEl).not.toBeNull();
+    expect(styleEl?.textContent).not.toContain("<script>");
+    expect(styleEl?.textContent).toContain("opacity: 0.99");
+    unmount();
+
+    // Safe mode bypass
     const safe = render(
-      <App ports={ports} initialSnippets={snippets} search="?safe_mode=1" />
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        initialSnippets={[
+          { id: "snip-1", name: "Test CSS", css: "body { opacity: 0; }", enabled: true }
+        ]}
+        search="?safe_mode=1"
+      />
     );
     expect(safe.container.querySelector('style[data-lantern-snippet="snip-1"]')).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("安全模式");

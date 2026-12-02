@@ -19,6 +19,26 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 17:38 America/Chicago — 实现 Stage 1 纯白棉纸居中前端阅读器 / Implement Stage 1 Web Reader UI
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-web-reader-ui/`](openspec/changes/stage1-web-reader-ui/proposal.md)（13/13 任务全部完成 / `all_done`）。
+- 变更 / What changed:
+  1. 落盘 2 张轻量 WebP 原创素宣灯笼画册资产至 `apps/web/public/brand/`（`lantern-solitary.webp` 12.2KB、`lantern-trio.webp` 20.3KB），通过官方 `shadcn` CLI 引入 `resizable`、`dialog`、`command`、`input`、`switch`。
+  2. 更新 `apps/web/src/styles/tokens.css` 与 `apps/web/index.html`：纯白 `#ffffff` 棉纸微肌理画布（保留 `--lantern-*` 多主题语义契约）、三档正文体（现代画报 / 宋韵画册 / 温润文楷）与 `oil-motion-effect` 手感变量。
+  3. 扩展 `packages/app-state`：新增无 DOM 的 `useLanternWorkspace`、`CURATED_STARTER_PACKS` 与轻量 OPML / `rsshub://` 导入解析器 `parseSubscriptionsInput`。
+  4. 实现完整 `apps/web` 前端阅读器：零术语双入口欢迎画册 `WelcomeGallery`、素宣独灯清空态 `EmptySkyState`、左导航 + 中央 39rem 阅读画布与底部悬浮磨砂胶囊 + 右侧无框排版队列、`j`/`k`/`s`/`m`/`o`/`Cmd+K` 键盘流、排版与隐藏未读角标控制浮层及 Obsidian 风格全界面 CSS 片段编辑器（HTML 标签剥离 + `?safe_mode=1` 兜底）。
+  Implemented all 13 tasks of `stage1-web-reader-ui` on branch `feat/stage1-web-reader-ui`.
+- 测试 / Tests run + result:
+  1. `pnpm typecheck` (`tsc -b`) -> 通过（exit 0，零类型错误）。
+  2. `pnpm test` -> 6/6 工作区项目、22/22 测试全绿（含 `@lantern/app-state` 6 项、`@lantern/web` 6 项完整 OpenSpec 场景测试）。
+  3. `pnpm --filter @lantern/web build` -> 通过（7.43s，生产包构建无错）。
+  4. `shoot.mjs` 实拍真实生产构建 `apps/web/dist`（1440×900 欢迎页与居中三栏阅读器 + 390×844 移动端）-> 零控制台报错、零横向溢出、零破图。
+- 下一步 / Next steps:
+  等 Alex 审阅本地实拍截图与 diff 后推送分支开 PR，合并后执行 OpenSpec archive。
+  Await Alex's review of screenshots and diff, then push PR and archive after merge.
+- PR: [#10](https://github.com/alexxhchen-nu/lantern/pull/10)
+
 ## 2026-12-02 17:25 America/Chicago — 确立纯白棉纸质感、居中阅读器与无框组件规范 / Pure-white cotton texture, centered reader & borderless UI spec
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

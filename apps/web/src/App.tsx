@@ -1,171 +1,642 @@
-import { SegmentedControl } from "glisse";
-import type { Article, ThemeSnippet } from "@lantern/protocol";
-import { LanternProvider, useReadingSelection, type LanternPorts, type SmartView } from "@lantern/app-state";
+import { useEffect, useState } from "react";
+import type { Article, Feed, ThemeSnippet } from "@lantern/protocol";
+import {
+  LanternProvider,
+  useLanternWorkspace,
+  type LanternPorts,
+  type SmartView
+} from "@lantern/app-state";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup
+} from "@/components/ui/resizable";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Check,
+  ExternalLink,
+  Plus,
+  Search,
+  Settings2,
+  Star
+} from "lucide-react";
 import { SnippetHost } from "./components/SnippetHost";
+import { WelcomeGallery } from "./components/WelcomeGallery";
+import { EmptySkyState } from "./components/EmptySkyState";
+import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
+import { CommandPalette } from "./components/CommandPalette";
 
-const SAMPLE_ARTICLES: Article[] = [
-  {
-    id: "sample-1",
-    feedId: "feed-1",
-    guid: "sample-1",
-    title: "象牙白纸面上的留白秩序：Lantern 阶段 1 骨架就绪",
-    url: "https://example.com/lantern-stage1",
-    author: "Lantern",
-    summary: "四共享包加双独立 Worker 骨架，遵循 DESIGN.md 象牙白画册令牌与 Glisse 液态玻璃组件。",
-    contentHtml: "",
-    thumbnailUrl: null,
-    publishedAt: 1796234400000,
-    isRead: false,
-    isStarred: false
-  }
-];
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
+}
+
+function formatRelativeAge(ts: number): string {
+  const diffMin = Math.max(1, Math.round((Date.now() - ts) / 60_000));
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHr = Math.round(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h`;
+  return `${Math.round(diffHr / 24)}d`;
+}
+
+function stripDangerousHtml(html: string): string {
+  return html.replace(/<script[\s\S]*?<\/script>/gi, "");
+}
 
 function LanternShell({
+  initialFeeds = [],
+  initialArticles = [],
   initialSnippets = [],
   search
 }: {
+  initialFeeds?: readonly Feed[];
+  initialArticles?: readonly Article[];
   initialSnippets?: readonly ThemeSnippet[];
   search?: string;
 }) {
-  const { view, setView, visibleArticles, activeArticle, selectArticle } =
-    useReadingSelection(SAMPLE_ARTICLES);
+  const workspace = useLanternWorkspace({
+    feeds: initialFeeds,
+    articles: initialArticles,
+    snippets: initialSnippets
+  });
+
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [addFeedOpen, setAddFeedOpen] = useState(false);
+  const [feedInput, setFeedInput] = useState("");
+  const [feedError, setFeedError] = useState<string | null>(null);
+
+  // Sync Layer 1 typography tokens to document root
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-lantern-font", workspace.bodyFont);
+    root.style.setProperty("--p-scale", String(workspace.fontScale));
+  }, [workspace.bodyFont, workspace.fontScale]);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K, j, k, s, m, o
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+        return;
+      }
+
+      if (isEditableTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === "j") {
+        event.preventDefault();
+        workspace.stepArticle(1);
+      } else if (key === "k") {
+        event.preventDefault();
+        workspace.stepArticle(-1);
+      } else if (key === "s" && workspace.activeArticle) {
+        event.preventDefault();
+        workspace.toggleStar(workspace.activeArticle.id);
+      } else if (key === "m" && workspace.activeArticle) {
+        event.preventDefault();
+        workspace.toggleRead(workspace.activeArticle.id);
+      } else if (key === "o" && workspace.activeArticle?.url) {
+        event.preventDefault();
+        window.open(workspace.activeArticle.url, "_blank", "noopener,noreferrer");
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [workspace]);
+
+  const handleAddFeedSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const added = workspace.importSubscriptions(feedInput);
+    if (added === 0) {
+      setFeedError("请输入有效的 OPML 内容，或以 http(s):// / rsshub:// 开头的订阅链接。");
+      return;
+    }
+    setFeedError(null);
+    setFeedInput("");
+    setAddFeedOpen(false);
+  };
+
+  const hasSubscriptions = workspace.feeds.length > 0;
 
   return (
     <div className="min-h-screen bg-[var(--lantern-canvas)] text-[var(--lantern-ink-body)]">
-      <SnippetHost snippets={initialSnippets} search={search} />
+      <div className="lantern-paper-grain" aria-hidden="true" />
+      <SnippetHost snippets={workspace.snippets} search={search} />
 
-      <header
-        data-lantern-region="toolbar"
-        className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[var(--lantern-hairline)] bg-[var(--lantern-glass)] px-6 backdrop-blur-xl"
-      >
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="grid h-6 w-6 place-items-center rounded-[7px] bg-[var(--lantern-seal)] text-xs text-[#fffef8]"
-            style={{ fontFamily: "var(--lantern-font-display)" }}
-          >
-            灯
-          </span>
-          <span
-            className="text-base font-semibold tracking-tight text-[var(--lantern-ink-title)]"
-            style={{ fontFamily: "var(--lantern-font-display)" }}
-          >
-            Lantern
-          </span>
-        </div>
-
-        <SegmentedControl
-          aria-label="阅读视图切换"
-          value={view}
-          onValueChange={(next) => setView(next as SmartView)}
-          items={[
-            { value: "unread", label: "全部未读" },
-            { value: "today", label: "今日精选" },
-            { value: "starred", label: "朱印收藏" }
-          ]}
+      {!hasSubscriptions ? (
+        <WelcomeGallery
+          onSelectPack={workspace.applyStarterPack}
+          onImportText={workspace.importSubscriptions}
         />
-
-        <Button size="sm" variant="default" className="rounded-full">
-          添加订阅
-        </Button>
-      </header>
-
-      <main className="mx-auto grid min-h-[calc(100vh-3.5rem)] max-w-[1380px] grid-cols-[224px_330px_1fr]">
-        <aside
-          data-lantern-region="sidebar"
-          className="border-r border-[var(--lantern-hairline)] px-3.5 py-5"
-        >
-          <p className="px-2.5 pb-2 text-xs text-[var(--lantern-ink-muted)]">阅读视图</p>
-          <ul className="space-y-1 text-sm">
-            <li className="flex items-center justify-between rounded-lg bg-[var(--lantern-surface-soft)] px-2.5 py-2 font-medium text-[var(--lantern-accent)]">
-              <span>全部未读</span>
-              <span className="tabular-nums text-xs">{visibleArticles.length}</span>
-            </li>
-          </ul>
-        </aside>
-
-        <section
-          data-lantern-region="timeline"
-          className="border-r border-[var(--lantern-hairline)] px-4 py-5"
-        >
-          <p className="px-2.5 pb-3 text-xs tabular-nums text-[var(--lantern-ink-muted)]">
-            时间线 · 三行带缩略图
-          </p>
-          <div className="space-y-1.5">
-            {visibleArticles.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => selectArticle(item.id)}
-                className="grid w-full grid-cols-[minmax(0,1fr)_56px] gap-3 rounded-[14px] bg-[var(--lantern-surface-soft)] p-3 text-left"
+      ) : (
+        <div className="h-screen w-full overflow-hidden">
+          <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
+            {/* LEFT: Quiet Cotton Sidebar */}
+            <ResizablePanel
+              defaultSize="16%"
+              minSize="13%"
+              maxSize="24%"
+              className="hidden md:block"
+            >
+              <aside
+                data-lantern-region="sidebar"
+                className="flex h-full flex-col border-r border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-3.5 py-4"
               >
-                <div className="min-w-0">
-                  <div className="mb-1 flex items-center gap-1.5 text-xs text-[var(--lantern-ink-muted)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--lantern-accent)]" />
-                    <span>{item.author ?? "Lantern"}</span>
+                <div className="mb-5 flex items-center justify-between px-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="grid h-5 w-5 place-items-center rounded-[5px] bg-[var(--lantern-seal)] text-[11px] font-semibold text-white"
+                      style={{ fontFamily: "var(--lantern-font-display)" }}
+                    >
+                      灯
+                    </span>
+                    <span
+                      className="text-[15.5px] font-semibold tracking-tight text-[var(--lantern-ink-title)]"
+                      style={{ fontFamily: "var(--lantern-font-display)" }}
+                    >
+                      Lantern
+                    </span>
                   </div>
-                  <div
-                    className="line-clamp-2 text-sm font-semibold text-[var(--lantern-ink-title)]"
-                    style={{ fontFamily: "var(--lantern-font-display)" }}
+                  <button
+                    type="button"
+                    aria-label="打开命令面板"
+                    title="搜索 ⌘K"
+                    onClick={() => setCommandOpen(true)}
+                    className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                   >
-                    {item.title}
-                  </div>
-                  <div className="mt-1 truncate text-xs text-[var(--lantern-ink-muted)]">
-                    {item.summary}
-                  </div>
+                    <Search className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-                <div
-                  className="grid h-14 w-14 place-items-center rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] text-sm text-[var(--lantern-accent)]"
-                  style={{ fontFamily: "var(--lantern-font-display)" }}
-                >
-                  瓷
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
 
-        <section data-lantern-region="reader" className="px-14 py-10">
-          {activeArticle ? (
-            <article className="max-w-[39rem]">
-              <h1
-                className="mb-3 text-[2rem] font-semibold leading-[1.28] tracking-[-0.02em] text-[var(--lantern-ink-title)]"
-                style={{ fontFamily: "var(--lantern-font-display)", textWrap: "balance" }}
+                <div className="mb-5">
+                  <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                    视图
+                  </p>
+                  <nav className="space-y-0.5">
+                    {(
+                      [
+                        { id: "unread", label: "全部未读", count: workspace.unreadCount },
+                        { id: "today", label: "今日精选", count: workspace.articles.length },
+                        { id: "starred", label: "朱印收藏", count: workspace.starredCount }
+                      ] as const
+                    ).map((item) => {
+                      const active =
+                        workspace.selectedFeedId === null && workspace.view === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            workspace.setSelectedFeedId(null);
+                            workspace.setView(item.id);
+                          }}
+                          className={`lantern-press flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13.5px] ${
+                            active
+                              ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
+                              : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {!workspace.hideUnreadBadges ? (
+                            <span
+                              data-lantern-unread-badge="true"
+                              className="tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
+                            >
+                              {item.count}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                    我的天幕
+                  </p>
+                  <nav className="space-y-0.5">
+                    {workspace.feeds.map((feed) => {
+                      const feedUnread = workspace.articles.filter(
+                        (a) => a.feedId === feed.id && !a.isRead
+                      ).length;
+                      const active = workspace.selectedFeedId === feed.id;
+                      return (
+                        <button
+                          key={feed.id}
+                          type="button"
+                          onClick={() => {
+                            workspace.setSelectedFeedId(feed.id);
+                            workspace.setView("all");
+                          }}
+                          className={`lantern-press flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${
+                            active
+                              ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
+                              : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
+                          }`}
+                        >
+                          <span className="truncate">{feed.title}</span>
+                          {!workspace.hideUnreadBadges && feedUnread > 0 ? (
+                            <span
+                              data-lantern-unread-badge="true"
+                              className="shrink-0 tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
+                            >
+                              {feedUnread}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-[var(--lantern-hairline)] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setAddFeedOpen(true)}
+                    className="lantern-press inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    添加订阅
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="打开排版与样式片段"
+                    onClick={() => setControlsOpen(true)}
+                    className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                  >
+                    <Settings2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </aside>
+            </ResizablePanel>
+
+            <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
+
+            {/* CENTER: Pure White Centered Editorial Reader */}
+            <ResizablePanel defaultSize="59%" minSize="38%">
+              <section
+                data-lantern-region="reader"
+                className="relative h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 pb-28 md:px-14 md:py-12 md:pb-28"
               >
-                {activeArticle.title}
-              </h1>
-              <p className="mb-6 border-b border-[var(--lantern-hairline)] pb-5 text-xs tabular-nums text-[var(--lantern-ink-muted)]">
-                {activeArticle.author ?? "Lantern"} · MockFetcher 离线骨架模式
-              </p>
-              <p
-                className="text-base leading-[1.84] text-[var(--lantern-ink-body)]"
-                style={{ fontFamily: "var(--lantern-font-body)", textWrap: "pretty" }}
+                {workspace.activeArticle ? (
+                  <article className="mx-auto max-w-[39rem]">
+                    <div className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]">
+                      <span>{workspace.activeArticle.author ?? "Lantern"}</span>
+                      <span>
+                        {workspace.visibleArticles.findIndex(
+                          (a) => a.id === workspace.activeArticle?.id
+                        ) + 1}{" "}
+                        / {workspace.visibleArticles.length}
+                      </span>
+                    </div>
+
+                    <h1
+                      className="mb-4 font-semibold leading-[1.26] tracking-[-0.022em] text-[var(--lantern-ink-title)]"
+                      style={{
+                        fontFamily: "var(--lantern-font-display)",
+                        fontSize: "calc(2.1rem * var(--p-scale))",
+                        textWrap: "balance"
+                      }}
+                    >
+                      {workspace.activeArticle.title}
+                    </h1>
+
+                    <p className="mb-7 border-b border-[var(--lantern-hairline)] pb-5 text-[13px] tabular-nums text-[var(--lantern-ink-muted)]">
+                      {workspace.activeArticle.author ?? "Lantern"} ·{" "}
+                      {formatRelativeAge(workspace.activeArticle.publishedAt)}
+                    </p>
+
+                    <div
+                      className="space-y-5 text-[var(--lantern-ink-body)] [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--lantern-ink-title)] [&_blockquote]:pl-5 [&_blockquote]:text-[1.08em] [&_blockquote]:text-[var(--lantern-ink-title)] [&_code]:rounded [&_code]:bg-[var(--lantern-surface-soft)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em]"
+                      style={{
+                        fontFamily: "var(--lantern-font-body)",
+                        fontSize: "calc(1.02rem * var(--p-scale))",
+                        lineHeight: "var(--lantern-body-line-height)",
+                        textWrap: "pretty"
+                      }}
+                      dangerouslySetInnerHTML={{
+                        __html: stripDangerousHtml(
+                          workspace.activeArticle.contentHtml ||
+                            `<p>${workspace.activeArticle.summary}</p>`
+                        )
+                      }}
+                    />
+                  </article>
+                ) : (
+                  <EmptySkyState
+                    onShowAllRead={() => {
+                      workspace.setSelectedFeedId(null);
+                      workspace.setView("all");
+                    }}
+                  />
+                )}
+
+                {/* Floating Minimal Frosted Reader Dock */}
+                <div
+                  data-lantern-region="toolbar"
+                  className="fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+                >
+                  {workspace.activeArticle ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="切换已读状态"
+                        onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
+                        className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <Check className="h-3.5 w-3.5 shrink-0" />
+                        {workspace.activeArticle.isRead ? "未读" : "已读"}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="切换朱印收藏"
+                        aria-pressed={workspace.activeArticle.isStarred}
+                        onClick={() => workspace.toggleStar(workspace.activeArticle!.id)}
+                        className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                          workspace.activeArticle.isStarred
+                            ? "text-[var(--lantern-seal)]"
+                            : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                        }`}
+                      >
+                        <Star
+                          className="h-3.5 w-3.5 shrink-0"
+                          fill={workspace.activeArticle.isStarred ? "currentColor" : "none"}
+                        />
+                        收藏
+                      </button>
+                      <span
+                        aria-hidden="true"
+                        className="mx-1 h-4 w-px bg-[var(--lantern-hairline)]"
+                      />
+                    </>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    aria-label="打开排版设置"
+                    onClick={() => setControlsOpen(true)}
+                    className="lantern-press inline-flex h-8 items-center rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                  >
+                    Aa
+                  </button>
+
+                  {workspace.activeArticle?.url ? (
+                    <a
+                      href={workspace.activeArticle.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="打开原文链接"
+                      className="lantern-press inline-flex h-8 items-center rounded-full px-2.5 text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
+                </div>
+              </section>
+            </ResizablePanel>
+
+            <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
+
+            {/* RIGHT: Borderless Hairline Article Queue */}
+            <ResizablePanel
+              defaultSize="25%"
+              minSize="20%"
+              maxSize="36%"
+              className="hidden md:block"
+            >
+              <aside
+                data-lantern-region="timeline"
+                className="flex h-full flex-col border-l border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]"
               >
-                {activeArticle.summary}
+                <div className="flex items-center justify-between border-b border-[var(--lantern-hairline)] px-4 py-3.5">
+                  <div className="flex items-center gap-3.5">
+                    {(
+                      [
+                        { id: "unread", label: "未读" },
+                        { id: "all", label: "全部" },
+                        { id: "starred", label: "收藏" }
+                      ] as Array<{ id: SmartView; label: string }>
+                    ).map((tab) => {
+                      const active = workspace.view === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => workspace.setView(tab.id)}
+                          className={`border-b-[1.5px] pb-0.5 text-[13px] font-medium transition-colors ${
+                            active
+                              ? "border-[var(--lantern-ink-title)] text-[var(--lantern-ink-title)]"
+                              : "border-transparent text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span className="font-mono text-[11px] text-[var(--lantern-ink-muted)]">
+                    j / k
+                  </span>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-2.5 py-2">
+                  {workspace.visibleArticles.length === 0 ? (
+                    <p className="px-3 py-8 text-center text-[12.5px] text-[var(--lantern-ink-muted)]">
+                      当前视图已清空
+                    </p>
+                  ) : (
+                    workspace.visibleArticles.map((item, idx) => {
+                      const selected = workspace.activeArticle?.id === item.id;
+                      const hasThumb = Boolean(item.thumbnailUrl);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          data-lantern-article-id={item.id}
+                          data-selected={selected ? "true" : "false"}
+                          data-read={item.isRead ? "true" : "false"}
+                          onClick={() => workspace.selectArticle(item.id)}
+                          className={`lantern-press relative grid w-full gap-3 rounded-[10px] py-3.5 pr-3 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                            hasThumb
+                              ? "grid-cols-[minmax(0,1fr)_52px]"
+                              : "grid-cols-[minmax(0,1fr)]"
+                          } ${
+                            selected
+                              ? "bg-[var(--lantern-surface-active)]"
+                              : "hover:bg-[var(--lantern-surface-hover)]"
+                          } ${
+                            idx > 0 && !selected
+                              ? "border-t border-[var(--lantern-hairline)]"
+                              : ""
+                          }`}
+                        >
+                          {!item.isRead ? (
+                            <span
+                              data-lantern-unread-dot="true"
+                              aria-hidden="true"
+                              className={`absolute top-5 left-2 h-[5px] w-[5px] rounded-full ${
+                                item.isStarred
+                                  ? "bg-[var(--lantern-seal)]"
+                                  : "bg-[var(--lantern-ink-title)]"
+                              }`}
+                            />
+                          ) : null}
+
+                          <div className="min-w-0">
+                            <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums text-[var(--lantern-ink-muted)]">
+                              <span className="truncate">{item.author ?? "Lantern"}</span>
+                              <span className="shrink-0">
+                                {formatRelativeAge(item.publishedAt)}
+                              </span>
+                            </div>
+                            <div
+                              className={`line-clamp-2 text-[14.5px] leading-[1.46] ${
+                                item.isRead
+                                  ? "font-normal text-[var(--lantern-ink-muted)]"
+                                  : "font-semibold text-[var(--lantern-ink-title)]"
+                              }`}
+                              style={{ fontFamily: "var(--lantern-font-display)" }}
+                            >
+                              {item.title}
+                            </div>
+                            <div className="mt-1 truncate text-[12.5px] text-[var(--lantern-ink-muted)]">
+                              {item.summary}
+                            </div>
+                          </div>
+
+                          {hasThumb ? (
+                            <img
+                              src={item.thumbnailUrl!}
+                              alt=""
+                              className="h-[52px] w-[52px] shrink-0 self-center rounded-xl border border-[var(--lantern-hairline)] object-cover"
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </aside>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+      )}
+
+      <ReadingControlsDrawer
+        open={controlsOpen}
+        onClose={() => setControlsOpen(false)}
+        bodyFont={workspace.bodyFont}
+        onChangeBodyFont={workspace.setBodyFont}
+        fontScale={workspace.fontScale}
+        onChangeFontScale={workspace.setFontScale}
+        hideUnreadBadges={workspace.hideUnreadBadges}
+        onChangeHideUnreadBadges={workspace.setHideUnreadBadges}
+        snippets={workspace.snippets}
+        onAddSnippet={workspace.addSnippet}
+        onToggleSnippet={workspace.toggleSnippet}
+        onUpdateSnippetCss={workspace.updateSnippetCss}
+        onRemoveSnippet={workspace.removeSnippet}
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        feeds={workspace.feeds}
+        onSelectView={(nextView) => {
+          workspace.setSelectedFeedId(null);
+          workspace.setView(nextView);
+        }}
+        onSelectFeed={(feedId) => {
+          workspace.setSelectedFeedId(feedId);
+          workspace.setView("all");
+        }}
+        onOpenControls={() => setControlsOpen(true)}
+        onOpenImport={() => setAddFeedOpen(true)}
+      />
+
+      <Dialog open={addFeedOpen} onOpenChange={setAddFeedOpen}>
+        <DialogContent className="bg-[var(--lantern-canvas)] sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle
+              className="text-lg font-semibold text-[var(--lantern-ink-title)]"
+              style={{ fontFamily: "var(--lantern-font-display)" }}
+            >
+              添加订阅或导入 OPML
+            </DialogTitle>
+            <DialogDescription className="text-[13px] text-[var(--lantern-ink-muted)]">
+              粘贴 OPML XML 或以 http(s)://、rsshub:// 开头的订阅地址。
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAddFeedSubmit} className="space-y-3">
+            <textarea
+              aria-label="添加订阅输入"
+              value={feedInput}
+              onChange={(e) => setFeedInput(e.target.value)}
+              rows={4}
+              placeholder={"rsshub://sspai/matrix\nhttps://example.com/feed.xml"}
+              className="w-full rounded-xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] p-3 font-mono text-xs text-[var(--lantern-ink-title)] outline-none focus:border-[var(--lantern-ink-title)]"
+            />
+            {feedError ? (
+              <p role="alert" className="text-xs text-[var(--lantern-seal)]">
+                {feedError}
               </p>
-            </article>
-          ) : (
-            <p className="text-sm text-[var(--lantern-ink-muted)]">当前视图暂无文章。</p>
-          )}
-        </section>
-      </main>
+            ) : null}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setAddFeedOpen(false)}
+              >
+                取消
+              </Button>
+              <Button type="submit" size="sm" className="rounded-full">
+                添加到天幕
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 export function App({
   ports,
+  initialFeeds,
+  initialArticles,
   initialSnippets,
   search
 }: {
   ports: LanternPorts;
+  initialFeeds?: readonly Feed[];
+  initialArticles?: readonly Article[];
   initialSnippets?: readonly ThemeSnippet[];
   search?: string;
 }) {
   return (
     <LanternProvider ports={ports}>
-      <LanternShell initialSnippets={initialSnippets} search={search} />
+      <LanternShell
+        initialFeeds={initialFeeds}
+        initialArticles={initialArticles}
+        initialSnippets={initialSnippets}
+        search={search}
+      />
     </LanternProvider>
   );
 }

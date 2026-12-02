@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@lantern/protocol";
-import { filterArticlesByView, getResolvedPreviewUrl } from "./index.js";
+import {
+  CURATED_STARTER_PACKS,
+  clampFontScale,
+  filterArticlesByView,
+  getResolvedPreviewUrl,
+  parseSubscriptionsInput,
+  stepSelectedArticleId
+} from "./index.js";
 
 describe("@lantern/app-state headless logic", () => {
   const sample: Article[] = [
@@ -20,7 +27,7 @@ describe("@lantern/app-state headless logic", () => {
     },
     {
       id: "2",
-      feedId: "f1",
+      feedId: "f2",
       guid: "g2",
       title: "Starred read article",
       url: "https://example.com/2",
@@ -34,14 +41,46 @@ describe("@lantern/app-state headless logic", () => {
     }
   ];
 
-  it("filters unread and starred smart views without DOM", () => {
+  it("filters unread, starred, and feed-scoped views without DOM", () => {
     expect(filterArticlesByView(sample, "unread").map((a) => a.id)).toEqual(["1"]);
     expect(filterArticlesByView(sample, "starred").map((a) => a.id)).toEqual(["2"]);
+    expect(filterArticlesByView(sample, "all", "f2").map((a) => a.id)).toEqual(["2"]);
+  });
+
+  it("steps keyboard selection j/k cleanly with bounds clamping", () => {
+    expect(stepSelectedArticleId(sample, "1", 1)).toBe("2");
+    expect(stepSelectedArticleId(sample, "2", 1)).toBe("2");
+    expect(stepSelectedArticleId(sample, "2", -1)).toBe("1");
+    expect(stepSelectedArticleId(sample, "1", -1)).toBe("1");
+  });
+
+  it("clamps typography scale between 0.85 and 1.30", () => {
+    expect(clampFontScale(0.5)).toBe(0.85);
+    expect(clampFontScale(1.12)).toBe(1.12);
+    expect(clampFontScale(2.0)).toBe(1.3);
   });
 
   it("resolves rsshub:// preview URLs via @lantern/feed-engine", () => {
     expect(getResolvedPreviewUrl({ rawUrl: "rsshub://demo/route" })).toBe(
       "https://rsshub.botgrove.me/demo/route"
     );
+  });
+
+  it("provides curated starter packs with feeds and articles", () => {
+    expect(CURATED_STARTER_PACKS.length).toBeGreaterThanOrEqual(3);
+    expect(CURATED_STARTER_PACKS[0]?.feeds.length).toBeGreaterThan(0);
+    expect(CURATED_STARTER_PACKS[0]?.articles.length).toBeGreaterThan(0);
+  });
+
+  it("parses OPML XML and direct rsshub:// or HTTP URLs into feeds and articles", () => {
+    const opml = `<opml version="2.0"><body><outline text="Matrix" title="Matrix" xmlUrl="rsshub://sspai/matrix" htmlUrl="https://sspai.com"/></body></opml>`;
+    const fromOpml = parseSubscriptionsInput(opml, 1000);
+    expect(fromOpml.feeds).toHaveLength(1);
+    expect(fromOpml.feeds[0]?.rawUrl).toBe("rsshub://sspai/matrix");
+    expect(fromOpml.articles).toHaveLength(1);
+
+    const fromUrls = parseSubscriptionsInput("rsshub://demo/feed\nhttps://example.com/rss.xml", 2000);
+    expect(fromUrls.feeds).toHaveLength(2);
+    expect(fromUrls.articles).toHaveLength(2);
   });
 });
