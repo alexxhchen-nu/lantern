@@ -1,46 +1,127 @@
-/* Lantern 3-Layer Design Tokens (from DESIGN.md & zhongguose MCP) */
+/* Lantern 3-Layer Design Tokens — Pure White Cotton Paper Default (theme-ready for future presets) */
 :root {
-  /* Layer A: zhongguose MCP primitives */
-  --zgs-xiangyabai: #fffef8;
-  --zgs-hanbaiyu: #f8f4ed;
-  --zgs-liroubai: #f2e6ce;
-  --zgs-mose: #171615;
-  --zgs-songyanmo: #343336;
-  --zgs-lancuizhu: #3f7a78;
+  /* Layer A: Pure-white archival cotton paper primitives */
+  --zgs-pure-white: #ffffff;
+  --zgs-cotton-rail: #fafafa;
+  --zgs-mose: #141413;
+  --zgs-songyanmo: #2e2e2d;
   --zgs-zhuqiang: #c41e3a;
 
   /* Layer B: Stable public semantic tokens (--lantern-*) */
-  --lantern-canvas: var(--zgs-xiangyabai);
-  --lantern-surface-soft: #f7f5ee;
-  --lantern-surface-warm: var(--zgs-liroubai);
+  --lantern-canvas: var(--zgs-pure-white);
+  --lantern-surface-soft: var(--zgs-cotton-rail);
+  --lantern-surface-warm: rgba(20, 20, 19, 0.045);
+  --lantern-surface-hover: rgba(20, 20, 19, 0.035);
+  --lantern-surface-active: rgba(20, 20, 19, 0.06);
   --lantern-ink-title: var(--zgs-mose);
   --lantern-ink-body: var(--zgs-songyanmo);
-  --lantern-ink-muted: #6e6961;
-  --lantern-accent: var(--zgs-lancuizhu);
-  --lantern-ochre: #8c7656;
-  --lantern-slate: #4f6473;
+  --lantern-ink-muted: #5c5c59;
+  --lantern-accent: #141413;
   --lantern-seal: var(--zgs-zhuqiang);
-  --lantern-hairline: rgba(87, 73, 54, 0.10);
-  --lantern-glass: rgba(255, 254, 248, 0.80);
+  --lantern-hairline: rgba(20, 20, 19, 0.08);
+  --lantern-hairline-strong: rgba(20, 20, 19, 0.16);
+  --lantern-glass: rgba(255, 255, 255, 0.80);
+  --lantern-shadow-float: 0 10px 32px rgba(20, 20, 19, 0.08), 0 1px 2px rgba(20, 20, 19, 0.05);
 
-  /* Typography ramp driven by --p-scale */
+  /* Typography ramp driven by --p-scale and body mode */
   --p-scale: 1;
   --lantern-font-display: "Newsreader", "Noto Serif SC", "Songti SC", serif;
   --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
   --lantern-font-ui: "Hedvig Letters Sans", "Noto Sans SC", "PingFang SC", sans-serif;
   --lantern-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --lantern-body-line-height: 1.88;
+
+  /* oil-motion-effect feel tokens: fast interruptible snap, smooth glide */
+  --lantern-motion-snap: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lantern-motion-glide-in: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  --lantern-motion-glide-out: 150ms cubic-bezier(0.4, 0, 1, 1);
 
   /* Layer C: Bridge to shadcn/ui & Glisse (--lg-*) */
   --background: var(--lantern-canvas);
   --foreground: var(--lantern-ink-body);
   --card: var(--lantern-surface-soft);
   --card-foreground: var(--lantern-ink-title);
+  --popover: var(--lantern-canvas);
+  --popover-foreground: var(--lantern-ink-title);
   --primary: var(--lantern-accent);
-  --primary-foreground: #fffef8;
+  --primary-foreground: #ffffff;
+  --secondary: var(--lantern-surface-soft);
+  --secondary-foreground: var(--lantern-ink-title);
   --muted: var(--lantern-surface-soft);
   --muted-foreground: var(--lantern-ink-muted);
+  --accent: var(--lantern-surface-hover);
+  --accent-foreground: var(--lantern-ink-title);
   --border: var(--lantern-hairline);
+  --input: var(--lantern-hairline-strong);
   --ring: var(--lantern-accent);
   --radius: 0.75rem;
   --lg-fill: var(--lantern-accent);
+}
+
+/* Reader body typography modes (Layer 1) */
+:root[data-lantern-font="sans"] {
+  --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+  --lantern-body-line-height: 1.88;
+}
+:root[data-lantern-font="serif"] {
+  --lantern-font-body: "Newsreader", "Noto Serif SC", "Songti SC", serif;
+  --lantern-body-line-height: 1.92;
+}
+:root[data-lantern-font="wenkai"] {
+  --lantern-font-body: "LXGW WenKai", "Kaiti SC", "STKaiti", "Newsreader", serif;
+  --lantern-body-line-height: 1.95;
+}
+
+/* Tactile archival cotton-paper micro-grain overlay (non-interactive, pure white luminous) */
+.lantern-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+/* Press feedback (oil-motion-effect snap) */
+.lantern-press {
+  transition: transform var(--lantern-motion-snap), background-color var(--lantern-motion-snap), color var(--lantern-motion-snap);
+}
+.lantern-press:active {
+  transform: scale(0.97);
+}
+
+/* Single permitted calm breathing loop: 4s inhale, 2s hold, 6s exhale (12s) — empty state solitary lantern only */
+@keyframes lantern-breathe {
+  0% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 12px 24px rgba(196, 30, 58, 0.07));
+  }
+  33% {
+    transform: translateY(-5px) scale(1.015);
+    filter: drop-shadow(0 18px 30px rgba(196, 30, 58, 0.11));
+  }
+  50% {
+    transform: translateY(-5px) scale(1.015);
+    filter: drop-shadow(0 18px 30px rgba(196, 30, 58, 0.11));
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 12px 24px rgba(196, 30, 58, 0.07));
+  }
+}
+
+.lantern-breathe {
+  animation: lantern-breathe 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern-breathe {
+    animation: none;
+  }
+  .lantern-press,
+  .lantern-press:active {
+    transition: none;
+    transform: none;
+  }
 }
