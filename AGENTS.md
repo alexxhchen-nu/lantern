@@ -61,8 +61,7 @@ Claude Code 还有 [`.claude/skills/`](.claude/skills/) 下的链接。
 - **密钥不得入库。** 不要提交 `.env`、令牌、密钥或真实凭据。
   需要密钥时走环境变量或私密渠道。
 - **文档用中英双语。** 中文在前，或中英并列小节。保持简短。
-- **主题系统尚未决定。** 不要自行选定或编写主题规格，直到 Alex 拍板。
-  把它留作未决问题。
+- **主题与设计系统已定案。** 遵循 [`docs/adr/0004-theme-and-design-system.md`](docs/adr/0004-theme-and-design-system.md) 与 [`DESIGN.md`](DESIGN.md)（三层主题架构、Obsidian 全界面开放、浅色新国风 × 中国色 MCP × 液态玻璃 × DailyArt 画册感）；中英混排字体系统待专题轮次定案。
 
 ## 仓库地图 / Repo map
 
