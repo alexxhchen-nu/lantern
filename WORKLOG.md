@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   推送分支 `adr-stage1-tech-stack` 并开 PR；合并 PR #3（OpenSpec）后起草第一条阶段 1 功能规格。
   Push branch `adr-stage1-tech-stack` and open a PR; after PR #3 (OpenSpec) merges, propose the first Stage 1 feature spec.
-- PR: 待推送开 PR / Ready to push and open PR
+- PR: [PR #4](https://github.com/alexxhchen-nu/lantern/pull/4)
 
 ## 2026-12-01 15:39 America/Chicago — 规格驱动开发脚手架 / Spec-driven scaffold
 
