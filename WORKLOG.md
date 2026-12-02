@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 16:30 America/Chicago — 提案 Stage 1 前端阅读器主界面 / Propose Stage 1 Web Reader UI
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-web-reader-ui/`](openspec/changes/stage1-web-reader-ui/proposal.md)（`stage1-web-reader-ui` 提案阶段，仅规划产物，未改业务代码）。
+  `stage1-web-reader-ui` proposal only; no application code modified yet.
+- 变更 / What changed:
+  在分支 `openspec-stage1-web-reader-ui` 创建 `stage1-web-reader-ui` 完整 OpenSpec 规划产物（`proposal.md`、`design.md`、`tasks.md` 及 3 份能力增量规格：`web-reader-workspace`、`casual-sky-onboarding`、`live-theme-customization`），融合 Reeder 5 / Matter / Substack / Quartz 的 Mobbin 实看参考、两张定案浅色素宣灯笼画册与 `oil-ui-pro`/`oil-motion-effect` 规范。
+  Created full OpenSpec planning artifacts (`proposal.md`, `design.md`, `tasks.md`, and 3 capability delta specs) for `stage1-web-reader-ui` on branch `openspec-stage1-web-reader-ui`.
+- 测试 / Tests run + result:
+  1. `npx openspec validate --strict stage1-web-reader-ui` -> `Change 'stage1-web-reader-ui' is valid`（exit 0）。
+  2. `npx openspec status --change stage1-web-reader-ui` -> `Progress: 4/4 artifacts complete`。
+- 下一步 / Next steps:
+  等 Alex 审阅批准 `stage1-web-reader-ui` 后进入 OpenSpec apply 实现阶段；期间可继续在 Mobbin 深挖清空态、命令面板与侧栏分组参考。
+  Await Alex's review and approval of `stage1-web-reader-ui`, then implement via `openspec-apply-change`.
+- PR: [#8](https://github.com/alexxhchen-nu/lantern/pull/8)
+
 ## 2026-12-02 15:12 America/Chicago — 沉淀品牌哲学、视觉调研与设计规范治理 / Brand philosophy, visual moodboards & DESIGN.md governance
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
