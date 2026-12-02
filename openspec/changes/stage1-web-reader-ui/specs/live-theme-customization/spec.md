@@ -2,13 +2,13 @@
 
 ## ADDED Requirements
 
-### Requirement: Layer 1 visual preset, typography, and glass controls
-The application SHALL provide a theme and reading controls panel allowing instant switching between the three official zhongguose light presets (宣纸象牙白, 天青月白, 竹月藕荷), three body font modes (modern sans, editorial serif, LXGW WenKai), typography scale (`--p-scale` from 0.85 to 1.30), and glass translucency, while maintaining WCAG AA 4.5:1 contrast.
+### Requirement: Layer 1 typography, calm-reading controls, and theme-ready token foundation
+The application SHALL render on a pure-white cotton-paper textured default surface backed by `--lantern-*` semantic CSS variables ready for future themes, and SHALL provide a reading controls popover allowing instant adjustment of body typography modes (modern sans, editorial serif, LXGW WenKai), typography scale (`--p-scale` from 0.85 to 1.30), and the hide-unread-badges calm toggle while maintaining WCAG AA 4.5:1 contrast.
 
-#### Scenario: Switching zhongguose preset updates all regions live
-- **GIVEN** the user opens the theme controls panel in the web reader
-- **WHEN** the user selects the 天青月白 preset and switches body typography to 宋韵画册
-- **THEN** the semantic theme tokens update immediately across the toolbar, sidebar, timeline, and reader without reloading the page
+#### Scenario: Adjusting typography and calm controls updates the reader live
+- **GIVEN** the user opens the reading controls popover in the web reader
+- **WHEN** the user switches body typography to 宋韵画册 and adjusts `--p-scale`
+- **THEN** the centered reading canvas typography updates immediately without reloading the page while keeping `--lantern-*` semantic tokens intact for future themes
 
 ### Requirement: Layer 2 Obsidian-style full-UI CSS snippets with safety rails
 The application MUST allow users to create, toggle, and live-preview custom CSS snippets targeting the entire UI via stable `data-lantern-region` hooks, MUST strip HTML tags on save, and MUST disable all user snippets when `?safe_mode=1` is present in the URL.
