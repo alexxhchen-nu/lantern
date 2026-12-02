@@ -37,7 +37,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   等 Alex 审阅本地实拍截图与 diff 后推送分支开 PR，合并后执行 OpenSpec archive。
   Await Alex's review of screenshots and diff, then push PR and archive after merge.
-- PR: 待推送开 PR（本地分支 `feat/stage1-web-reader-ui` / pending push）
+- PR: [#10](https://github.com/alexxhchen-nu/lantern/pull/10)
 
 ## 2026-12-02 17:25 America/Chicago — 确立纯白棉纸质感、居中阅读器与无框组件规范 / Pure-white cotton texture, centered reader & borderless UI spec
 
