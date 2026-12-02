@@ -60,3 +60,7 @@ target/
 .wrangler/
 *.tsbuildinfo
 .archify/
+
+# Local third-party design inspiration binaries (copyright hygiene: never commit)
+research/design-refs/local-raw/*
+!research/design-refs/local-raw/.gitkeep

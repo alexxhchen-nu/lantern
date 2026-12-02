@@ -19,6 +19,26 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 15:12 America/Chicago — 沉淀品牌哲学、视觉调研与设计规范治理 / Brand philosophy, visual moodboards & DESIGN.md governance
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 无功能规格（仅文档与设计调研规范变更，见 [`AGENTS.md`](AGENTS.md)）。
+  No feature spec (docs & design-research hygiene change).
+- 变更 / What changed:
+  1. 新增 [`docs/brand-philosophy.md`](docs/brand-philosophy.md)：记录「天空中的孔明灯」核心隐喻、五大产品交互映射与零术语文案灵感。
+  2. 按 `oil-ui-pro` 与 `oil-motion-effect` 治理并精简 [`DESIGN.md`](DESIGN.md)（拆分欢迎页与三栏工作区领域边界、补齐高频短快动效与文章列表项四态规范、加入 Headspace 色彩三禁令与明确不要做清单）。
+  3. 建立版权合规的视觉参考目录 [`research/design-refs/README.md`](research/design-refs/README.md)，在 [`.gitignore`](.gitignore) 中彻底忽略 `research/design-refs/local-raw/*`（保留 `.gitkeep`），确保第三方原图永不入库。
+  4. 归档 [`research/design-refs/headspace/`](research/design-refs/headspace/README.md)（`designlang` 抽取 + Blake Crosley 宁静五法则）及 [`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md)（灯笼像素色板实测 + 13 条 Pinterest 灵感拆解与出处索引）。
+  Added `docs/brand-philosophy.md`, refined `DESIGN.md` with `oil-ui-pro`/`oil-motion-effect` rules, established copyright-safe `research/design-refs/` with gitignored `local-raw/`, and logged Headspace + Lantern visual moodboard extractions.
+- 测试 / Tests run + result:
+  1. `python C:\Users\xiaohanchen\.agents\skills\oil-ui-pro\scripts\check_design_md.py DESIGN.md` -> 通过（exit 0，零报错、零未标来源告警）。
+  2. `git status -uall -- research/design-refs/` -> 确认 `local-raw/` 下所有第三方原图均被 `.gitignore` 忽略，仅追踪原创文本与 `.gitkeep`。
+- 下一步 / Next steps:
+  生成 3 版融合纸本水彩与「一灯一世界」DNA 的 Lantern 原创视觉图，并在 PR 合并后起草前端主界面 OpenSpec 提案 `stage1-web-reader-ui`。
+  Generate 3 final original Lantern editorial visuals and propose `stage1-web-reader-ui` after PR review.
+- PR: [#7](https://github.com/alexxhchen-nu/lantern/pull/7)
+- PR: 本地草稿，尚未推送 / Local draft, not pushed yet
+
 ## 2026-12-02 13:31 America/Chicago — 阶段 1 Monorepo 骨架 OpenSpec 提案与实现 / Stage 1 monorepo scaffold proposed & implemented
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent），Alex 已批准并执行 `openspec-apply-change`。
