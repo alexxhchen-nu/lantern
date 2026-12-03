@@ -16,9 +16,10 @@ import {
 
 export { CURATED_STARTER_PACKS, parseSubscriptionsInput, type StarterPack };
 
-export type SmartView = "unread" | "today" | "starred" | "all";
+export type SmartView = "home" | "unread" | "today" | "starred" | "all";
 export type ReaderBodyFont = "sans" | "serif" | "wenkai";
 export type TimelineLayout = "list" | "card";
+export type HomeLayout = "editorial" | "card" | "list";
 
 export interface LanternPorts {
   storage: StorageAdapter;
@@ -129,6 +130,7 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   );
   const [hideUnreadBadges, setHideUnreadBadges] = useState<boolean>(false);
   const [timelineLayout, setTimelineLayout] = useState<TimelineLayout>("list");
+  const [homeLayout, setHomeLayout] = useState<HomeLayout>("editorial");
   const [showCovers, setShowCovers] = useState<boolean>(false);
   const [bodyFont, setBodyFont] = useState<ReaderBodyFont>("sans");
   const [fontScale, setFontScaleRaw] = useState<number>(1);
@@ -185,6 +187,16 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
       if (next) setSelectedArticleId(next);
     },
     [visibleArticles, activeArticle, selectedArticleId]
+  );
+
+  const openArticleFromHome = useCallback(
+    (articleId: string) => {
+      const target = articles.find((a) => a.id === articleId);
+      setSelectedFeedId(null);
+      setSelectedArticleId(articleId);
+      setView(target && target.isRead ? "all" : "unread");
+    },
+    [articles]
   );
 
   const applyStarterPack = useCallback((packId: string) => {
@@ -258,8 +270,11 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     setHideUnreadBadges,
     timelineLayout,
     setTimelineLayout,
+    homeLayout,
+    setHomeLayout,
     showCovers,
     setShowCovers,
+    openArticleFromHome,
     bodyFont,
     setBodyFont,
     fontScale,

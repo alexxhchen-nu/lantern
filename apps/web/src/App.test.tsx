@@ -153,4 +153,44 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(safe.container.querySelector('style[data-lantern-snippet="snip-1"]')).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("安全模式");
   });
+
+  it("Scenario: Home Sky renders editorial/card/list layouts with covers hidden by default and opens selected article in centered reader", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    // Switch to 首页
+    fireEvent.click(screen.getByText("首页"));
+    expect(container.querySelector('[data-lantern-screen="home-sky"]')).not.toBeNull();
+    expect(container.querySelector('[data-lantern-region="timeline"]')).toBeNull();
+    expect(container.querySelector('[data-lantern-home-layout="editorial"]')).not.toBeNull();
+    // Covers hidden by default
+    expect(container.querySelectorAll('[data-lantern-article-cover="true"]').length).toBe(0);
+
+    // Switch between card and list layouts
+    fireEvent.click(screen.getByText("卡片"));
+    expect(container.querySelector('[data-lantern-home-layout="card"]')).not.toBeNull();
+    fireEvent.click(screen.getByText("列表"));
+    expect(container.querySelector('[data-lantern-home-layout="list"]')).not.toBeNull();
+
+    // Clicking an article opens centered reader and can return to Home Sky
+    const itemBtn = container.querySelector('[data-lantern-home-article="art-local-first"]');
+    expect(itemBtn).not.toBeNull();
+    fireEvent.click(itemBtn!);
+    expect(container.querySelector('[data-lantern-screen="home-sky"]')).toBeNull();
+    expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+      "Designing Local-First Sync"
+    );
+
+    // Return to Home Sky in one click
+    fireEvent.click(screen.getByText("← 首页"));
+    expect(container.querySelector('[data-lantern-screen="home-sky"]')).not.toBeNull();
+  });
 });

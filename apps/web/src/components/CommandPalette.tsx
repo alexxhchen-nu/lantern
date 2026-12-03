@@ -42,6 +42,9 @@ export function CommandPalette({
       <CommandList>
         <CommandEmpty>未找到匹配项。</CommandEmpty>
         <CommandGroup heading="阅读视图">
+          <CommandItem onSelect={() => run(() => onSelectView("home"))}>
+            切换到「首页 · 今日天幕」
+          </CommandItem>
           <CommandItem onSelect={() => run(() => onSelectView("unread"))}>
             切换到「全部未读」
           </CommandItem>

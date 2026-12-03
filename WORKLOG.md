@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 19:39 America/Chicago — 实现应用内「首页 / 今日天幕」画册总览 / Implement In-App Home Sky overview
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-inapp-home-sky/`](openspec/changes/stage1-inapp-home-sky/proposal.md)（4/4 任务全部完成 / `all_done`）。
+- 变更 / What changed:
+  1. 在 `packages/app-state` 扩展 `SmartView` 支持 `"home"`、新增 `HomeLayout`（`editorial` / `card` / `list`）与 `openArticleFromHome(articleId)`。
+  2. 新增 `apps/web/src/components/HomeSkyView.tsx`：借鉴 The New Yorker 居中透明灯笼刊头与竖细线杂志栏、以及 Serus 柔和卡片语法，默认隐藏文章封面（跟随 `showCovers` 开关），支持一键切入居中阅读器与从阅读器一键返回「首页」。
+  3. 接线 `apps/web/src/App.tsx` 侧栏首位「首页」与 `CommandPalette`，并补齐 OpenSpec 场景测试。
+- 测试 / Tests run + result:
+  1. `pnpm typecheck` (`tsc -b`) -> 0 errors。
+  2. `pnpm test` -> 6/6 工作区项目、23/23 测试全绿（含 `apps/web` 新增 Home Sky 三布局、默认无封面与往返居中阅读器场景测试）。
+  3. `pnpm --filter @lantern/web build` -> 生产包构建无错通过。
+- 下一步 / Next steps:
+  等 Alex 在 http://lantern.localhost:1355 体验并确认后推送开 PR #14。
+- PR: 待推送开 PR（本地分支 `openspec-stage1-inapp-home-sky` / pending push）
+
 ## 2026-12-02 18:52 America/Chicago — 透明灯笼、列表/卡片视图切换与 oil-motion-effect 弹簧动效 / Transparent lanterns, list/card view & spring motion
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
