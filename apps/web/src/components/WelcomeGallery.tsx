@@ -43,7 +43,7 @@ export function WelcomeGallery({
             src="/brand/lantern-trio.webp"
             alt="素宣纯净三灯组"
             loading="eager"
-            className="block aspect-square w-full rounded-2xl object-cover shadow-[0_20px_50px_rgba(20,20,19,0.06)]"
+            className="block w-full bg-transparent object-contain"
           />
         </div>
 

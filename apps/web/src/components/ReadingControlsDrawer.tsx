@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ReaderBodyFont } from "@lantern/app-state";
+import type { ReaderBodyFont, TimelineLayout } from "@lantern/app-state";
 import type { ThemeSnippet } from "@lantern/protocol";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,10 @@ export function ReadingControlsDrawer({
   onChangeFontScale,
   hideUnreadBadges,
   onChangeHideUnreadBadges,
+  timelineLayout,
+  onChangeTimelineLayout,
+  showCovers,
+  onChangeShowCovers,
   snippets,
   onAddSnippet,
   onToggleSnippet,
@@ -35,6 +39,10 @@ export function ReadingControlsDrawer({
   onChangeFontScale: (scale: number) => void;
   hideUnreadBadges: boolean;
   onChangeHideUnreadBadges: (hide: boolean) => void;
+  timelineLayout: TimelineLayout;
+  onChangeTimelineLayout: (layout: TimelineLayout) => void;
+  showCovers: boolean;
+  onChangeShowCovers: (show: boolean) => void;
   snippets: readonly ThemeSnippet[];
   onAddSnippet: (name: string, css: string) => void;
   onToggleSnippet: (id: string) => void;
@@ -67,7 +75,7 @@ export function ReadingControlsDrawer({
       <aside
         data-lantern-region="controls"
         aria-label="排版偏好与样式片段"
-        className="fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] p-5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+        className="lantern-glide-in fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] p-5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
       >
         <div className="flex items-center justify-between">
           <h2
@@ -136,6 +144,43 @@ export function ReadingControlsDrawer({
               onCheckedChange={onChangeHideUnreadBadges}
             />
           </label>
+
+          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
+            <span>显示文章封面图</span>
+            <Switch
+              aria-label="显示文章封面图"
+              checked={showCovers}
+              onCheckedChange={onChangeShowCovers}
+            />
+          </label>
+
+          <div className="space-y-1.5 pt-1">
+            <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+              文章队列视图
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 rounded-full border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
+              {(
+                [
+                  { value: "list", label: "极简列表" },
+                  { value: "card", label: "画册卡片" }
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={timelineLayout === opt.value}
+                  onClick={() => onChangeTimelineLayout(opt.value)}
+                  className={`lantern-press rounded-full py-1.5 text-[12px] font-medium ${
+                    timelineLayout === opt.value
+                      ? "bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] shadow-xs"
+                      : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Layer 2: Obsidian-style Full-UI CSS Snippets */}

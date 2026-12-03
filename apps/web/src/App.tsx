@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import {
   Check,
   ExternalLink,
+  LayoutGrid,
+  List,
   Plus,
   Search,
   Settings2,
@@ -374,7 +376,10 @@ function LanternShell({
                         }`}
                       >
                         <Star
-                          className="h-3.5 w-3.5 shrink-0"
+                          key={workspace.activeArticle.isStarred ? "starred" : "unstarred"}
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            workspace.activeArticle.isStarred ? "lantern-pop" : ""
+                          }`}
                           fill={workspace.activeArticle.isStarred ? "currentColor" : "none"}
                         />
                         收藏
@@ -449,12 +454,42 @@ function LanternShell({
                       );
                     })}
                   </div>
-                  <span className="font-mono text-[11px] text-[var(--lantern-ink-muted)]">
-                    j / k
-                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="切换极简列表视图"
+                      aria-pressed={workspace.timelineLayout === "list"}
+                      onClick={() => workspace.setTimelineLayout("list")}
+                      className={`lantern-press grid h-7 w-7 place-items-center rounded-lg ${
+                        workspace.timelineLayout === "list"
+                          ? "bg-[var(--lantern-surface-active)] text-[var(--lantern-ink-title)]"
+                          : "text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      }`}
+                    >
+                      <List className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="切换画册卡片视图"
+                      aria-pressed={workspace.timelineLayout === "card"}
+                      onClick={() => workspace.setTimelineLayout("card")}
+                      className={`lantern-press grid h-7 w-7 place-items-center rounded-lg ${
+                        workspace.timelineLayout === "card"
+                          ? "bg-[var(--lantern-surface-active)] text-[var(--lantern-ink-title)]"
+                          : "text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-2.5 py-2">
+                <div
+                  data-lantern-layout={workspace.timelineLayout}
+                  className={`flex-1 overflow-y-auto px-2.5 py-2 ${
+                    workspace.timelineLayout === "card" ? "space-y-2.5 px-3 py-3" : ""
+                  }`}
+                >
                   {workspace.visibleArticles.length === 0 ? (
                     <p className="px-3 py-8 text-center text-[12.5px] text-[var(--lantern-ink-muted)]">
                       当前视图已清空
@@ -462,7 +497,61 @@ function LanternShell({
                   ) : (
                     workspace.visibleArticles.map((item, idx) => {
                       const selected = workspace.activeArticle?.id === item.id;
-                      const hasThumb = Boolean(item.thumbnailUrl);
+                      const showThumb = workspace.showCovers && Boolean(item.thumbnailUrl);
+
+                      if (workspace.timelineLayout === "card") {
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            data-lantern-article-id={item.id}
+                            data-selected={selected ? "true" : "false"}
+                            data-read={item.isRead ? "true" : "false"}
+                            onClick={() => workspace.selectArticle(item.id)}
+                            className={`lantern-press block w-full rounded-xl border p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                              selected
+                                ? "border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-active)]"
+                                : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] hover:border-[var(--lantern-hairline-strong)]"
+                            }`}
+                          >
+                            {showThumb ? (
+                              <img
+                                src={item.thumbnailUrl!}
+                                alt=""
+                                className="mb-3 h-28 w-full rounded-lg bg-transparent object-contain"
+                              />
+                            ) : null}
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                              <span className="font-mono text-[var(--lantern-ink-muted)]">
+                                {formatRelativeAge(item.publishedAt)}
+                              </span>
+                              <span
+                                className={`truncate font-medium ${
+                                  item.isStarred
+                                    ? "text-[var(--lantern-seal)]"
+                                    : "text-[var(--lantern-ink-muted)]"
+                                }`}
+                              >
+                                {item.author ?? "Lantern"}
+                              </span>
+                            </div>
+                            <div
+                              className={`line-clamp-2 text-[15px] leading-[1.42] ${
+                                item.isRead
+                                  ? "font-normal text-[var(--lantern-ink-muted)]"
+                                  : "font-semibold text-[var(--lantern-ink-title)]"
+                              }`}
+                              style={{ fontFamily: "var(--lantern-font-display)" }}
+                            >
+                              {item.title}
+                            </div>
+                            <div className="mt-1.5 line-clamp-2 text-[12px] leading-[1.55] text-[var(--lantern-ink-muted)]">
+                              {item.summary}
+                            </div>
+                          </button>
+                        );
+                      }
+
                       return (
                         <button
                           key={item.id}
@@ -472,7 +561,7 @@ function LanternShell({
                           data-read={item.isRead ? "true" : "false"}
                           onClick={() => workspace.selectArticle(item.id)}
                           className={`lantern-press relative grid w-full gap-3 rounded-[10px] py-3.5 pr-3 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
-                            hasThumb
+                            showThumb
                               ? "grid-cols-[minmax(0,1fr)_52px]"
                               : "grid-cols-[minmax(0,1fr)]"
                           } ${
@@ -498,9 +587,17 @@ function LanternShell({
                           ) : null}
 
                           <div className="min-w-0">
-                            <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums text-[var(--lantern-ink-muted)]">
-                              <span className="truncate">{item.author ?? "Lantern"}</span>
-                              <span className="shrink-0">
+                            <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums">
+                              <span
+                                className={`truncate font-medium ${
+                                  item.isStarred
+                                    ? "text-[var(--lantern-seal)]"
+                                    : "text-[var(--lantern-ink-muted)]"
+                                }`}
+                              >
+                                {item.author ?? "Lantern"}
+                              </span>
+                              <span className="shrink-0 font-mono text-[var(--lantern-ink-muted)]">
                                 {formatRelativeAge(item.publishedAt)}
                               </span>
                             </div>
@@ -519,11 +616,11 @@ function LanternShell({
                             </div>
                           </div>
 
-                          {hasThumb ? (
+                          {showThumb ? (
                             <img
                               src={item.thumbnailUrl!}
                               alt=""
-                              className="h-[52px] w-[52px] shrink-0 self-center rounded-xl border border-[var(--lantern-hairline)] object-cover"
+                              className="h-[52px] w-[52px] shrink-0 self-center rounded-xl bg-transparent object-contain"
                             />
                           ) : null}
                         </button>
@@ -546,6 +643,10 @@ function LanternShell({
         onChangeFontScale={workspace.setFontScale}
         hideUnreadBadges={workspace.hideUnreadBadges}
         onChangeHideUnreadBadges={workspace.setHideUnreadBadges}
+        timelineLayout={workspace.timelineLayout}
+        onChangeTimelineLayout={workspace.setTimelineLayout}
+        showCovers={workspace.showCovers}
+        onChangeShowCovers={workspace.setShowCovers}
         snippets={workspace.snippets}
         onAddSnippet={workspace.addSnippet}
         onToggleSnippet={workspace.toggleSnippet}

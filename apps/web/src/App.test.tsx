@@ -35,7 +35,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(screen.getAllByText(/RSSHub · sspai\/matrix/).length).toBeGreaterThan(0);
   });
 
-  it("Scenario: Article without thumbnail expands full-width without blank placeholder box", () => {
+  it("Scenario: Covers are hidden by default, user can switch list/card views and opt into covers", () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(
       <App
@@ -46,12 +46,20 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
       />
     );
 
-    const noThumbRow = container.querySelector('[data-lantern-article-id="art-local-first"]');
-    expect(noThumbRow).not.toBeNull();
-    expect(noThumbRow?.querySelector("img")).toBeNull();
-
+    // Default: list layout and no article covers rendered
+    expect(container.querySelector('[data-lantern-layout="list"]')).not.toBeNull();
     const thumbRow = container.querySelector('[data-lantern-article-id="art-cotton-order"]');
-    expect(thumbRow?.querySelector("img")).not.toBeNull();
+    expect(thumbRow?.querySelector("img")).toBeNull();
+
+    // Switch to editorial card view
+    fireEvent.click(screen.getByLabelText("切换画册卡片视图"));
+    expect(container.querySelector('[data-lantern-layout="card"]')).not.toBeNull();
+
+    // Opt into covers via reading controls
+    fireEvent.click(screen.getByLabelText("打开排版设置"));
+    fireEvent.click(screen.getByLabelText("显示文章封面图"));
+    const cardWithCover = container.querySelector('[data-lantern-article-id="art-cotton-order"]');
+    expect(cardWithCover?.querySelector("img")).not.toBeNull();
   });
 
   it("Scenario: Keyboard shortcuts j/s/m navigate, star, and mark read; completing last unread shows solitary lantern empty state", () => {
