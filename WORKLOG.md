@@ -19,6 +19,19 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 20:02 America/Chicago — 归档首页 OpenSpec 变更到主规格 / Archive Home Sky OpenSpec into main specs
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-inapp-home-sky` 至 `openspec/changes/archive/2026-12-02-stage1-inapp-home-sky/`，并同步主规格 `openspec/specs/home-sky-overview/spec.md`。
+- 变更 / What changed:
+  1. 运行 `npx openspec archive stage1-inapp-home-sky --yes`，将 3 条首页能力需求正式写入 `openspec/specs/home-sky-overview/spec.md`。
+  2. 将已合入的变更目录移入 `openspec/changes/archive/2026-12-02-stage1-inapp-home-sky/`，当前无遗留未归档变更。
+- 测试 / Tests run + result:
+  1. `npx openspec validate --specs` -> 7 passed, 0 failed（含 `home-sky-overview`）。
+- 下一步 / Next steps:
+  等待 Alex 合并 PR #16，下次开工直接提案 `stage1-live-feed-sync` 接入真实 RSS / `rsshub://` 抓取与 Dexie 持久化。
+- PR: 待推送开 PR（本地分支 `chore/archive-home-sky-openspec` / pending push）
+
 ## 2026-12-02 19:53 America/Chicago — 补齐页面切场与点击交互动效 / Page Transitions & Click Motion Polish
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
