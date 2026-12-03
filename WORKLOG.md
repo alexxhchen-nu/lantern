@@ -34,6 +34,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   等 Alex 审阅合并 PR #11 与本修复 PR 后，开启下一阶段 `stage1-live-feed-sync`（真实 RSS/rsshub 代理抓源与 Dexie 持久化）。
 - PR: [#12](https://github.com/alexxhchen-nu/lantern/pull/12)
 
+## 2026-12-02 18:03 America/Chicago — 归档 Stage 1 两个 OpenSpec 变更 / Archive Stage 1 OpenSpec changes
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-monorepo-scaffold`（PR #6）与 `stage1-web-reader-ui`（PR #10）至 `openspec/changes/archive/`，同步 6 份主能力规格到 [`openspec/specs/`](openspec/specs/)。
+  Archived `stage1-monorepo-scaffold` and `stage1-web-reader-ui`, syncing 6 canonical capability specs into `openspec/specs/`.
+- 变更 / What changed:
+  1. `openspec archive stage1-monorepo-scaffold --yes` -> 归档至 `openspec/changes/archive/2026-12-02-stage1-monorepo-scaffold/`，同步 `proxy-service-foundation`、`web-shell-foundation`、`workspace-architecture` 至主规格。
+  2. `openspec archive stage1-web-reader-ui --yes` -> 归档至 `openspec/changes/archive/2026-12-02-stage1-web-reader-ui/`，同步 `casual-sky-onboarding`、`live-theme-customization`、`web-reader-workspace` 至主规格。
+- 测试 / Tests run + result:
+  1. `npx openspec validate --specs` -> `Totals: 6 passed, 0 failed (6 items)`（exit 0）。
+  2. `npx openspec list --specs` -> 确认 6 份主规格均已登记（共 16 条规范需求）。
+- 下一步 / Next steps:
+  启动本地前端开发服并在浏览器实机体验，随后起草下一阶段 OpenSpec 提案 `stage1-live-feed-sync`。
+  Launch local web dev server for interactive review, then propose `stage1-live-feed-sync`.
+- PR: [#11](https://github.com/alexxhchen-nu/lantern/pull/11)
+
 ## 2026-12-02 17:38 America/Chicago — 实现 Stage 1 纯白棉纸居中前端阅读器 / Implement Stage 1 Web Reader UI
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
