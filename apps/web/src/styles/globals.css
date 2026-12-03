@@ -1,14 +1,39 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Map Layer C semantic tokens into Tailwind v4 utilities so shadcn/ui Dialog, Command, Input, Switch render with solid surfaces */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 ::selection {
-  background: rgba(63, 122, 120, 0.16);
+  background: rgba(20, 20, 19, 0.12);
   color: var(--lantern-ink-title);
 }
 
 :focus-visible {
   outline: 2px solid var(--lantern-accent);
   outline-offset: 2px;
+}
+
+[data-slot="command-input"]:focus-visible {
+  outline: none;
 }
 
 body {
