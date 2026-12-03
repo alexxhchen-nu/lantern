@@ -32,6 +32,7 @@ import {
 import { SnippetHost } from "./components/SnippetHost";
 import { WelcomeGallery } from "./components/WelcomeGallery";
 import { EmptySkyState } from "./components/EmptySkyState";
+import { HomeSkyView } from "./components/HomeSkyView";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 
@@ -132,6 +133,7 @@ function LanternShell({
   };
 
   const hasSubscriptions = workspace.feeds.length > 0;
+  const isHomeView = workspace.selectedFeedId === null && workspace.view === "home";
 
   return (
     <div className="min-h-screen bg-[var(--lantern-canvas)] text-[var(--lantern-ink-body)]">
@@ -191,6 +193,7 @@ function LanternShell({
                   <nav className="space-y-0.5">
                     {(
                       [
+                        { id: "home", label: "首页", count: null },
                         { id: "unread", label: "全部未读", count: workspace.unreadCount },
                         { id: "today", label: "今日精选", count: workspace.articles.length },
                         { id: "starred", label: "朱印收藏", count: workspace.starredCount }
@@ -213,7 +216,7 @@ function LanternShell({
                           }`}
                         >
                           <span>{item.label}</span>
-                          {!workspace.hideUnreadBadges ? (
+                          {!workspace.hideUnreadBadges && item.count !== null ? (
                             <span
                               data-lantern-unread-badge="true"
                               className="tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
@@ -289,8 +292,21 @@ function LanternShell({
 
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
 
-            {/* CENTER: Pure White Centered Editorial Reader */}
-            <ResizablePanel defaultSize="59%" minSize="38%">
+            {/* CENTER: Home Sky Overview OR Pure White Centered Editorial Reader */}
+            <ResizablePanel defaultSize={isHomeView ? "84%" : "59%"} minSize="38%">
+              {isHomeView ? (
+                <HomeSkyView
+                  articles={workspace.articles}
+                  layout={workspace.homeLayout}
+                  onChangeLayout={workspace.setHomeLayout}
+                  showCovers={workspace.showCovers}
+                  onOpenArticle={workspace.openArticleFromHome}
+                  onShowAllRead={() => {
+                    workspace.setSelectedFeedId(null);
+                    workspace.setView("all");
+                  }}
+                />
+              ) : (
               <section
                 data-lantern-region="reader"
                 className="relative h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 pb-28 md:px-14 md:py-12 md:pb-28"
@@ -298,7 +314,20 @@ function LanternShell({
                 {workspace.activeArticle ? (
                   <article className="mx-auto max-w-[39rem]">
                     <div className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]">
-                      <span>{workspace.activeArticle.author ?? "Lantern"}</span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            workspace.setSelectedFeedId(null);
+                            workspace.setView("home");
+                          }}
+                          className="lantern-press text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                        >
+                          ← 首页
+                        </button>
+                        <span>·</span>
+                        <span>{workspace.activeArticle.author ?? "Lantern"}</span>
+                      </div>
                       <span>
                         {workspace.visibleArticles.findIndex(
                           (a) => a.id === workspace.activeArticle?.id
@@ -413,8 +442,11 @@ function LanternShell({
                   ) : null}
                 </div>
               </section>
+              )}
             </ResizablePanel>
 
+            {!isHomeView ? (
+              <>
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
 
             {/* RIGHT: Borderless Hairline Article Queue */}
@@ -630,6 +662,8 @@ function LanternShell({
                 </div>
               </aside>
             </ResizablePanel>
+              </>
+            ) : null}
           </ResizablePanelGroup>
         </div>
       )}
