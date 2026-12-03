@@ -32,8 +32,8 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `pnpm test` -> 6/6 工作区项目、23/23 测试全绿（含 `apps/web` 新增 Home Sky 三布局、默认无封面与往返居中阅读器场景测试）。
   3. `pnpm --filter @lantern/web build` -> 生产包构建无错通过。
 - 下一步 / Next steps:
-  等 Alex 在 http://lantern.localhost:1355 体验并确认后推送开 PR #14。
-- PR: 待推送开 PR（本地分支 `openspec-stage1-inapp-home-sky` / pending push）
+  等待 Alex 审阅并合并 PR #14，随后归档 `stage1-inapp-home-sky` 到主规格并推进真实 RSS 抓取与 Dexie 持久化。
+- PR: [#14](https://github.com/alexxhchen-nu/lantern/pull/14)
 
 ## 2026-12-02 18:52 America/Chicago — 透明灯笼、列表/卡片视图切换与 oil-motion-effect 弹簧动效 / Transparent lanterns, list/card view & spring motion
 
