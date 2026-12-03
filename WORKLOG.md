@@ -33,8 +33,8 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   3. `pnpm --filter @lantern/web build` -> 生产包构建无错通过。
   4. `motion_check.mjs` 桌面端（1440×900）与移动端（390×844）逐帧体检 -> 0 处严重错误（✗ = 0），已逐帧核验首屏出场、欢迎页切入阅读器、阅读器切首页、首页杂志栏切卡片、卡片进阅读器 5 组逐帧图。
 - 下一步 / Next steps:
-  等 Alex 在 http://lantern.localhost:1355 实机体验切页与点击手感，确认后推送开 PR #15。
-- PR: 待推送开 PR（本地分支 `feat/motion-page-clicks-polish` / pending push）
+  等待 Alex 审阅并合并 PR #15，随后归档 `stage1-inapp-home-sky` 主规格并推进真实 RSS 抓取与 Dexie 本地持久化。
+- PR: [#15](https://github.com/alexxhchen-nu/lantern/pull/15)
 
 ## 2026-12-02 19:39 America/Chicago — 实现应用内「首页 / 今日天幕」画册总览 / Implement In-App Home Sky overview
 
