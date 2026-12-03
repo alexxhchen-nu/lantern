@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 19:53 America/Chicago — 补齐页面切场与点击交互动效 / Page Transitions & Click Motion Polish
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: `oil-motion-effect` 交互与转场体验打磨（基于已合并的 `web-reader-workspace` 与 `home-sky-overview`）。
+- 变更 / What changed:
+  1. 新增 `apps/web/src/lib/motion.ts`（`runViewTransition`）：渐进增强调用浏览器原生 `document.startViewTransition()` + `flushSync`，自动兼容 `prefers-reduced-motion: reduce` 与不支持环境。
+  2. 扩展 `apps/web/src/styles/tokens.css`：新增 `::view-transition-old/new(lantern-stage)` 切场动画、`.lantern-stage-in`、`.lantern-article-in`、`.lantern-stagger-item`（24ms 轻错峰，封顶 6 项）、`.lantern-dock-in`、`.lantern-welcome-media/copy`、`.lantern-card-interactive`（悬停上浮 2px + 按下微缩 0.985）与 `.lantern-row-interactive`，全量接入 `prefers-reduced-motion` 降级。
+  3. 接线 `WelcomeGallery.tsx`、`HomeSkyView.tsx` 与 `App.tsx`：覆盖欢迎页进入阅读器、侧栏与首页往返、首页三布局切换、文章切换自动回顶、浮动底栏进场与已读/收藏微弹反馈，并清理 `button.tsx` / `switch.tsx` 的 `transition-all`。
+- 测试 / Tests run + result:
+  1. `pnpm typecheck` (`tsc -b`) -> 0 errors。
+  2. `pnpm test` -> 6/6 工作区项目、23/23 测试全绿。
+  3. `pnpm --filter @lantern/web build` -> 生产包构建无错通过。
+  4. `motion_check.mjs` 桌面端（1440×900）与移动端（390×844）逐帧体检 -> 0 处严重错误（✗ = 0），已逐帧核验首屏出场、欢迎页切入阅读器、阅读器切首页、首页杂志栏切卡片、卡片进阅读器 5 组逐帧图。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并 PR #15，随后归档 `stage1-inapp-home-sky` 主规格并推进真实 RSS 抓取与 Dexie 本地持久化。
+- PR: [#15](https://github.com/alexxhchen-nu/lantern/pull/15)
+
 ## 2026-12-02 19:39 America/Chicago — 实现应用内「首页 / 今日天幕」画册总览 / Implement In-App Home Sky overview
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

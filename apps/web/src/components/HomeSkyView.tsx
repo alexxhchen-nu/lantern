@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import type { Article } from "@lantern/protocol";
 import type { HomeLayout } from "@lantern/app-state";
 import { Columns3, LayoutGrid, List } from "lucide-react";
 import { EmptySkyState } from "./EmptySkyState";
+import { runViewTransition } from "../lib/motion";
 
 function formatShortAge(ts: number): string {
   const diffMin = Math.max(1, Math.round((Date.now() - ts) / 60_000));
@@ -42,7 +44,7 @@ export function HomeSkyView({
     <section
       data-lantern-screen="home-sky"
       data-lantern-region="reader"
-      className="h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 md:px-14 md:py-12"
+      className="lantern-vt-stage lantern-stage-in h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 md:px-14 md:py-12"
     >
       <div className="mx-auto max-w-[1040px]">
         {/* The New Yorker inspired centered emblem masthead with hairline rule */}
@@ -84,7 +86,7 @@ export function HomeSkyView({
                     key={id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => onChangeLayout(id)}
+                    onClick={() => runViewTransition(() => onChangeLayout(id))}
                     className={`lantern-press inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium ${
                       active
                         ? "bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] shadow-xs"
@@ -103,16 +105,18 @@ export function HomeSkyView({
         {/* Layout 1: The New Yorker inspired vertical-hairline editorial columns */}
         {layout === "editorial" ? (
           <div
+            key="editorial"
             data-lantern-home-layout="editorial"
             className="grid grid-cols-1 gap-y-8 md:grid-cols-2 md:divide-x md:divide-[var(--lantern-hairline)] xl:grid-cols-3"
           >
-            {articles.map((item) => (
+            {articles.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
                 data-lantern-home-article={item.id}
-                onClick={() => onOpenArticle(item.id)}
-                className="lantern-press group flex flex-col justify-between px-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] md:px-7 md:first:pl-0"
+                onClick={() => runViewTransition(() => onOpenArticle(item.id))}
+                style={{ "--stagger-i": Math.min(idx, 5) } as CSSProperties}
+                className="lantern-card-interactive lantern-stagger-item group flex flex-col justify-between px-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] md:px-7 md:first:pl-0"
               >
                 <div>
                   {showCovers && item.thumbnailUrl ? (
@@ -147,7 +151,21 @@ export function HomeSkyView({
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-[var(--lantern-hairline)] pt-3 text-[11.5px] text-[var(--lantern-ink-muted)]">
                   <span>{item.isRead ? "已读" : "未读"}</span>
-                  <span>{item.isStarred ? "朱印收藏" : "点击阅读 →"}</span>
+                  <span className="inline-flex items-center gap-0.5 transition-colors group-hover:text-[var(--lantern-ink-title)]">
+                    {item.isStarred ? (
+                      "朱印收藏"
+                    ) : (
+                      <>
+                        点击阅读
+                        <span
+                          aria-hidden="true"
+                          className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+                        >
+                          →
+                        </span>
+                      </>
+                    )}
+                  </span>
                 </div>
               </button>
             ))}
@@ -157,16 +175,18 @@ export function HomeSkyView({
         {/* Layout 2: Serus inspired calm matte editorial card grid */}
         {layout === "card" ? (
           <div
+            key="card"
             data-lantern-home-layout="card"
             className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
           >
-            {articles.map((item) => (
+            {articles.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
                 data-lantern-home-article={item.id}
-                onClick={() => onOpenArticle(item.id)}
-                className="lantern-press group flex flex-col justify-between rounded-2xl border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-5 text-left outline-none hover:border-[var(--lantern-hairline-strong)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)]"
+                onClick={() => runViewTransition(() => onOpenArticle(item.id))}
+                style={{ "--stagger-i": Math.min(idx, 5) } as CSSProperties}
+                className="lantern-card-interactive lantern-stagger-item group flex flex-col justify-between rounded-2xl border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-5 text-left outline-none hover:border-[var(--lantern-hairline-strong)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)]"
               >
                 <div>
                   {showCovers && item.thumbnailUrl ? (
@@ -201,8 +221,14 @@ export function HomeSkyView({
                 </div>
                 <div className="mt-5 flex items-center justify-between text-[11.5px] text-[var(--lantern-ink-muted)]">
                   <span>{item.isStarred ? "★ 朱印收藏" : item.isRead ? "已读" : "未读"}</span>
-                  <span className="transition-colors group-hover:text-[var(--lantern-ink-title)]">
-                    阅读 →
+                  <span className="inline-flex items-center gap-0.5 transition-colors group-hover:text-[var(--lantern-ink-title)]">
+                    阅读
+                    <span
+                      aria-hidden="true"
+                      className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
                   </span>
                 </div>
               </button>
@@ -213,16 +239,18 @@ export function HomeSkyView({
         {/* Layout 3: Compact typographic list */}
         {layout === "list" ? (
           <div
+            key="list"
             data-lantern-home-layout="list"
             className="mx-auto max-w-[46rem] divide-y divide-[var(--lantern-hairline)]"
           >
-            {articles.map((item) => (
+            {articles.map((item, idx) => (
               <button
                 key={item.id}
                 type="button"
                 data-lantern-home-article={item.id}
-                onClick={() => onOpenArticle(item.id)}
-                className="lantern-press flex w-full items-start justify-between gap-5 py-4 text-left outline-none hover:bg-[var(--lantern-surface-hover)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)]"
+                onClick={() => runViewTransition(() => onOpenArticle(item.id))}
+                style={{ "--stagger-i": Math.min(idx, 5) } as CSSProperties}
+                className="lantern-row-interactive lantern-stagger-item flex w-full items-start justify-between gap-5 rounded-xl px-2 py-4 text-left outline-none hover:bg-[var(--lantern-surface-hover)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex items-center gap-2 text-[11.5px]">

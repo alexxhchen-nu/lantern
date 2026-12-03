@@ -38,7 +38,7 @@ export function WelcomeGallery({
       className="grid min-h-screen place-items-center bg-[var(--lantern-canvas)] px-6 py-12"
     >
       <div className="grid w-full max-w-[840px] grid-cols-1 items-center gap-12 md:grid-cols-[300px_minmax(0,1fr)] md:gap-14">
-        <div className="mx-auto w-full max-w-[300px]">
+        <div className="lantern-welcome-media mx-auto w-full max-w-[300px]">
           <img
             src="/brand/lantern-trio.webp"
             alt="素宣纯净三灯组"
@@ -47,7 +47,7 @@ export function WelcomeGallery({
           />
         </div>
 
-        <div>
+        <div className="lantern-welcome-copy">
           <h1
             className="mb-3 text-[2rem] font-semibold leading-[1.24] tracking-[-0.025em] text-[var(--lantern-ink-title)]"
             style={{ fontFamily: "var(--lantern-font-display)", textWrap: "balance" }}
@@ -93,9 +93,15 @@ export function WelcomeGallery({
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            className="text-[13px] text-[var(--lantern-ink-muted)] underline underline-offset-4 transition-colors hover:text-[var(--lantern-ink-title)]"
+            className="lantern-press group inline-flex items-center gap-1 text-[13px] text-[var(--lantern-ink-muted)] underline underline-offset-4 hover:text-[var(--lantern-ink-title)]"
           >
-            已有订阅列表？导入 OPML 或粘贴订阅链接 →
+            已有订阅列表？导入 OPML 或粘贴订阅链接
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform duration-200 group-hover:translate-x-0.5"
+            >
+              →
+            </span>
           </button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Article, Feed, ThemeSnippet } from "@lantern/protocol";
 import {
   LanternProvider,
@@ -35,6 +35,7 @@ import { EmptySkyState } from "./components/EmptySkyState";
 import { HomeSkyView } from "./components/HomeSkyView";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
+import { runViewTransition } from "./lib/motion";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -76,6 +77,14 @@ function LanternShell({
   const [addFeedOpen, setAddFeedOpen] = useState(false);
   const [feedInput, setFeedInput] = useState("");
   const [feedError, setFeedError] = useState<string | null>(null);
+  const readerScrollRef = useRef<HTMLElement | null>(null);
+
+  // Reset reader scroll position cleanly when switching articles
+  useEffect(() => {
+    if (readerScrollRef.current) {
+      readerScrollRef.current.scrollTop = 0;
+    }
+  }, [workspace.activeArticle?.id]);
 
   // Sync Layer 1 typography tokens to document root
   useEffect(() => {
@@ -142,8 +151,14 @@ function LanternShell({
 
       {!hasSubscriptions ? (
         <WelcomeGallery
-          onSelectPack={workspace.applyStarterPack}
-          onImportText={workspace.importSubscriptions}
+          onSelectPack={(packId) => runViewTransition(() => workspace.applyStarterPack(packId))}
+          onImportText={(raw) => {
+            let count = 0;
+            runViewTransition(() => {
+              count = workspace.importSubscriptions(raw);
+            });
+            return count;
+          }}
         />
       ) : (
         <div className="h-screen w-full overflow-hidden">
@@ -205,10 +220,12 @@ function LanternShell({
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => {
-                            workspace.setSelectedFeedId(null);
-                            workspace.setView(item.id);
-                          }}
+                          onClick={() =>
+                            runViewTransition(() => {
+                              workspace.setSelectedFeedId(null);
+                              workspace.setView(item.id);
+                            })
+                          }
                           className={`lantern-press flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13.5px] ${
                             active
                               ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
@@ -244,10 +261,12 @@ function LanternShell({
                         <button
                           key={feed.id}
                           type="button"
-                          onClick={() => {
-                            workspace.setSelectedFeedId(feed.id);
-                            workspace.setView("all");
-                          }}
+                          onClick={() =>
+                            runViewTransition(() => {
+                              workspace.setSelectedFeedId(feed.id);
+                              workspace.setView("all");
+                            })
+                          }
                           className={`lantern-press flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${
                             active
                               ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
@@ -308,20 +327,23 @@ function LanternShell({
                 />
               ) : (
               <section
+                ref={readerScrollRef}
                 data-lantern-region="reader"
-                className="relative h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 pb-28 md:px-14 md:py-12 md:pb-28"
+                className="lantern-vt-stage lantern-stage-in relative h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 pb-28 md:px-14 md:py-12 md:pb-28"
               >
                 {workspace.activeArticle ? (
-                  <article className="mx-auto max-w-[39rem]">
+                  <article key={workspace.activeArticle.id} className="lantern-article-in mx-auto max-w-[39rem]">
                     <div className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]">
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          onClick={() => {
-                            workspace.setSelectedFeedId(null);
-                            workspace.setView("home");
-                          }}
-                          className="lantern-press text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          onClick={() =>
+                            runViewTransition(() => {
+                              workspace.setSelectedFeedId(null);
+                              workspace.setView("home");
+                            })
+                          }
+                          className="lantern-press text-[var(--lantern-ink-muted)] hover:-translate-x-0.5 hover:text-[var(--lantern-ink-title)]"
                         >
                           ← 首页
                         </button>
@@ -380,7 +402,7 @@ function LanternShell({
                 {/* Floating Minimal Frosted Reader Dock */}
                 <div
                   data-lantern-region="toolbar"
-                  className="fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+                  className="lantern-dock-in fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
                 >
                   {workspace.activeArticle ? (
                     <>
@@ -390,7 +412,12 @@ function LanternShell({
                         onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
                         className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                       >
-                        <Check className="h-3.5 w-3.5 shrink-0" />
+                        <Check
+                          key={workspace.activeArticle.isRead ? "read" : "unread"}
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            workspace.activeArticle.isRead ? "lantern-pop text-[var(--lantern-ink-title)]" : ""
+                          }`}
+                        />
                         {workspace.activeArticle.isRead ? "未读" : "已读"}
                       </button>
                       <button
@@ -474,8 +501,8 @@ function LanternShell({
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => workspace.setView(tab.id)}
-                          className={`border-b-[1.5px] pb-0.5 text-[13px] font-medium transition-colors ${
+                          onClick={() => runViewTransition(() => workspace.setView(tab.id))}
+                          className={`lantern-press border-b-[1.5px] pb-0.5 text-[13px] font-medium ${
                             active
                               ? "border-[var(--lantern-ink-title)] text-[var(--lantern-ink-title)]"
                               : "border-transparent text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
@@ -491,7 +518,9 @@ function LanternShell({
                       type="button"
                       aria-label="切换极简列表视图"
                       aria-pressed={workspace.timelineLayout === "list"}
-                      onClick={() => workspace.setTimelineLayout("list")}
+                      onClick={() =>
+                        runViewTransition(() => workspace.setTimelineLayout("list"))
+                      }
                       className={`lantern-press grid h-7 w-7 place-items-center rounded-lg ${
                         workspace.timelineLayout === "list"
                           ? "bg-[var(--lantern-surface-active)] text-[var(--lantern-ink-title)]"
@@ -504,7 +533,9 @@ function LanternShell({
                       type="button"
                       aria-label="切换画册卡片视图"
                       aria-pressed={workspace.timelineLayout === "card"}
-                      onClick={() => workspace.setTimelineLayout("card")}
+                      onClick={() =>
+                        runViewTransition(() => workspace.setTimelineLayout("card"))
+                      }
                       className={`lantern-press grid h-7 w-7 place-items-center rounded-lg ${
                         workspace.timelineLayout === "card"
                           ? "bg-[var(--lantern-surface-active)] text-[var(--lantern-ink-title)]"
@@ -540,7 +571,7 @@ function LanternShell({
                             data-selected={selected ? "true" : "false"}
                             data-read={item.isRead ? "true" : "false"}
                             onClick={() => workspace.selectArticle(item.id)}
-                            className={`lantern-press block w-full rounded-xl border p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                            className={`lantern-card-interactive block w-full rounded-xl border p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
                               selected
                                 ? "border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-active)]"
                                 : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] hover:border-[var(--lantern-hairline-strong)]"
@@ -592,7 +623,7 @@ function LanternShell({
                           data-selected={selected ? "true" : "false"}
                           data-read={item.isRead ? "true" : "false"}
                           onClick={() => workspace.selectArticle(item.id)}
-                          className={`lantern-press relative grid w-full gap-3 rounded-[10px] py-3.5 pr-3 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                          className={`lantern-row-interactive relative grid w-full gap-3 rounded-[10px] py-3.5 pr-3 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
                             showThumb
                               ? "grid-cols-[minmax(0,1fr)_52px]"
                               : "grid-cols-[minmax(0,1fr)]"
@@ -692,14 +723,18 @@ function LanternShell({
         open={commandOpen}
         onOpenChange={setCommandOpen}
         feeds={workspace.feeds}
-        onSelectView={(nextView) => {
-          workspace.setSelectedFeedId(null);
-          workspace.setView(nextView);
-        }}
-        onSelectFeed={(feedId) => {
-          workspace.setSelectedFeedId(feedId);
-          workspace.setView("all");
-        }}
+        onSelectView={(nextView) =>
+          runViewTransition(() => {
+            workspace.setSelectedFeedId(null);
+            workspace.setView(nextView);
+          })
+        }
+        onSelectFeed={(feedId) =>
+          runViewTransition(() => {
+            workspace.setSelectedFeedId(feedId);
+            workspace.setView("all");
+          })
+        }
         onOpenControls={() => setControlsOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
       />

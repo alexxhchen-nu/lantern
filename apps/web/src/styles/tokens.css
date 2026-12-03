@@ -90,15 +90,151 @@
   mix-blend-mode: multiply;
 }
 
-/* Press feedback (oil-motion-effect snap: interruptible, transform + opacity only) */
+/* Press feedback (oil-motion-effect snap: interruptible, transform + opacity + color only) */
 .lantern-press {
-  transition: transform var(--spring-snap-duration) var(--spring-snap), background-color var(--spring-snap-duration) var(--ease-out), color var(--spring-snap-duration) var(--ease-out);
+  transition:
+    transform var(--spring-snap-duration) var(--spring-snap),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
 }
 .lantern-press:active {
-  transform: scale(0.97);
+  transform: scale(0.965);
 }
 
-/* Micro-spring pop reserved strictly for small high-emotion moments (star seal) */
+/* Interactive editorial card: subtle <= 2px lift on hover, tactile press detent */
+.lantern-card-interactive {
+  transition:
+    transform var(--spring-snap-duration) var(--spring-snap),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+@media (hover: hover) {
+  .lantern-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+.lantern-card-interactive:active {
+  transform: scale(0.985) translateY(0);
+}
+
+/* Interactive list row: crisp press detent without layout shift */
+.lantern-row-interactive {
+  transition:
+    transform var(--spring-snap-duration) var(--spring-snap),
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.lantern-row-interactive:active {
+  transform: scale(0.988);
+}
+
+/* View Transitions API stage continuity (Home Sky <-> Centered Reader <-> Layout switch) */
+.lantern-vt-stage {
+  view-transition-name: lantern-stage;
+}
+
+::view-transition-old(lantern-stage) {
+  animation: lantern-vt-out 150ms var(--ease-exit) both;
+}
+::view-transition-new(lantern-stage) {
+  animation: lantern-vt-in 340ms var(--ease-out) both;
+}
+
+@keyframes lantern-vt-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes lantern-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fallback / keyed screen & layout entrance (transform + opacity only) */
+@keyframes lantern-stage-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.lantern-stage-in {
+  animation: lantern-stage-enter 320ms var(--ease-out) both;
+}
+
+/* Article turn-of-page entrance inside Centered Editorial Reader */
+@keyframes lantern-article-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lantern-article-in {
+  animation: lantern-article-enter 280ms var(--ease-out) both;
+}
+
+/* Home Sky & Queue layout switch container + subtle capped item stagger */
+@keyframes lantern-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.lantern-stagger-item {
+  animation: lantern-item-enter 260ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-i, 0) * 24ms);
+}
+
+/* Floating bottom reader dock entrance */
+@keyframes lantern-dock-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.lantern-dock-in {
+  transform-origin: bottom center;
+  animation: lantern-dock-enter var(--spring-glide-duration) var(--spring-glide) both;
+}
+
+/* Welcome gallery calm two-beat entrance (total ~440ms, well under 800ms) */
+.lantern-welcome-media {
+  animation: lantern-stage-enter 380ms var(--ease-out) both;
+}
+.lantern-welcome-copy {
+  animation: lantern-stage-enter 360ms var(--ease-out) 60ms both;
+}
+
+/* Micro-spring pop reserved strictly for small high-emotion moments (star seal & read check) */
 @keyframes lantern-star-pop {
   0% { transform: scale(0.82); }
   100% { transform: scale(1); }
@@ -148,13 +284,29 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(lantern-stage),
+  ::view-transition-new(lantern-stage) {
+    animation-duration: 120ms;
+    animation-name: none;
+  }
   .lantern-breathe,
   .lantern-pop,
-  .lantern-glide-in {
+  .lantern-glide-in,
+  .lantern-stage-in,
+  .lantern-article-in,
+  .lantern-stagger-item,
+  .lantern-dock-in,
+  .lantern-welcome-media,
+  .lantern-welcome-copy {
     animation: none;
   }
   .lantern-press,
-  .lantern-press:active {
+  .lantern-press:active,
+  .lantern-card-interactive,
+  .lantern-card-interactive:hover,
+  .lantern-card-interactive:active,
+  .lantern-row-interactive,
+  .lantern-row-interactive:active {
     transition: none;
     transform: none;
   }
