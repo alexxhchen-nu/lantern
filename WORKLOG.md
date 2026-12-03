@@ -30,7 +30,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   1. `npx openspec validate --specs` -> 7 passed, 0 failed（含 `home-sky-overview`）。
 - 下一步 / Next steps:
   等待 Alex 合并 PR #16，下次开工直接提案 `stage1-live-feed-sync` 接入真实 RSS / `rsshub://` 抓取与 Dexie 持久化。
-- PR: 待推送开 PR（本地分支 `chore/archive-home-sky-openspec` / pending push）
+- PR: [#16](https://github.com/alexxhchen-nu/lantern/pull/16)
 
 ## 2026-12-02 19:53 America/Chicago — 补齐页面切场与点击交互动效 / Page Transitions & Click Motion Polish
 
