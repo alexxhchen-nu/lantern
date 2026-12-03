@@ -32,7 +32,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `pnpm --filter @lantern/web build` -> 通过（3.17s）。
 - 下一步 / Next steps:
   等 Alex 审阅合并 PR #11 与本修复 PR 后，开启下一阶段 `stage1-live-feed-sync`（真实 RSS/rsshub 代理抓源与 Dexie 持久化）。
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#12](https://github.com/alexxhchen-nu/lantern/pull/12)
 
 ## 2026-12-02 17:38 America/Chicago — 实现 Stage 1 纯白棉纸居中前端阅读器 / Implement Stage 1 Web Reader UI
 
