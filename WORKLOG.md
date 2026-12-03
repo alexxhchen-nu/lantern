@@ -35,7 +35,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   4. `oil-motion-effect/scripts/motion_check.mjs` -> 严重错误 `✗` 为 0，逐帧图目检通过。
 - 下一步 / Next steps:
   起草应用内「首页 / 今日天幕」OpenSpec 提案 `stage1-inapp-home-sky`。
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#13](https://github.com/alexxhchen-nu/lantern/pull/13)
 
 ## 2026-12-02 18:11 America/Chicago — 修复 Tailwind v4 shadcn 弹层透明与焦点框 / Fix Tailwind v4 @theme inline for shadcn dialogs
 
