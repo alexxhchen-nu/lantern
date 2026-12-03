@@ -33,7 +33,11 @@ export function CommandPalette({
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      className="rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] shadow-[var(--lantern-shadow-float)]"
+    >
       <CommandInput placeholder="搜索视图、订阅源或快捷操作…" />
       <CommandList>
         <CommandEmpty>未找到匹配项。</CommandEmpty>
