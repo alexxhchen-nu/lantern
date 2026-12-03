@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   启动本地前端开发服并在浏览器实机体验，随后起草下一阶段 OpenSpec 提案 `stage1-live-feed-sync`。
   Launch local web dev server for interactive review, then propose `stage1-live-feed-sync`.
-- PR: 待补充（本分支创建 PR 后回填 / pending PR link）
+- PR: [#11](https://github.com/alexxhchen-nu/lantern/pull/11)
 
 ## 2026-12-02 17:38 America/Chicago — 实现 Stage 1 纯白棉纸居中前端阅读器 / Implement Stage 1 Web Reader UI
 
