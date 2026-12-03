@@ -31,10 +31,17 @@
   --lantern-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --lantern-body-line-height: 1.88;
 
-  /* oil-motion-effect feel tokens: fast interruptible snap, smooth glide */
-  --lantern-motion-snap: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --lantern-motion-glide-in: 240ms cubic-bezier(0.16, 1, 0.3, 1);
-  --lantern-motion-glide-out: 150ms cubic-bezier(0.4, 0, 1, 1);
+  /* oil-motion-effect mathematically computed spring tokens (spring.mjs) */
+  --spring-snap: linear(0, 0.0543, 0.1756, 0.3201, 0.4626, 0.59, 0.697, 0.7828, 0.8491, 0.8987, 0.9346, 0.9598, 0.977, 0.9883, 1);
+  --spring-snap-duration: 229ms;
+  --spring-glide: linear(0, 0.0246, 0.0841, 0.1626, 0.2493, 0.3371, 0.4216, 0.5002, 0.5716, 0.6352, 0.6912, 0.7399, 0.7819, 0.8178, 0.8483, 0.8741, 0.8958, 0.9139, 0.9291, 0.9417, 0.9521, 0.9608, 0.9679, 0.9738, 0.9786, 0.9826, 0.9858, 0.9885, 0.9906, 0.9924, 0.9939, 1);
+  --spring-glide-duration: 497ms;
+  --spring-flow: linear(0, 0.0177, 0.0621, 0.123, 0.1927, 0.2662, 0.3397, 0.4107, 0.4778, 0.54, 0.5969, 0.6483, 0.6943, 0.7353, 0.7714, 0.8032, 0.831, 0.8552, 0.8762, 0.8943, 0.91, 0.9234, 0.935, 0.9448, 0.9533, 0.9605, 0.9666, 0.9718, 0.9762, 0.9799, 0.9831, 0.9858, 0.9881, 0.99, 0.9916, 0.9929, 0.9941, 1);
+  --spring-flow-duration: 592ms;
+  --spring-pop: linear(0, 0.0424, 0.1461, 0.2814, 0.4268, 0.5671, 0.6931, 0.7997, 0.8852, 0.9501, 0.9965, 1.027, 1.0449, 1.0529, 1.054, 1.0504, 1.0441, 1.0365, 1.0286, 1.0212, 1.0147, 1.0092, 1);
+  --spring-pop-duration: 351ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
 
   /* Layer C: Bridge to shadcn/ui & Glisse (--lg-*) */
   --background: var(--lantern-canvas);
@@ -83,12 +90,37 @@
   mix-blend-mode: multiply;
 }
 
-/* Press feedback (oil-motion-effect snap) */
+/* Press feedback (oil-motion-effect snap: interruptible, transform + opacity only) */
 .lantern-press {
-  transition: transform var(--lantern-motion-snap), background-color var(--lantern-motion-snap), color var(--lantern-motion-snap);
+  transition: transform var(--spring-snap-duration) var(--spring-snap), background-color var(--spring-snap-duration) var(--ease-out), color var(--spring-snap-duration) var(--ease-out);
 }
 .lantern-press:active {
   transform: scale(0.97);
+}
+
+/* Micro-spring pop reserved strictly for small high-emotion moments (star seal) */
+@keyframes lantern-star-pop {
+  0% { transform: scale(0.82); }
+  100% { transform: scale(1); }
+}
+.lantern-pop {
+  animation: lantern-star-pop var(--spring-pop-duration) var(--spring-pop);
+}
+
+/* Glide panel entrance from 0.96 (oil-motion-effect: never scale(0)) */
+@keyframes lantern-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.lantern-glide-in {
+  transform-origin: top right;
+  animation: lantern-panel-in var(--spring-glide-duration) var(--spring-glide);
 }
 
 /* Single permitted calm breathing loop: 4s inhale, 2s hold, 6s exhale (12s) — empty state solitary lantern only */
@@ -116,7 +148,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lantern-breathe {
+  .lantern-breathe,
+  .lantern-pop,
+  .lantern-glide-in {
     animation: none;
   }
   .lantern-press,

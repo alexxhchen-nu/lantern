@@ -13,7 +13,7 @@ export function EmptySkyState({
           src="/brand/lantern-solitary.webp"
           alt="素宣水彩内光独灯"
           loading="eager"
-          className="lantern-breathe mx-auto mb-6 aspect-square w-[210px] rounded-2xl object-cover"
+          className="lantern-breathe mx-auto mb-6 w-[210px] bg-transparent object-contain"
         />
         <h2
           className="mb-2 text-[22px] font-semibold text-[var(--lantern-ink-title)]"

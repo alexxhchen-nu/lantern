@@ -18,6 +18,7 @@ export { CURATED_STARTER_PACKS, parseSubscriptionsInput, type StarterPack };
 
 export type SmartView = "unread" | "today" | "starred" | "all";
 export type ReaderBodyFont = "sans" | "serif" | "wenkai";
+export type TimelineLayout = "list" | "card";
 
 export interface LanternPorts {
   storage: StorageAdapter;
@@ -127,6 +128,8 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     initial.articles?.[0]?.id ?? null
   );
   const [hideUnreadBadges, setHideUnreadBadges] = useState<boolean>(false);
+  const [timelineLayout, setTimelineLayout] = useState<TimelineLayout>("list");
+  const [showCovers, setShowCovers] = useState<boolean>(false);
   const [bodyFont, setBodyFont] = useState<ReaderBodyFont>("sans");
   const [fontScale, setFontScaleRaw] = useState<number>(1);
   const [snippets, setSnippets] = useState<ThemeSnippet[]>(() => [
@@ -253,6 +256,10 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     starredCount,
     hideUnreadBadges,
     setHideUnreadBadges,
+    timelineLayout,
+    setTimelineLayout,
+    showCovers,
+    setShowCovers,
     bodyFont,
     setBodyFont,
     fontScale,

@@ -19,6 +19,24 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-02 18:52 America/Chicago — 透明灯笼、列表/卡片视图切换与 oil-motion-effect 弹簧动效 / Transparent lanterns, list/card view & spring motion
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 视觉与交互打磨（延续主规格 `web-reader-workspace` 与 `casual-sky-onboarding`）。
+  Visual & interaction polish on top of `web-reader-workspace` and `casual-sky-onboarding`.
+- 变更 / What changed:
+  1. 将 `apps/web/public/brand/lantern-solitary.webp` 与 `lantern-trio.webp` 转为真正透明底 RGBA WebP（10.4KB / 22.8KB），清理纸屑杂点并移除外框阴影，使灯笼直接悬浮在纯白棉纸上。
+  2. 借鉴 Mobbin Serus 与 The New Yorker 排版语法，在 `packages/app-state` 与 `apps/web` 新增右侧队列「极简列表 / 画册卡片」视图切换，以及默认关闭的「显示文章封面图」开关。
+  3. 按 `oil-motion-effect` 的 `spring.mjs` 实算注入 `snap`/`glide`/`flow`/`pop` 弹簧令牌，应用于按压反馈、抽屉展开与星标收藏微弹，完整支持 `prefers-reduced-motion`。
+- 测试 / Tests run + result:
+  1. `pnpm typecheck` (`tsc -b`) -> 0 errors。
+  2. `pnpm --filter @lantern/web test` (6/6) + `pnpm --filter @lantern/app-state test` (6/6) -> 全部通过。
+  3. `pnpm --filter @lantern/web build` -> 通过（3.67s）。
+  4. `oil-motion-effect/scripts/motion_check.mjs` -> 严重错误 `✗` 为 0，逐帧图目检通过。
+- 下一步 / Next steps:
+  起草应用内「首页 / 今日天幕」OpenSpec 提案 `stage1-inapp-home-sky`。
+- PR: [#13](https://github.com/alexxhchen-nu/lantern/pull/13)
+
 ## 2026-12-02 18:11 America/Chicago — 修复 Tailwind v4 shadcn 弹层透明与焦点框 / Fix Tailwind v4 @theme inline for shadcn dialogs
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
