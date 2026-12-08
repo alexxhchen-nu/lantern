@@ -19,6 +19,21 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-08 17:12 America/Chicago — 归档 Stage 1 实时抓源 OpenSpec 变更并同步主规格 / Archive stage1-live-feed-sync & sync main specs
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-live-feed-sync` 至 [`openspec/changes/archive/2026-12-08-stage1-live-feed-sync/`](openspec/changes/archive/2026-12-08-stage1-live-feed-sync/proposal.md)，并同步 4 份主规格至 `openspec/specs/`。
+- 变更 / What changed:
+  1. 新建主规格 [`openspec/specs/feed-parsing-and-dedupe/spec.md`](openspec/specs/feed-parsing-and-dedupe/spec.md)、[`openspec/specs/proxy-feed-fetching/spec.md`](openspec/specs/proxy-feed-fetching/spec.md) 与 [`openspec/specs/local-persistence-and-sync/spec.md`](openspec/specs/local-persistence-and-sync/spec.md)。
+  2. 将 `proxy-service-foundation` 的 `Constant-time Bearer token guard on protected API routes` 更新合并进 [`openspec/specs/proxy-service-foundation/spec.md`](openspec/specs/proxy-service-foundation/spec.md)（包含 `/api/fetch` 鉴权要求与 401 场景）。
+  3. 将 `openspec/changes/stage1-live-feed-sync/` 移至 `openspec/changes/archive/2026-12-08-stage1-live-feed-sync/`。
+- 测试 / Tests run + result:
+  1. `mise x -- openspec validate --specs` -> `Totals: 10 passed, 0 failed`（其中 3 项新增主规格通过 `--strict` 0 警告校验）。
+  2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（Cloudflare 双 Worker 部署联调 / 退订与搜索 / 第 1 层主题预设完善）。
+- PR: [#19](https://github.com/alexxhchen-nu/lantern/pull/19)
+
 ## 2026-12-08 17:00 America/Chicago — 实现 Stage 1 实时抓源与 Dexie 持久化 / Implement Stage 1 Live Feed Sync & Dexie Persistence
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
