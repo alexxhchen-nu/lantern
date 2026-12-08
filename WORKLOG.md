@@ -34,7 +34,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功（含 `@lantern/web` Vite 生产包）。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并 PR 后，执行 `/openspec-archive-change` 将 `stage1-live-feed-sync` 归档至 `openspec/changes/archive/` 并同步主规格 `openspec/specs/`。
-- PR: 待创建 / pending
+- PR: [#18](https://github.com/alexxhchen-nu/lantern/pull/18)
 
 ## 2026-12-08 15:05 America/Chicago — 初始化 Compound Engineering 配置与代码规范 / Initialize Compound Engineering config and review docs
 
