@@ -44,6 +44,14 @@ import {
   saveProxyConfig,
   type ProxyConfig
 } from "./lib/proxy-fetcher";
+import {
+  applyAppearanceToDocument,
+  getSystemPrefersDark,
+  readAppearancePreferences,
+  resolveColorScheme,
+  saveAppearancePreferences,
+  subscribeSystemColorScheme
+} from "./lib/appearance";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -71,12 +79,19 @@ function LanternShell({
   search?: string;
 }) {
   const [proxyConfig, setProxyConfig] = useState<ProxyConfig>(() => readProxyConfig());
+  const [initialAppearance] = useState(() => readAppearancePreferences());
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    getSystemPrefersDark()
+  );
   const workspace = useLanternWorkspace({
     feeds: initialFeeds,
     articles: initialArticles,
     snippets: initialSnippets,
+    initialAppearance,
     rsshubInstance: proxyConfig.rsshubInstance
   });
+
+  const resolvedTheme = resolveColorScheme(workspace.colorScheme, systemPrefersDark);
 
   const [controlsOpen, setControlsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -92,12 +107,14 @@ function LanternShell({
     }
   }, [workspace.activeArticle?.id]);
 
-  // Sync Layer 1 typography tokens to document root
+  // Listen to OS prefers-color-scheme updates when using "system" mode
+  useEffect(() => subscribeSystemColorScheme(setSystemPrefersDark), []);
+
+  // Sync Layer 1 appearance tokens to document root and persist synchronously
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute("data-lantern-font", workspace.bodyFont);
-    root.style.setProperty("--p-scale", String(workspace.fontScale));
-  }, [workspace.bodyFont, workspace.fontScale]);
+    applyAppearanceToDocument(workspace.appearance, resolvedTheme);
+    saveAppearancePreferences(workspace.appearance);
+  }, [workspace.appearance, resolvedTheme]);
 
   // Global keyboard shortcuts: Cmd/Ctrl+K, j, k, s, m, o
   useEffect(() => {
@@ -385,7 +402,11 @@ function LanternShell({
                 className="lantern-vt-stage lantern-stage-in relative h-full overflow-y-auto bg-[var(--lantern-canvas)] px-6 py-10 pb-28 md:px-14 md:py-12 md:pb-28"
               >
                 {workspace.activeArticle ? (
-                  <article key={workspace.activeArticle.id} className="lantern-article-in mx-auto max-w-[39rem]">
+                  <article
+                    key={workspace.activeArticle.id}
+                    className="lantern-article-in mx-auto w-full"
+                    style={{ maxWidth: "var(--lantern-measure, 39rem)" }}
+                  >
                     <div className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]">
                       <div className="flex items-center gap-3">
                         <button
@@ -455,7 +476,7 @@ function LanternShell({
                 {/* Floating Minimal Frosted Reader Dock */}
                 <div
                   data-lantern-region="toolbar"
-                  className="lantern-dock-in fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+                  className="lantern-dock-in lantern-glass-surface fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)]"
                 >
                   {workspace.activeArticle ? (
                     <>
@@ -755,6 +776,18 @@ function LanternShell({
       <ReadingControlsDrawer
         open={controlsOpen}
         onClose={() => setControlsOpen(false)}
+        preset={workspace.preset}
+        onChangePreset={workspace.setPreset}
+        colorScheme={workspace.colorScheme}
+        resolvedTheme={resolvedTheme}
+        onChangeColorScheme={workspace.setColorScheme}
+        glassBlur={workspace.glassBlur}
+        onChangeGlassBlur={workspace.setGlassBlur}
+        glassOpacity={workspace.glassOpacity}
+        onChangeGlassOpacity={workspace.setGlassOpacity}
+        readingMeasure={workspace.readingMeasure}
+        onChangeReadingMeasure={workspace.setReadingMeasure}
+        onResetAppearance={workspace.resetAppearance}
         bodyFont={workspace.bodyFont}
         onChangeBodyFont={workspace.setBodyFont}
         fontScale={workspace.fontScale}
@@ -797,6 +830,7 @@ function LanternShell({
         onOpenControls={() => setControlsOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
         onRefreshAll={() => void workspace.refreshAllFeeds()}
+        onChangeColorScheme={workspace.setColorScheme}
       />
 
       <Dialog open={addFeedOpen} onOpenChange={setAddFeedOpen}>

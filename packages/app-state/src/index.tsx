@@ -9,13 +9,19 @@ import {
   type ReactNode
 } from "react";
 import type {
+  AppearancePreferences,
   Article,
+  ColorSchemePreference,
   Feed,
   FeedFetcher,
   FeedSyncStatus,
+  ReaderBodyFont,
+  ResolvedColorScheme,
   StorageAdapter,
   SyncAdapter,
-  ThemeSnippet
+  ThemePreset,
+  ThemeSnippet,
+  TimelineLayout
 } from "@lantern/protocol";
 import { DEFAULT_RSSHUB_INSTANCE, resolveFeedUrl } from "@lantern/feed-engine";
 import {
@@ -30,13 +36,35 @@ export {
   DEFAULT_RSSHUB_INSTANCE,
   parseSubscriptionsInput,
   resolveFeedUrl,
-  type StarterPack
+  type AppearancePreferences,
+  type ColorSchemePreference,
+  type ReaderBodyFont,
+  type ResolvedColorScheme,
+  type StarterPack,
+  type ThemePreset,
+  type TimelineLayout
 };
 
 export type SmartView = "home" | "unread" | "today" | "starred" | "all";
-export type ReaderBodyFont = "sans" | "serif" | "wenkai";
-export type TimelineLayout = "list" | "card";
 export type HomeLayout = "editorial" | "card" | "list";
+
+export const DEFAULT_APPEARANCE_PREFERENCES: Readonly<AppearancePreferences> = {
+  preset: "cotton",
+  colorScheme: "light",
+  glassBlur: 24,
+  glassOpacity: 0.8,
+  readingMeasure: 39,
+  bodyFont: "sans",
+  fontScale: 1,
+  hideUnreadBadges: false,
+  showCovers: false,
+  timelineLayout: "list"
+};
+
+const VALID_THEME_PRESETS = new Set<ThemePreset>(["cotton", "ivory", "celadon", "bamboo"]);
+const VALID_COLOR_SCHEMES = new Set<ColorSchemePreference>(["light", "dark", "system"]);
+const VALID_BODY_FONTS = new Set<ReaderBodyFont>(["sans", "serif", "wenkai"]);
+const VALID_TIMELINE_LAYOUTS = new Set<TimelineLayout>(["list", "card"]);
 
 export interface LanternPorts {
   storage: StorageAdapter;
@@ -96,7 +124,69 @@ export function getResolvedPreviewUrl(feed: Pick<Feed, "rawUrl">, instance?: str
 }
 
 export function clampFontScale(scale: number): number {
+  if (!Number.isFinite(scale)) return DEFAULT_APPEARANCE_PREFERENCES.fontScale;
   return Math.round(Math.max(0.85, Math.min(1.3, scale)) * 100) / 100;
+}
+
+export function clampGlassBlur(blurPx: number): number {
+  if (!Number.isFinite(blurPx)) return DEFAULT_APPEARANCE_PREFERENCES.glassBlur;
+  return Math.round(Math.max(0, Math.min(32, blurPx)));
+}
+
+export function clampGlassOpacity(opacity: number): number {
+  if (!Number.isFinite(opacity)) return DEFAULT_APPEARANCE_PREFERENCES.glassOpacity;
+  return Math.round(Math.max(0.55, Math.min(1, opacity)) * 100) / 100;
+}
+
+export function clampReadingMeasure(rem: number): number {
+  if (!Number.isFinite(rem)) return DEFAULT_APPEARANCE_PREFERENCES.readingMeasure;
+  return Math.round(Math.max(34, Math.min(46, rem)));
+}
+
+export function sanitizeAppearancePreferences(
+  input?: Partial<AppearancePreferences> | null
+): AppearancePreferences {
+  if (!input || typeof input !== "object") {
+    return { ...DEFAULT_APPEARANCE_PREFERENCES };
+  }
+  return {
+    preset: VALID_THEME_PRESETS.has(input.preset as ThemePreset)
+      ? (input.preset as ThemePreset)
+      : DEFAULT_APPEARANCE_PREFERENCES.preset,
+    colorScheme: VALID_COLOR_SCHEMES.has(input.colorScheme as ColorSchemePreference)
+      ? (input.colorScheme as ColorSchemePreference)
+      : DEFAULT_APPEARANCE_PREFERENCES.colorScheme,
+    glassBlur:
+      typeof input.glassBlur === "number"
+        ? clampGlassBlur(input.glassBlur)
+        : DEFAULT_APPEARANCE_PREFERENCES.glassBlur,
+    glassOpacity:
+      typeof input.glassOpacity === "number"
+        ? clampGlassOpacity(input.glassOpacity)
+        : DEFAULT_APPEARANCE_PREFERENCES.glassOpacity,
+    readingMeasure:
+      typeof input.readingMeasure === "number"
+        ? clampReadingMeasure(input.readingMeasure)
+        : DEFAULT_APPEARANCE_PREFERENCES.readingMeasure,
+    bodyFont: VALID_BODY_FONTS.has(input.bodyFont as ReaderBodyFont)
+      ? (input.bodyFont as ReaderBodyFont)
+      : DEFAULT_APPEARANCE_PREFERENCES.bodyFont,
+    fontScale:
+      typeof input.fontScale === "number"
+        ? clampFontScale(input.fontScale)
+        : DEFAULT_APPEARANCE_PREFERENCES.fontScale,
+    hideUnreadBadges:
+      typeof input.hideUnreadBadges === "boolean"
+        ? input.hideUnreadBadges
+        : DEFAULT_APPEARANCE_PREFERENCES.hideUnreadBadges,
+    showCovers:
+      typeof input.showCovers === "boolean"
+        ? input.showCovers
+        : DEFAULT_APPEARANCE_PREFERENCES.showCovers,
+    timelineLayout: VALID_TIMELINE_LAYOUTS.has(input.timelineLayout as TimelineLayout)
+      ? (input.timelineLayout as TimelineLayout)
+      : DEFAULT_APPEARANCE_PREFERENCES.timelineLayout
+  };
 }
 
 export function useReadingSelection(initialArticles: readonly Article[]) {
@@ -135,6 +225,7 @@ export interface LanternWorkspaceInitial {
   articles?: readonly Article[];
   snippets?: readonly ThemeSnippet[];
   initialView?: SmartView;
+  initialAppearance?: Partial<AppearancePreferences>;
   ports?: LanternPorts;
   rsshubInstance?: string;
 }
@@ -163,12 +254,26 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   const [selectedArticleId, setSelectedArticleId] = useState<string | null>(
     initial.articles?.[0]?.id ?? null
   );
-  const [hideUnreadBadges, setHideUnreadBadges] = useState<boolean>(false);
-  const [timelineLayout, setTimelineLayout] = useState<TimelineLayout>("list");
+  const [initialAppearance] = useState<AppearancePreferences>(() =>
+    sanitizeAppearancePreferences(initial.initialAppearance)
+  );
+  const [preset, setPreset] = useState<ThemePreset>(initialAppearance.preset);
+  const [colorScheme, setColorScheme] = useState<ColorSchemePreference>(
+    initialAppearance.colorScheme
+  );
+  const [glassBlur, setGlassBlurRaw] = useState<number>(initialAppearance.glassBlur);
+  const [glassOpacity, setGlassOpacityRaw] = useState<number>(initialAppearance.glassOpacity);
+  const [readingMeasure, setReadingMeasureRaw] = useState<number>(initialAppearance.readingMeasure);
+  const [hideUnreadBadges, setHideUnreadBadges] = useState<boolean>(
+    initialAppearance.hideUnreadBadges
+  );
+  const [timelineLayout, setTimelineLayout] = useState<TimelineLayout>(
+    initialAppearance.timelineLayout
+  );
   const [homeLayout, setHomeLayout] = useState<HomeLayout>("editorial");
-  const [showCovers, setShowCovers] = useState<boolean>(false);
-  const [bodyFont, setBodyFont] = useState<ReaderBodyFont>("sans");
-  const [fontScale, setFontScaleRaw] = useState<number>(1);
+  const [showCovers, setShowCovers] = useState<boolean>(initialAppearance.showCovers);
+  const [bodyFont, setBodyFont] = useState<ReaderBodyFont>(initialAppearance.bodyFont);
+  const [fontScale, setFontScaleRaw] = useState<number>(initialAppearance.fontScale);
   const [snippets, setSnippets] = useState<ThemeSnippet[]>(() => [
     ...(initial.snippets ?? [])
   ]);
@@ -224,6 +329,58 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
 
   const setFontScale = useCallback((next: number) => {
     setFontScaleRaw(clampFontScale(next));
+  }, []);
+
+  const setGlassBlur = useCallback((next: number) => {
+    setGlassBlurRaw(clampGlassBlur(next));
+  }, []);
+
+  const setGlassOpacity = useCallback((next: number) => {
+    setGlassOpacityRaw(clampGlassOpacity(next));
+  }, []);
+
+  const setReadingMeasure = useCallback((next: number) => {
+    setReadingMeasureRaw(clampReadingMeasure(next));
+  }, []);
+
+  const appearance = useMemo<AppearancePreferences>(
+    () => ({
+      preset,
+      colorScheme,
+      glassBlur,
+      glassOpacity,
+      readingMeasure,
+      bodyFont,
+      fontScale,
+      hideUnreadBadges,
+      showCovers,
+      timelineLayout
+    }),
+    [
+      preset,
+      colorScheme,
+      glassBlur,
+      glassOpacity,
+      readingMeasure,
+      bodyFont,
+      fontScale,
+      hideUnreadBadges,
+      showCovers,
+      timelineLayout
+    ]
+  );
+
+  const resetAppearance = useCallback(() => {
+    setPreset(DEFAULT_APPEARANCE_PREFERENCES.preset);
+    setColorScheme(DEFAULT_APPEARANCE_PREFERENCES.colorScheme);
+    setGlassBlurRaw(DEFAULT_APPEARANCE_PREFERENCES.glassBlur);
+    setGlassOpacityRaw(DEFAULT_APPEARANCE_PREFERENCES.glassOpacity);
+    setReadingMeasureRaw(DEFAULT_APPEARANCE_PREFERENCES.readingMeasure);
+    setBodyFont(DEFAULT_APPEARANCE_PREFERENCES.bodyFont);
+    setFontScaleRaw(DEFAULT_APPEARANCE_PREFERENCES.fontScale);
+    setHideUnreadBadges(DEFAULT_APPEARANCE_PREFERENCES.hideUnreadBadges);
+    setShowCovers(DEFAULT_APPEARANCE_PREFERENCES.showCovers);
+    setTimelineLayout(DEFAULT_APPEARANCE_PREFERENCES.timelineLayout);
   }, []);
 
   const visibleArticles = useMemo(
@@ -505,6 +662,18 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     setBodyFont,
     fontScale,
     setFontScale,
+    preset,
+    setPreset,
+    colorScheme,
+    setColorScheme,
+    glassBlur,
+    setGlassBlur,
+    glassOpacity,
+    setGlassOpacity,
+    readingMeasure,
+    setReadingMeasure,
+    appearance,
+    resetAppearance,
     snippets,
     setSnippets,
     addSnippet,

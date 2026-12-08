@@ -23,7 +23,7 @@
 }
 
 ::selection {
-  background: rgba(20, 20, 19, 0.12);
+  background: var(--lantern-surface-active);
   color: var(--lantern-ink-title);
 }
 

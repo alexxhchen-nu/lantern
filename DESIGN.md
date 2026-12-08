@@ -1,6 +1,6 @@
 # Lantern 设计规范 / Design System
 
-更新：2026-12-02 · 架构依据：[ADR-0004](docs/adr/0004-theme-and-design-system.md) · 品牌哲学：[孔明灯哲学](docs/brand-philosophy.md)
+更新：2026-12-08 · 架构依据：[ADR-0004](docs/adr/0004-theme-and-design-system.md) · 品牌哲学：[孔明灯哲学](docs/brand-philosophy.md)
 
 ## 方向 / Direction
 
@@ -11,7 +11,7 @@
 ## 品牌资产（不动）/ Brand Assets
 
 - 默认极净纯白与墨色基准：纯白 `#ffffff`（配极细棉纸微颗粒层）、轻灰白侧栏 `#fafafa`、墨色标题 `#141413`、正文墨 `#2e2e2d`、辅助灰 `#5c5c59`、朱墙印章 `#c41e3a`（星标/收藏），原始变量定义于 `apps/web/src/styles/tokens.css`（用户确认）。
-- 未来中国色预设架构（暂缓 UI 切换器，令牌保留）：宣纸象牙白、天青月白、竹月藕荷，随时可按 `data-lantern-preset` 扩展（用户确认）。
+- 官方中国色预设与明暗架构（阶段 1 第 1 层已解锁，通过 `data-lantern-preset` 与 `data-lantern-theme` 驱动）：默认 `cotton` 素宣纯白，内置 `ivory` 宣纸象牙白、`celadon` 天青月白、`bamboo` 竹月藕荷及对应矿物深色方案，全 8 组配色满足 WCAG AA `>= 4.5:1`（用户确认）。
 - 默认中英混排（现代画报混搭）：标题用 Newsreader + Noto Serif SC，正文与 UI 用 Hedvig Letters Sans + DM Sans + Noto Sans SC，代码与 `rsshub://` 路由用 JetBrains Mono（用户确认）。
 
 ## 领域边界 / Domain Split
@@ -36,12 +36,12 @@
 
 ## 开放定制与无障碍底线 / Customization & Accessibility
 
-- 阶段 1 优先做好纯白默认质感、排版控制（字阶 `--p-scale`、正文体切换、隐藏未读角标）与第 2 层 Obsidian 风格 CSS 片段（实时预览、保存剥离 HTML 标签、`?safe_mode=1` 兜底），多色主题切换器留待后续阶段接入（用户确认）。
+- 阶段 1 已完整打通第 1 层外观控制（素宣纯白默认 + 3 套中国色预设、浅/深/跟随系统、液态玻璃模糊与通透度及系统降级回退、字阶 `--p-scale`、正文体切换、行宽 `--lantern-measure`、隐藏未读角标）与第 2 层 Obsidian 风格 CSS 片段（实时预览、保存剥离 HTML 标签、`?safe_mode=1` 兜底），第 3 层主题包留待阶段 2（用户确认）。
 - 无障碍底线：全部正文与辅助文字在真实渲染背景上达到 WCAG AA 4.5:1（延续 `prototype/contrast.py` 实测标准）；完整响应 `prefers-reduced-motion`、`prefers-reduced-transparency` 与 `prefers-contrast: more`（用户确认）。
 
 ## 不要做 / Do Not
 
-- 禁止在当前阶段堆砌多色主题切换面板，先打磨好纯白棉纸唯一默认质感（用户确认）。
+- 禁止新增脱离中国色节制与 WCAG AA 4.5:1 底线的高饱和主题皮肤，始终保持素宣纯白棉纸作为默认首屏质感（用户确认）。
 - 禁止在三栏工作区使用切屏通栏厚顶条、粗糙灰盒子卡片或厚重描边按钮（用户确认）。
 - 禁止把 400 至 800ms 慢转场或持续循环动画套到高频阅读操作上（Agent 推断）。
 - 禁止在主标题上方放置大写英文眉标，禁止打包 10MB 以上全量中文字体阻塞首屏（用户确认）。

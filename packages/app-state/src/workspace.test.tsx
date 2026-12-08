@@ -10,7 +10,11 @@ import type {
   SyncAdapter,
   ThemeSnippet
 } from "@lantern/protocol";
-import { useLanternWorkspace, type LanternPorts } from "./index.js";
+import {
+  DEFAULT_APPEARANCE_PREFERENCES,
+  useLanternWorkspace,
+  type LanternPorts
+} from "./index.js";
 
 function createTestStorageAdapter(): StorageAdapter {
   const groups = new Map<string, Group>();
@@ -293,5 +297,48 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
 
     expect(peak).toBeLessThanOrEqual(4);
     expect(peak).toBeGreaterThan(1);
+  });
+
+  it("initializes, clamps, and resets Layer 1 appearance without modifying Layer 2 snippets", () => {
+    const initialSnippets: ThemeSnippet[] = [
+      { id: "snip-keep", name: "Keep", css: "body { opacity: 0.98; }", enabled: true }
+    ];
+    const { result } = renderHook(() =>
+      useLanternWorkspace({
+        snippets: initialSnippets,
+        initialAppearance: {
+          preset: "celadon",
+          colorScheme: "dark",
+          glassBlur: 12,
+          glassOpacity: 0.9,
+          readingMeasure: 44
+        }
+      })
+    );
+
+    expect(result.current.preset).toBe("celadon");
+    expect(result.current.colorScheme).toBe("dark");
+    expect(result.current.glassBlur).toBe(12);
+    expect(result.current.glassOpacity).toBe(0.9);
+    expect(result.current.readingMeasure).toBe(44);
+
+    act(() => {
+      result.current.setPreset("bamboo");
+      result.current.setGlassBlur(80);
+      result.current.setGlassOpacity(0.1);
+      result.current.setReadingMeasure(100);
+    });
+
+    expect(result.current.preset).toBe("bamboo");
+    expect(result.current.glassBlur).toBe(32);
+    expect(result.current.glassOpacity).toBe(0.55);
+    expect(result.current.readingMeasure).toBe(46);
+
+    act(() => {
+      result.current.resetAppearance();
+    });
+
+    expect(result.current.appearance).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
+    expect(result.current.snippets).toEqual(initialSnippets);
   });
 });

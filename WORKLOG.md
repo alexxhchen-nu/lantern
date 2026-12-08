@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-08 17:40 America/Chicago — 实现 Stage 1 第 1 层中国色预设、明暗切换与液态玻璃控制 / Implement Stage 1 Layer 1 Zhongguose Presets, Color Schemes & Liquid Glass
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-layer1-theme-controls/`](openspec/changes/stage1-layer1-theme-controls/proposal.md)（`live-theme-customization`）
+- 变更 / What changed:
+  1. **协议与无头状态 (`@lantern/protocol`, `@lantern/app-state`)**：定义 `ThemePreset`（`cotton` / `ivory` / `celadon` / `bamboo`）、`ColorSchemePreference`（`light` / `dark` / `system`）、`AppearancePreferences` 与 `DEFAULT_APPEARANCE_PREFERENCES`，新增 `clampGlassBlur` / `clampGlassOpacity` / `clampReadingMeasure` / `sanitizeAppearancePreferences`，并在 `useLanternWorkspace` 暴露状态读写及不影响第 2 层片段的 `resetAppearance()`。
+  2. **三层令牌与无障碍液态玻璃 (`apps/web/src/styles/`)**：保留纯白 `cotton` + `light` 默认与 `@theme inline` 映射，补充官方中国色浅/深共计 8 套语义色盘（深色无 `#000000`），增加 `.lantern-glass-surface` 及 `prefers-reduced-transparency: reduce` / `prefers-contrast: more` 不透明回退，修复深色 `.lantern-paper-grain` 与 `::selection`。
+  3. **同步持久化与控制界面 (`apps/web/src/`)**：新增 `lib/appearance.ts`（`lantern.appearance.v1` + 系统明暗监听）并在 `main.tsx` 首屏同步应用防止深色闪白；更新 `ReadingControlsDrawer`、`CommandPalette`、`WelcomeGallery` 主按钮及 `App.tsx` 行宽与玻璃表面，并同步 [`DESIGN.md`](DESIGN.md)。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全工作区 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、56 项测试全部通过（`protocol` 3/3、`feed-engine` 7/7、`storage-dexie` 3/3、`proxy` 12/12、`app-state` 12/12、`web` 19/19，含 8 套配色全量 WCAG AA `>= 4.5:1` 自动化对比度校验与全部 OpenSpec 场景）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功（含 `@lantern/web` Vite 生产包）。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 将增量规格同步至 `openspec/specs/live-theme-customization/spec.md` 并归档变更目录。
+- PR: [#20](https://github.com/alexxhchen-nu/lantern/pull/20)
+
 ## 2026-12-08 17:12 America/Chicago — 归档 Stage 1 实时抓源 OpenSpec 变更并同步主规格 / Archive stage1-live-feed-sync & sync main specs
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

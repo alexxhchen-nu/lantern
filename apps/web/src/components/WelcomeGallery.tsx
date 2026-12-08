@@ -80,7 +80,7 @@ export function WelcomeGallery({
                   onClick={() => onSelectPack(pack.id)}
                   className={`lantern-press shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium ${
                     pack.featured
-                      ? "bg-[var(--lantern-ink-title)] text-white"
+                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                       : "border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
                   }`}
                 >

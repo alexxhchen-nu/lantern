@@ -1,5 +1,7 @@
-/* Lantern 3-Layer Design Tokens — Pure White Cotton Paper Default (theme-ready for future presets) */
+/* Lantern 3-Layer Design Tokens — Pure White Cotton Paper Default + Official Zhongguose Presets */
 :root {
+  color-scheme: light;
+
   /* Layer A: Pure-white archival cotton paper primitives */
   --zgs-pure-white: #ffffff;
   --zgs-cotton-rail: #fafafa;
@@ -20,11 +22,15 @@
   --lantern-seal: var(--zgs-zhuqiang);
   --lantern-hairline: rgba(20, 20, 19, 0.08);
   --lantern-hairline-strong: rgba(20, 20, 19, 0.16);
-  --lantern-glass: rgba(255, 255, 255, 0.80);
+  --lantern-glass-rgb: 255 255 255;
+  --lantern-glass-blur: 24px;
+  --lantern-glass-opacity: 0.8;
+  --lantern-glass: rgb(var(--lantern-glass-rgb) / var(--lantern-glass-opacity));
   --lantern-shadow-float: 0 10px 32px rgba(20, 20, 19, 0.08), 0 1px 2px rgba(20, 20, 19, 0.05);
 
-  /* Typography ramp driven by --p-scale and body mode */
+  /* Typography & reader measure ramp driven by Layer 1 controls */
   --p-scale: 1;
+  --lantern-measure: 39rem;
   --lantern-font-display: "Newsreader", "Noto Serif SC", "Songti SC", serif;
   --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
   --lantern-font-ui: "Hedvig Letters Sans", "Noto Sans SC", "PingFang SC", sans-serif;
@@ -65,6 +71,123 @@
   --lg-fill: var(--lantern-accent);
 }
 
+/* Official zhongguose light presets (Layer 1) */
+:root[data-lantern-preset="ivory"] {
+  --lantern-canvas: #fffef8;
+  --lantern-surface-soft: #f8f4ed;
+  --lantern-surface-warm: #f2e6ce;
+  --lantern-surface-hover: rgba(23, 22, 21, 0.04);
+  --lantern-surface-active: rgba(47, 107, 105, 0.1);
+  --lantern-ink-title: #171615;
+  --lantern-ink-body: #343336;
+  --lantern-ink-muted: #635e56;
+  --lantern-accent: #2f6b69;
+  --lantern-seal: #c41e3a;
+  --lantern-hairline: rgba(87, 73, 54, 0.1);
+  --lantern-hairline-strong: rgba(87, 73, 54, 0.18);
+  --lantern-glass-rgb: 255 254 248;
+  --primary-foreground: #fffef8;
+}
+
+:root[data-lantern-preset="celadon"] {
+  --lantern-canvas: #eef7f2;
+  --lantern-surface-soft: #e1ece8;
+  --lantern-surface-warm: #d8e3e7;
+  --lantern-surface-hover: rgba(20, 35, 52, 0.045);
+  --lantern-surface-active: rgba(22, 97, 171, 0.1);
+  --lantern-ink-title: #142334;
+  --lantern-ink-body: #2b333e;
+  --lantern-ink-muted: #4a5866;
+  --lantern-accent: #1661ab;
+  --lantern-seal: #b83b1d;
+  --lantern-hairline: rgba(20, 35, 52, 0.1);
+  --lantern-hairline-strong: rgba(20, 35, 52, 0.18);
+  --lantern-glass-rgb: 238 247 242;
+  --primary-foreground: #f4faf7;
+}
+
+:root[data-lantern-preset="bamboo"] {
+  --lantern-canvas: #eef7f2;
+  --lantern-surface-soft: #e2efe9;
+  --lantern-surface-warm: #dcece5;
+  --lantern-surface-hover: rgba(26, 59, 46, 0.045);
+  --lantern-surface-active: rgba(29, 115, 90, 0.11);
+  --lantern-ink-title: #1a3b2e;
+  --lantern-ink-body: #2f463b;
+  --lantern-ink-muted: #485f53;
+  --lantern-accent: #1d735a;
+  --lantern-seal: #a63b47;
+  --lantern-hairline: rgba(26, 59, 46, 0.1);
+  --lantern-hairline-strong: rgba(26, 59, 46, 0.18);
+  --lantern-glass-rgb: 238 247 242;
+  --primary-foreground: #f4faf7;
+}
+
+/* Mineral ink-stone dark palettes (zero #000000, >= 5.8:1 WCAG AA contrast) */
+:root[data-lantern-theme="dark"] {
+  color-scheme: dark;
+  --lantern-canvas: #141517;
+  --lantern-surface-soft: #1c1e21;
+  --lantern-surface-warm: rgba(242, 241, 236, 0.06);
+  --lantern-surface-hover: rgba(242, 241, 236, 0.06);
+  --lantern-surface-active: rgba(242, 241, 236, 0.11);
+  --lantern-ink-title: #f2f1ec;
+  --lantern-ink-body: #d4d3ce;
+  --lantern-ink-muted: #9a9994;
+  --lantern-accent: #e6e4de;
+  --lantern-seal: #f06a7a;
+  --lantern-hairline: rgba(244, 241, 234, 0.1);
+  --lantern-hairline-strong: rgba(244, 241, 234, 0.2);
+  --lantern-glass-rgb: 28 30 33;
+  --lantern-shadow-float: 0 12px 36px rgba(8, 9, 12, 0.45), 0 1px 2px rgba(8, 9, 12, 0.35);
+  --primary-foreground: #141517;
+}
+
+:root[data-lantern-preset="ivory"][data-lantern-theme="dark"] {
+  --lantern-canvas: #181614;
+  --lantern-surface-soft: #221f1b;
+  --lantern-surface-warm: rgba(246, 241, 231, 0.06);
+  --lantern-surface-hover: rgba(246, 241, 231, 0.06);
+  --lantern-surface-active: rgba(111, 181, 178, 0.16);
+  --lantern-ink-title: #f6f1e7;
+  --lantern-ink-body: #d9d2c5;
+  --lantern-ink-muted: #a69d90;
+  --lantern-accent: #6fb5b2;
+  --lantern-seal: #f07080;
+  --lantern-glass-rgb: 34 31 27;
+  --primary-foreground: #141615;
+}
+
+:root[data-lantern-preset="celadon"][data-lantern-theme="dark"] {
+  --lantern-canvas: #101820;
+  --lantern-surface-soft: #17232e;
+  --lantern-surface-warm: rgba(233, 241, 245, 0.06);
+  --lantern-surface-hover: rgba(233, 241, 245, 0.06);
+  --lantern-surface-active: rgba(122, 180, 232, 0.16);
+  --lantern-ink-title: #e9f1f5;
+  --lantern-ink-body: #c8d6df;
+  --lantern-ink-muted: #90a6b5;
+  --lantern-accent: #7ab4e8;
+  --lantern-seal: #f27d60;
+  --lantern-glass-rgb: 23 35 46;
+  --primary-foreground: #0e161d;
+}
+
+:root[data-lantern-preset="bamboo"][data-lantern-theme="dark"] {
+  --lantern-canvas: #111b16;
+  --lantern-surface-soft: #18261f;
+  --lantern-surface-warm: rgba(234, 244, 238, 0.06);
+  --lantern-surface-hover: rgba(234, 244, 238, 0.06);
+  --lantern-surface-active: rgba(107, 194, 165, 0.16);
+  --lantern-ink-title: #eaf4ee;
+  --lantern-ink-body: #c8d9cf;
+  --lantern-ink-muted: #8fa99b;
+  --lantern-accent: #6bc2a5;
+  --lantern-seal: #eb7d88;
+  --lantern-glass-rgb: 24 38 31;
+  --primary-foreground: #0e1712;
+}
+
 /* Reader body typography modes (Layer 1) */
 :root[data-lantern-font="sans"] {
   --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
@@ -79,7 +202,7 @@
   --lantern-body-line-height: 1.95;
 }
 
-/* Tactile archival cotton-paper micro-grain overlay (non-interactive, pure white luminous) */
+/* Tactile archival cotton-paper micro-grain overlay (non-interactive, light & dark safe) */
 .lantern-paper-grain {
   position: fixed;
   inset: 0;
@@ -88,6 +211,36 @@
   opacity: 0.036;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
+}
+:root[data-lantern-theme="dark"] .lantern-paper-grain {
+  opacity: 0.022;
+  mix-blend-mode: screen;
+}
+
+/* Liquid Glass surface driven by Layer 1 blur & opacity sliders with high-contrast opaque fallback */
+.lantern-glass-surface {
+  background-color: var(--lantern-glass);
+  backdrop-filter: blur(var(--lantern-glass-blur)) saturate(1.18);
+  -webkit-backdrop-filter: blur(var(--lantern-glass-blur)) saturate(1.18);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .lantern-glass-surface {
+    background-color: var(--lantern-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --lantern-hairline: rgba(20, 20, 19, 0.24);
+    --lantern-hairline-strong: rgba(20, 20, 19, 0.42);
+  }
+  :root[data-lantern-theme="dark"] {
+    --lantern-hairline: rgba(244, 241, 234, 0.28);
+    --lantern-hairline-strong: rgba(244, 241, 234, 0.48);
+  }
 }
 
 /* Press feedback (oil-motion-effect snap: interruptible, transform + opacity + color only) */

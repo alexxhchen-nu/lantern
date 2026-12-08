@@ -102,3 +102,22 @@ export interface ProxyHealthResponse {
   ok: true;
   service: "lantern-proxy";
 }
+
+export type ThemePreset = "cotton" | "ivory" | "celadon" | "bamboo";
+export type ColorSchemePreference = "light" | "dark" | "system";
+export type ResolvedColorScheme = "light" | "dark";
+export type ReaderBodyFont = "sans" | "serif" | "wenkai";
+export type TimelineLayout = "list" | "card";
+
+export interface AppearancePreferences {
+  preset: ThemePreset;
+  colorScheme: ColorSchemePreference;
+  glassBlur: number;
+  glassOpacity: number;
+  readingMeasure: number;
+  bodyFont: ReaderBodyFont;
+  fontScale: number;
+  hideUnreadBadges: boolean;
+  showCovers: boolean;
+  timelineLayout: TimelineLayout;
+}
