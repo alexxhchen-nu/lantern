@@ -12,7 +12,8 @@
     }
   },
   "dependencies": {
-    "@lantern/protocol": "workspace:*"
+    "@lantern/protocol": "workspace:*",
+    "feedsmith": "^3.1.0"
   },
   "scripts": {
     "typecheck": "tsc -b",

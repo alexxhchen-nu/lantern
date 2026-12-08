@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-08 17:00 America/Chicago — 实现 Stage 1 实时抓源与 Dexie 持久化 / Implement Stage 1 Live Feed Sync & Dexie Persistence
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-live-feed-sync/`](openspec/changes/stage1-live-feed-sync/proposal.md)（`feed-parsing-and-dedupe`、`proxy-feed-fetching`、`local-persistence-and-sync`、`proxy-service-foundation`）
+- 变更 / What changed:
+  1. **协议与解析引擎 (`@lantern/protocol`, `@lantern/feed-engine`)**：补齐 `StorageAdapter.deleteFeed` / `deleteSnippet` 与 `FeedSyncStatus` / `ProxyErrorResponse` 契约；引入 `feedsmith` 3.1.0 实现 UTF-8 / GBK / GB18030 解码（未知编码回退 UTF-8）、RSS 2.0 / Atom 1.0 / RDF / JSON Feed 统一解析、Web Crypto `SHA-256(feedId + guidOrLink)` 确定性去重，以及纯函数 `parseOpml`（`packages/app-state/src/starter-packs.ts` 已复用并保留 `rsshub://` 原样）。
+  2. **存储持久化 (`@lantern/storage-dexie`)**：在 Dexie 与内存双适配器实现事务级联 `deleteFeed`、`deleteSnippet`，以及先查再合并、保留既有 `isRead` / `isStarred` 的无损 `upsertArticles`。
+  3. **安全薄代理 (`@lantern/proxy`)**：更新 CORS `exposeHeaders` 暴露 `ETag` / `Last-Modified` / `Content-Type` / `Retry-After`；新增 SSRF 校验（协议、回环/私有/链路本地/IPv4-mapped IPv6/`.local`/`.internal`、3xx 逐跳复检最多 5 跳、15s 超时与 5 MiB 上限）、单客户端滑动窗口限流 `429`，并在 Bearer 鉴权下暴露 `GET /api/fetch`（条件 GET / 304 透传与仅限受信任 RSSHub 主机的 `RSSHUB_ACCESS_KEY` 隔离注入）。
+  4. **无头状态与 Web 端 (`@lantern/app-state`, `@lantern/web`)**：扩展 `useLanternWorkspace` 支持可选 `LanternPorts` 异步水合（`isHydrated` 防闪现欢迎页）、写穿持久化与并发上限 4 的错误隔离刷新；在 Web 端以 `DOMPurify` 替换正则清洗、`WorkerProxyFetcher`（读本机 `localStorage` 或环境变量，测试保留 `MockFetcher`）接入 `ReadingControlsDrawer` / `CommandPalette` / `r` 快捷键及侧栏克制错误提示。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全工作区 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 6 个工作区包共 9 个测试文件、48 项测试全部通过（`protocol` 2/2、`feed-engine` 7/7、`storage-dexie` 3/3、`proxy` 12/12、`app-state` 10/10、`web` 14/14）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功（含 `@lantern/web` Vite 生产包）。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并 PR 后，执行 `/openspec-archive-change` 将 `stage1-live-feed-sync` 归档至 `openspec/changes/archive/` 并同步主规格 `openspec/specs/`。
+- PR: 待创建 / pending
+
 ## 2026-12-08 15:05 America/Chicago — 初始化 Compound Engineering 配置与代码规范 / Initialize Compound Engineering config and review docs
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

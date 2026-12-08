@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReaderBodyFont, TimelineLayout } from "@lantern/app-state";
 import type { ThemeSnippet } from "@lantern/protocol";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { X, Plus, Trash2 } from "lucide-react";
+import { RefreshCw, X, Plus, Trash2 } from "lucide-react";
+import type { ProxyConfig } from "@/lib/proxy-fetcher";
 
 const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string }> = [
   { value: "sans", label: "现代画报" },
@@ -29,7 +30,13 @@ export function ReadingControlsDrawer({
   onAddSnippet,
   onToggleSnippet,
   onUpdateSnippetCss,
-  onRemoveSnippet
+  onRemoveSnippet,
+  proxyConfig,
+  onSaveProxyConfig,
+  onClearProxyConfig,
+  onRefreshAll,
+  isRefreshing = false,
+  feedErrorCount = 0
 }: {
   open: boolean;
   onClose: () => void;
@@ -48,11 +55,29 @@ export function ReadingControlsDrawer({
   onToggleSnippet: (id: string) => void;
   onUpdateSnippetCss: (id: string, css: string) => void;
   onRemoveSnippet: (id: string) => void;
+  proxyConfig?: ProxyConfig;
+  onSaveProxyConfig?: (next: ProxyConfig) => void;
+  onClearProxyConfig?: () => void;
+  onRefreshAll?: () => void;
+  isRefreshing?: boolean;
+  feedErrorCount?: number;
 }) {
   const [newName, setNewName] = useState("");
   const [newCss, setNewCss] = useState(
     '[data-lantern-region="reader"] h1 {\n  letter-spacing: -0.015em;\n}'
   );
+  const [draftProxyUrl, setDraftProxyUrl] = useState(proxyConfig?.proxyUrl ?? "");
+  const [draftProxyToken, setDraftProxyToken] = useState(proxyConfig?.proxyToken ?? "");
+  const [draftRsshub, setDraftRsshub] = useState(proxyConfig?.rsshubInstance ?? "");
+  const [proxyNotice, setProxyNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (proxyConfig) {
+      setDraftProxyUrl(proxyConfig.proxyUrl);
+      setDraftProxyToken(proxyConfig.proxyToken);
+      setDraftRsshub(proxyConfig.rsshubInstance);
+    }
+  }, [proxyConfig]);
 
   if (!open) return null;
 
@@ -254,6 +279,89 @@ export function ReadingControlsDrawer({
             </div>
           ) : null}
         </section>
+
+        {proxyConfig && onSaveProxyConfig ? (
+          <section className="space-y-2.5 border-t border-[var(--lantern-hairline)] pt-5">
+            <div className="flex items-center justify-between">
+              <div className="text-[12px] font-medium text-[var(--lantern-ink-title)]">
+                同步与代理设置
+              </div>
+              {onRefreshAll ? (
+                <button
+                  type="button"
+                  disabled={isRefreshing}
+                  onClick={onRefreshAll}
+                  className="lantern-press inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-[var(--lantern-ink-muted)] transition-colors hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`} />
+                  {isRefreshing ? "刷新中" : "立即刷新"}
+                </button>
+              ) : null}
+            </div>
+            {feedErrorCount > 0 ? (
+              <p className="text-[11.5px] text-[var(--lantern-seal)]">
+                最近一次同步有 {feedErrorCount} 个订阅源抓取受阻，可在侧栏对应源旁查看。
+              </p>
+            ) : null}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onSaveProxyConfig({
+                  proxyUrl: draftProxyUrl,
+                  proxyToken: draftProxyToken,
+                  rsshubInstance: draftRsshub
+                });
+                setProxyNotice("已保存至本机浏览器存储。");
+              }}
+              className="space-y-2"
+            >
+              <Input
+                aria-label="代理服务地址"
+                placeholder="https://your-proxy.workers.dev"
+                value={draftProxyUrl}
+                onChange={(e) => setDraftProxyUrl(e.target.value)}
+                className="h-8 bg-[var(--lantern-canvas)] font-mono text-xs"
+              />
+              <Input
+                aria-label="代理访问令牌"
+                type="password"
+                placeholder="Bearer Token（仅存本机）"
+                value={draftProxyToken}
+                onChange={(e) => setDraftProxyToken(e.target.value)}
+                className="h-8 bg-[var(--lantern-canvas)] font-mono text-xs"
+              />
+              <Input
+                aria-label="RSSHub 实例地址"
+                placeholder="https://rsshub.botgrove.me"
+                value={draftRsshub}
+                onChange={(e) => setDraftRsshub(e.target.value)}
+                className="h-8 bg-[var(--lantern-canvas)] font-mono text-xs"
+              />
+              <div className="flex items-center gap-2 pt-0.5">
+                <Button type="submit" size="sm" className="flex-1 rounded-full text-xs">
+                  保存代理配置
+                </Button>
+                {onClearProxyConfig ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      onClearProxyConfig();
+                      setProxyNotice("已清除本机配置。");
+                    }}
+                    className="rounded-full text-xs"
+                  >
+                    清除
+                  </Button>
+                ) : null}
+              </div>
+              {proxyNotice ? (
+                <p className="text-[11px] text-[var(--lantern-ink-muted)]">{proxyNotice}</p>
+              ) : null}
+            </form>
+          </section>
+        ) : null}
       </aside>
     </div>
   );

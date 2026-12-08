@@ -69,12 +69,28 @@ export interface StorageAdapter {
   upsertGroup(group: Group): Promise<void>;
   listFeeds(): Promise<Feed[]>;
   upsertFeed(feed: Feed): Promise<void>;
+  deleteFeed(feedId: string): Promise<void>;
   listArticles(feedId?: string): Promise<Article[]>;
   upsertArticles(articles: Article[]): Promise<void>;
   markArticleRead(articleId: string, isRead: boolean): Promise<void>;
   toggleArticleStar(articleId: string, isStarred: boolean): Promise<void>;
   listSnippets(): Promise<ThemeSnippet[]>;
   upsertSnippet(snippet: ThemeSnippet): Promise<void>;
+  deleteSnippet(snippetId: string): Promise<void>;
+}
+
+export type FeedSyncState = "idle" | "syncing" | "error";
+
+export interface FeedSyncStatus {
+  status: FeedSyncState;
+  error?: string;
+  updatedAt?: number;
+}
+
+export interface ProxyErrorResponse {
+  ok: false;
+  error: string;
+  code?: string;
 }
 
 export interface SyncAdapter {

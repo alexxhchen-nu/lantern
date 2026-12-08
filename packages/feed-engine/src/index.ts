@@ -25,3 +25,7 @@ export function resolveFeedUrl(
 export function getFeedDedupeSource(feed: Pick<Feed, "rawUrl">): string {
   return feed.rawUrl.trim().toLowerCase();
 }
+
+export { detectCharset, decodeFeedBytes } from "./decode.js";
+export { computeArticleId, parseFeedBytes, type ParseFeedResult } from "./parse.js";
+export { parseOpml, type OpmlFeedEntry, type ParsedOpmlResult } from "./opml.js";
