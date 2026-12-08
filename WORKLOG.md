@@ -19,6 +19,21 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-08 15:05 America/Chicago — 初始化 Compound Engineering 配置与代码规范 / Initialize Compound Engineering config and review docs
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 无（仅文档与工程流程配置变更，未改动业务功能代码） / None (docs and workflow config only; no feature code changed)
+- 变更 / What changed:
+  1. 新增 `.compound-engineering/config.yaml` 与 `.compound-engineering/config.example.yaml`（模板版本 9，所有选项默认注释，产物根目录保持默认 `docs/`）。
+  2. 基于历史 16 个已合并 PR 与修复提交，新建代码规范 [`CODING_STANDARDS.md`](CODING_STANDARDS.md) 与审查策略入口 [`REVIEW.md`](REVIEW.md)（首行 `@CODING_STANDARDS.md`）。
+  3. 更新 [`AGENTS.md`](AGENTS.md)：在仓库地图补充 `docs/solutions/`、`CODING_STANDARDS.md` 与 `REVIEW.md`，在规则列表追加规范/审查文档指针、`ce-compound` 收尾询问沉淀指引及 `ce-noslop` 平实回复指引。
+- 测试 / Tests run + result:
+  1. `ce-setup` 官方健康检查脚本 `check-health` -> `Project config healthy`（0 project issues，可选能力 4/6 可用）。
+  2. `check-health --warm-acpx` -> 3/3 跨模型协作包（`acpx`、`@agentclientprotocol/codex-acp`、`@agentclientprotocol/claude-agent-acp`）预热缓存成功。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本 PR，随后按 OpenSpec 流程推进 `stage1-live-feed-sync`（真实 RSS / `rsshub://` 抓源与 Dexie 持久化）。
+- PR: [#17](https://github.com/alexxhchen-nu/lantern/pull/17)
+
 ## 2026-12-02 20:02 America/Chicago — 归档首页 OpenSpec 变更到主规格 / Archive Home Sky OpenSpec into main specs
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
