@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功（含 `@lantern/web` Vite 生产包）。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 将增量规格同步至 `openspec/specs/live-theme-customization/spec.md` 并归档变更目录。
-- PR: 待创建 / pending
+- PR: [#20](https://github.com/alexxhchen-nu/lantern/pull/20)
 
 ## 2026-12-08 17:12 America/Chicago — 归档 Stage 1 实时抓源 OpenSpec 变更并同步主规格 / Archive stage1-live-feed-sync & sync main specs
 
