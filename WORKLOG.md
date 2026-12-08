@@ -32,7 +32,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（Cloudflare 双 Worker 部署联调 / 退订与搜索 / 第 1 层主题预设完善）。
-- PR: 待创建 / pending
+- PR: [#19](https://github.com/alexxhchen-nu/lantern/pull/19)
 
 ## 2026-12-08 17:00 America/Chicago — 实现 Stage 1 实时抓源与 Dexie 持久化 / Implement Stage 1 Live Feed Sync & Dexie Persistence
 
