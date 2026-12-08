@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type {
+  AppearancePreferences,
   Feed,
   FeedSyncStatus,
   ProxyErrorResponse,
@@ -38,5 +39,23 @@ describe("@lantern/protocol contracts", () => {
     expect(proxyErr.ok).toBe(false);
     expect(syncStatus.status).toBe("error");
     expect(adapterKeys).toHaveLength(6);
+  });
+
+  it("models AppearancePreferences Layer 1 theme and glass contract fields", () => {
+    const prefs: AppearancePreferences = {
+      preset: "cotton",
+      colorScheme: "system",
+      glassBlur: 24,
+      glassOpacity: 0.8,
+      readingMeasure: 39,
+      bodyFont: "sans",
+      fontScale: 1,
+      hideUnreadBadges: false,
+      showCovers: false,
+      timelineLayout: "list"
+    };
+    expect(prefs.preset).toBe("cotton");
+    expect(prefs.colorScheme).toBe("system");
+    expect(prefs.readingMeasure).toBe(39);
   });
 });

@@ -1,12 +1,60 @@
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CURATED_STARTER_PACKS } from "@lantern/app-state";
 import { App } from "./App";
 import { createWebPorts } from "./bootstrap";
 
 const PACK = CURATED_STARTER_PACKS[0]!;
 
+function installMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  const stub: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return [...store.keys()][index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    }
+  };
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: stub
+  });
+  return stub;
+}
+
 describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
+  beforeEach(() => {
+    installMemoryStorage();
+    document.documentElement.removeAttribute("data-lantern-preset");
+    document.documentElement.removeAttribute("data-lantern-theme");
+    document.documentElement.removeAttribute("data-lantern-font");
+    document.documentElement.style.cssText = "";
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn()
+      }))
+    });
+  });
   it("Scenario: First-time user lights a curated starter pack in one click into centered 3-pane workspace", async () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(<App ports={ports} search="" />);
@@ -286,5 +334,139 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(reader?.innerHTML).not.toContain("onerror");
     expect(reader?.innerHTML).not.toContain("javascript:");
     expect(reader?.textContent).toContain("安全段落文本");
+  });
+
+  it("Scenario: Layer 1 zhongguose presets, light/dark/system, glass sliders, and reading measure update live", () => {
+    let mediaListener: ((event: MediaQueryListEvent) => void) | null = null;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: true,
+        media: query,
+        addEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+          mediaListener = cb;
+        },
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn()
+      }))
+    });
+
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    // Pure-white cotton light default on mount
+    const root = document.documentElement;
+    expect(root.getAttribute("data-lantern-preset")).toBe("cotton");
+    expect(root.getAttribute("data-lantern-theme")).toBe("light");
+
+    fireEvent.click(screen.getByLabelText("打开排版设置"));
+
+    // Switch preset to ivory -> celadon -> bamboo
+    fireEvent.click(screen.getByText("天青月白"));
+    expect(root.getAttribute("data-lantern-preset")).toBe("celadon");
+
+    // Switch color scheme: dark -> system -> OS change to light
+    fireEvent.click(screen.getByRole("button", { name: "深色" }));
+    expect(root.getAttribute("data-lantern-theme")).toBe("dark");
+
+    fireEvent.click(screen.getByRole("button", { name: "跟随系统" }));
+    expect(root.getAttribute("data-lantern-theme")).toBe("dark");
+    act(() => {
+      mediaListener?.({ matches: false } as MediaQueryListEvent);
+    });
+    expect(root.getAttribute("data-lantern-theme")).toBe("light");
+
+    // Adjust glass blur, glass opacity, and reading measure
+    fireEvent.change(screen.getByLabelText("玻璃模糊度"), { target: { value: "12" } });
+    fireEvent.change(screen.getByLabelText("玻璃通透度"), { target: { value: "0.9" } });
+    fireEvent.change(screen.getByLabelText("正文行宽"), { target: { value: "44" } });
+
+    expect(root.style.getPropertyValue("--lantern-glass-blur")).toBe("12px");
+    expect(root.style.getPropertyValue("--lantern-glass-opacity")).toBe("0.9");
+    expect(root.style.getPropertyValue("--lantern-measure")).toBe("44rem");
+    expect(container.querySelector('[data-lantern-region="toolbar"]')?.className).toContain(
+      "lantern-glass-surface"
+    );
+    expect(container.querySelector('[data-lantern-region="controls"]')?.className).toContain(
+      "lantern-glass-surface"
+    );
+  });
+
+  it("Scenario: Reloading restores Layer 1 appearance and resetting defaults preserves Layer 2 CSS snippets & ?safe_mode=1", async () => {
+    window.localStorage.setItem(
+      "lantern.appearance.v1",
+      JSON.stringify({
+        preset: "bamboo",
+        colorScheme: "dark",
+        glassBlur: 14,
+        glassOpacity: 0.9,
+        readingMeasure: 42,
+        bodyFont: "serif",
+        fontScale: 1.15,
+        hideUnreadBadges: true,
+        showCovers: true,
+        timelineLayout: "card"
+      })
+    );
+
+    const ports = createWebPorts({ useMemoryStore: true });
+    await ports.storage.upsertFeed(PACK.feeds[0]!);
+    await ports.storage.upsertArticles([PACK.articles[0]!]);
+    await ports.storage.upsertSnippet({
+      id: "snip-keep",
+      name: "Preserve Snippet",
+      css: '[data-lantern-region="reader"] { letter-spacing: 0.01em; }',
+      enabled: true
+    });
+
+    const firstMount = render(<App ports={ports} search="" />);
+    await waitFor(() => {
+      expect(firstMount.container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+    });
+
+    const root = document.documentElement;
+    expect(root.getAttribute("data-lantern-preset")).toBe("bamboo");
+    expect(root.getAttribute("data-lantern-theme")).toBe("dark");
+    expect(root.getAttribute("data-lantern-font")).toBe("serif");
+    expect(root.style.getPropertyValue("--lantern-measure")).toBe("42rem");
+    expect(root.style.getPropertyValue("--lantern-glass-blur")).toBe("14px");
+    expect(firstMount.container.querySelector('style[data-lantern-snippet="snip-keep"]')).not.toBeNull();
+
+    // Command palette dark/light toggle works too
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.click(screen.getByText("切换为浅色模式"));
+    expect(root.getAttribute("data-lantern-theme")).toBe("light");
+
+    // Reset Layer 1 appearance -> defaults restored, Layer 2 snippet preserved
+    fireEvent.click(screen.getByLabelText("打开排版设置"));
+    fireEvent.click(screen.getByText("恢复默认外观"));
+
+    expect(root.getAttribute("data-lantern-preset")).toBe("cotton");
+    expect(root.getAttribute("data-lantern-theme")).toBe("light");
+    expect(root.getAttribute("data-lantern-font")).toBe("sans");
+    expect(root.style.getPropertyValue("--p-scale")).toBe("1");
+    expect(root.style.getPropertyValue("--lantern-measure")).toBe("39rem");
+    expect(root.style.getPropertyValue("--lantern-glass-blur")).toBe("24px");
+    expect(root.style.getPropertyValue("--lantern-glass-opacity")).toBe("0.8");
+    expect(firstMount.container.querySelector('style[data-lantern-snippet="snip-keep"]')).not.toBeNull();
+
+    firstMount.unmount();
+
+    // ?safe_mode=1 continues to bypass only Layer 2 snippets
+    const safe = render(<App ports={ports} search="?safe_mode=1" />);
+    await waitFor(() => {
+      expect(safe.container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+    });
+    expect(safe.container.querySelector('style[data-lantern-snippet="snip-keep"]')).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain("安全模式");
   });
 });

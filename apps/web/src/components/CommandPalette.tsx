@@ -1,5 +1,5 @@
 import type { Feed } from "@lantern/protocol";
-import type { SmartView } from "@lantern/app-state";
+import type { ColorSchemePreference, SmartView } from "@lantern/app-state";
 import {
   CommandDialog,
   CommandEmpty,
@@ -18,7 +18,8 @@ export function CommandPalette({
   onSelectFeed,
   onOpenControls,
   onOpenImport,
-  onRefreshAll
+  onRefreshAll,
+  onChangeColorScheme
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -28,6 +29,7 @@ export function CommandPalette({
   onOpenControls: () => void;
   onOpenImport: () => void;
   onRefreshAll?: () => void;
+  onChangeColorScheme?: (scheme: ColorSchemePreference) => void;
 }) {
   const run = (fn: () => void) => {
     fn();
@@ -66,6 +68,19 @@ export function CommandPalette({
             <CommandItem onSelect={() => run(onRefreshAll)}>
               刷新全部订阅 (R)
             </CommandItem>
+          ) : null}
+          {onChangeColorScheme ? (
+            <>
+              <CommandItem onSelect={() => run(() => onChangeColorScheme("light"))}>
+                切换为浅色模式
+              </CommandItem>
+              <CommandItem onSelect={() => run(() => onChangeColorScheme("dark"))}>
+                切换为深色模式
+              </CommandItem>
+              <CommandItem onSelect={() => run(() => onChangeColorScheme("system"))}>
+                外观跟随系统
+              </CommandItem>
+            </>
           ) : null}
           <CommandItem onSelect={() => run(onOpenControls)}>
             打开排版与 CSS 片段设置

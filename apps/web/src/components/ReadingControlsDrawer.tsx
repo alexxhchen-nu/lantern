@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import type { ReaderBodyFont, TimelineLayout } from "@lantern/app-state";
+import {
+  DEFAULT_APPEARANCE_PREFERENCES,
+  type ColorSchemePreference,
+  type ReaderBodyFont,
+  type ResolvedColorScheme,
+  type ThemePreset,
+  type TimelineLayout
+} from "@lantern/app-state";
 import type { ThemeSnippet } from "@lantern/protocol";
+import { THEME_PRESETS } from "@/lib/appearance";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, X, Plus, Trash2 } from "lucide-react";
+import { RefreshCw, RotateCcw, X, Plus, Trash2 } from "lucide-react";
 import type { ProxyConfig } from "@/lib/proxy-fetcher";
 
 const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string }> = [
@@ -13,9 +21,27 @@ const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string }> = [
   { value: "wenkai", label: "温润文楷" }
 ];
 
+const SCHEME_OPTIONS: Array<{ value: ColorSchemePreference; label: string }> = [
+  { value: "light", label: "浅色" },
+  { value: "dark", label: "深色" },
+  { value: "system", label: "跟随系统" }
+];
+
 export function ReadingControlsDrawer({
   open,
   onClose,
+  preset = DEFAULT_APPEARANCE_PREFERENCES.preset,
+  onChangePreset,
+  colorScheme = DEFAULT_APPEARANCE_PREFERENCES.colorScheme,
+  resolvedTheme = "light",
+  onChangeColorScheme,
+  glassBlur = DEFAULT_APPEARANCE_PREFERENCES.glassBlur,
+  onChangeGlassBlur,
+  glassOpacity = DEFAULT_APPEARANCE_PREFERENCES.glassOpacity,
+  onChangeGlassOpacity,
+  readingMeasure = DEFAULT_APPEARANCE_PREFERENCES.readingMeasure,
+  onChangeReadingMeasure,
+  onResetAppearance,
   bodyFont,
   onChangeBodyFont,
   fontScale,
@@ -40,6 +66,18 @@ export function ReadingControlsDrawer({
 }: {
   open: boolean;
   onClose: () => void;
+  preset?: ThemePreset;
+  onChangePreset?: (preset: ThemePreset) => void;
+  colorScheme?: ColorSchemePreference;
+  resolvedTheme?: ResolvedColorScheme;
+  onChangeColorScheme?: (scheme: ColorSchemePreference) => void;
+  glassBlur?: number;
+  onChangeGlassBlur?: (blur: number) => void;
+  glassOpacity?: number;
+  onChangeGlassOpacity?: (opacity: number) => void;
+  readingMeasure?: number;
+  onChangeReadingMeasure?: (measure: number) => void;
+  onResetAppearance?: () => void;
   bodyFont: ReaderBodyFont;
   onChangeBodyFont: (font: ReaderBodyFont) => void;
   fontScale: number;
@@ -100,7 +138,7 @@ export function ReadingControlsDrawer({
       <aside
         data-lantern-region="controls"
         aria-label="排版偏好与样式片段"
-        className="lantern-glide-in fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-glass)] p-5 shadow-[var(--lantern-shadow-float)] backdrop-blur-2xl"
+        className="lantern-glide-in lantern-glass-surface fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] p-5 shadow-[var(--lantern-shadow-float)]"
       >
         <div className="flex items-center justify-between">
           <h2
@@ -119,8 +157,124 @@ export function ReadingControlsDrawer({
           </button>
         </div>
 
-        {/* Layer 1: Typography & Calm Mode */}
+        {/* Layer 1: Presets, Color Scheme, Liquid Glass, Typography & Calm Mode */}
         <section className="space-y-3 border-b border-[var(--lantern-hairline)] pb-5">
+          {onChangePreset ? (
+            <div className="space-y-1.5">
+              <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                中国色预设
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {THEME_PRESETS.map((item) => {
+                  const swatch = item[resolvedTheme];
+                  const active = preset === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      data-lantern-preset-option={item.id}
+                      aria-pressed={active}
+                      onClick={() => onChangePreset(item.id)}
+                      className={`lantern-press flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left ${
+                        active
+                          ? "border-[var(--lantern-ink-title)] bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)]"
+                          : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] text-[var(--lantern-ink-body)] hover:border-[var(--lantern-hairline-strong)]"
+                      }`}
+                    >
+                      <span className="min-w-0 truncate text-[12px] font-medium">
+                        {item.label}
+                      </span>
+                      <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full border border-[var(--lantern-hairline-strong)]"
+                          style={{ backgroundColor: swatch.canvas }}
+                        />
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: swatch.accent }}
+                        />
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: swatch.seal }}
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {onChangeColorScheme ? (
+            <div className="space-y-1.5">
+              <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                明暗模式
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
+                {SCHEME_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={colorScheme === opt.value}
+                    onClick={() => onChangeColorScheme(opt.value)}
+                    className={`lantern-press rounded-full py-1.5 text-[12px] font-medium ${
+                      colorScheme === opt.value
+                        ? "bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] shadow-xs"
+                        : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {onChangeGlassBlur || onChangeGlassOpacity ? (
+            <div className="space-y-2.5 pt-0.5">
+              {onChangeGlassBlur ? (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[12px] text-[var(--lantern-ink-muted)]">
+                    <span>玻璃模糊度</span>
+                    <span className="tabular-nums font-medium text-[var(--lantern-ink-title)]">
+                      {glassBlur}px
+                    </span>
+                  </div>
+                  <input
+                    aria-label="玻璃模糊度"
+                    type="range"
+                    min={0}
+                    max={32}
+                    step={2}
+                    value={glassBlur}
+                    onChange={(e) => onChangeGlassBlur(Number(e.target.value))}
+                    className="w-full accent-[var(--lantern-accent)]"
+                  />
+                </div>
+              ) : null}
+              {onChangeGlassOpacity ? (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[12px] text-[var(--lantern-ink-muted)]">
+                    <span>玻璃通透度</span>
+                    <span className="tabular-nums font-medium text-[var(--lantern-ink-title)]">
+                      {Math.round(glassOpacity * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    aria-label="玻璃通透度"
+                    type="range"
+                    min={0.55}
+                    max={1}
+                    step={0.05}
+                    value={glassOpacity}
+                    onChange={(e) => onChangeGlassOpacity(Number(e.target.value))}
+                    className="w-full accent-[var(--lantern-accent)]"
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
             正文体切换
           </div>
@@ -157,9 +311,30 @@ export function ReadingControlsDrawer({
               step={0.05}
               value={fontScale}
               onChange={(e) => onChangeFontScale(Number(e.target.value))}
-              className="w-full accent-[var(--lantern-ink-title)]"
+              className="w-full accent-[var(--lantern-accent)]"
             />
           </div>
+
+          {onChangeReadingMeasure ? (
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex items-center justify-between text-[12px] text-[var(--lantern-ink-muted)]">
+                <span>正文行宽</span>
+                <span className="tabular-nums font-medium text-[var(--lantern-ink-title)]">
+                  {readingMeasure}rem
+                </span>
+              </div>
+              <input
+                aria-label="正文行宽"
+                type="range"
+                min={34}
+                max={46}
+                step={1}
+                value={readingMeasure}
+                onChange={(e) => onChangeReadingMeasure(Number(e.target.value))}
+                className="w-full accent-[var(--lantern-accent)]"
+              />
+            </div>
+          ) : null}
 
           <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
             <span>隐藏侧栏未读数字角标</span>
@@ -206,6 +381,19 @@ export function ReadingControlsDrawer({
               ))}
             </div>
           </div>
+
+          {onResetAppearance ? (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onResetAppearance}
+                className="lantern-press inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] py-1.5 text-[12px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+              >
+                <RotateCcw className="h-3 w-3" />
+                恢复默认外观
+              </button>
+            </div>
+          ) : null}
         </section>
 
         {/* Layer 2: Obsidian-style Full-UI CSS Snippets */}

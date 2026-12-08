@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { Article } from "@lantern/protocol";
 import {
   CURATED_STARTER_PACKS,
+  DEFAULT_APPEARANCE_PREFERENCES,
   clampFontScale,
+  clampGlassBlur,
+  clampGlassOpacity,
+  clampReadingMeasure,
   filterArticlesByView,
   getResolvedPreviewUrl,
   parseSubscriptionsInput,
+  sanitizeAppearancePreferences,
   stepSelectedArticleId
 } from "./index.js";
 
@@ -58,6 +63,48 @@ describe("@lantern/app-state headless logic", () => {
     expect(clampFontScale(0.5)).toBe(0.85);
     expect(clampFontScale(1.12)).toBe(1.12);
     expect(clampFontScale(2.0)).toBe(1.3);
+    expect(clampFontScale(Number.NaN)).toBe(1);
+  });
+
+  it("clamps glass blur, glass opacity, and reading measure and sanitizes appearance preferences", () => {
+    expect(clampGlassBlur(-10)).toBe(0);
+    expect(clampGlassBlur(13.6)).toBe(14);
+    expect(clampGlassBlur(100)).toBe(32);
+
+    expect(clampGlassOpacity(0.1)).toBe(0.55);
+    expect(clampGlassOpacity(0.85)).toBe(0.85);
+    expect(clampGlassOpacity(1.5)).toBe(1);
+
+    expect(clampReadingMeasure(20)).toBe(34);
+    expect(clampReadingMeasure(42.4)).toBe(42);
+    expect(clampReadingMeasure(99)).toBe(46);
+
+    expect(sanitizeAppearancePreferences(null)).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
+    expect(
+      sanitizeAppearancePreferences({
+        preset: "invalid" as never,
+        colorScheme: "dark",
+        glassBlur: 99,
+        glassOpacity: 0.2,
+        readingMeasure: 12,
+        bodyFont: "serif",
+        fontScale: 2,
+        hideUnreadBadges: true,
+        showCovers: "yes" as never,
+        timelineLayout: "card"
+      })
+    ).toEqual({
+      preset: "cotton",
+      colorScheme: "dark",
+      glassBlur: 32,
+      glassOpacity: 0.55,
+      readingMeasure: 34,
+      bodyFont: "serif",
+      fontScale: 1.3,
+      hideUnreadBadges: true,
+      showCovers: false,
+      timelineLayout: "card"
+    });
   });
 
   it("resolves rsshub:// preview URLs via @lantern/feed-engine", () => {
