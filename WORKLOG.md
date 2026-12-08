@@ -32,7 +32,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `check-health --warm-acpx` -> 3/3 跨模型协作包（`acpx`、`@agentclientprotocol/codex-acp`、`@agentclientprotocol/claude-agent-acp`）预热缓存成功。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR，随后按 OpenSpec 流程推进 `stage1-live-feed-sync`（真实 RSS / `rsshub://` 抓源与 Dexie 持久化）。
-- PR: TBD
+- PR: [#17](https://github.com/alexxhchen-nu/lantern/pull/17)
 
 ## 2026-12-02 20:02 America/Chicago — 归档首页 OpenSpec 变更到主规格 / Archive Home Sky OpenSpec into main specs
 
