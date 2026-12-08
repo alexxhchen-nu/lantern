@@ -62,6 +62,10 @@ Claude Code 还有 [`.claude/skills/`](.claude/skills/) 下的链接。
   需要密钥时走环境变量或私密渠道。
 - **文档用中英双语。** 中文在前，或中英并列小节。保持简短。
 - **主题与设计系统已定案。** 遵循 [`docs/adr/0004-theme-and-design-system.md`](docs/adr/0004-theme-and-design-system.md) 与 [`DESIGN.md`](DESIGN.md)（三层主题架构、Obsidian 全界面开放、浅色新国风 × 中国色 MCP × 液态玻璃 × DailyArt 画册感）；中英混排字体系统待专题轮次定案。
+- **代码规范指针。** 写代码或审代码前先读 [`CODING_STANDARDS.md`](CODING_STANDARDS.md)，当某次改动确立或淘汰一项代码规范时同步更新。 / Read [`CODING_STANDARDS.md`](CODING_STANDARDS.md) before writing or reviewing code, and update it when a change establishes or retires a rule.
+- **审查策略指针。** 做代码审查前先读 [`REVIEW.md`](REVIEW.md)，当团队审查策略发生变化时同步更新。 / Read [`REVIEW.md`](REVIEW.md) before reviewing code, and update it when review policy changes.
+- After a solved, verified problem, offer once to invoke the `ce-compound` skill at the completion checkpoint when the work corrected a wrong belief about how something behaves: an approach that failed, a review finding that exposed a real defect, or an assumption, document, or first diagnosis that turned out wrong. A naming, style, or preference change does not count. Work that went as first planned does not need the offer. Do not judge whether the lesson deserves a document: `ce-compound` decides whether it qualifies and what holds it (a test, a lint rule, a coding standard, or a learning), and writes nothing when nothing qualifies. Offer at the checkpoint so what it writes can ship in the PR that produced it, and only where the repository treats captured learnings as tracked, committed knowledge.
+- Write every report, summary, or handoff to the user through the `ce-noslop` skill. This applies when you are the top-level agent writing to the user, not when you are a subagent reporting to its caller. Do not apply it to code, config, verbatim quotes, or text the user asked to post as written.
 
 ## 仓库地图 / Repo map
 
@@ -75,3 +79,6 @@ Claude Code 还有 [`.claude/skills/`](.claude/skills/) 下的链接。
 | [`docs/screenshots/`](docs/screenshots/) | 原型截图 / Prototype screenshots |
 | [`research/`](research/) | 调研笔记 / Research notes |
 | [`design/`](design/) | 早期 CSS 草稿 / Early CSS drafts |
+| [`docs/solutions/`](docs/solutions/) | 过往踩坑、最佳实践与工作流方案知识库（按分类组织，含 `module`、`tags`、`problem_type` YAML 前置元数据），在相关模块开发或排障时参考 / Documented solutions to past problems (bugs, best practices, workflow patterns), organized by category with YAML frontmatter (`module`, `tags`, `problem_type`), relevant when implementing or debugging in a documented area |
+| [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | 代码规范（编写或审查代码前阅读，规则变更时更新） / Coding standards (read before writing or reviewing code) |
+| [`REVIEW.md`](REVIEW.md) | 代码审查策略与规范入口（审查代码前阅读） / Code review policy and standards entry point (read before reviewing code) |
