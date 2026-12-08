@@ -1,20 +1,37 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
 import type {
   Article,
   Feed,
   FeedFetcher,
+  FeedSyncStatus,
   StorageAdapter,
   SyncAdapter,
   ThemeSnippet
 } from "@lantern/protocol";
-import { resolveFeedUrl } from "@lantern/feed-engine";
+import { DEFAULT_RSSHUB_INSTANCE, resolveFeedUrl } from "@lantern/feed-engine";
 import {
   CURATED_STARTER_PACKS,
   parseSubscriptionsInput,
   type StarterPack
 } from "./starter-packs.js";
+import { MAX_REFRESH_CONCURRENCY, refreshSingleFeed, runWithConcurrency } from "./sync.js";
 
-export { CURATED_STARTER_PACKS, parseSubscriptionsInput, type StarterPack };
+export {
+  CURATED_STARTER_PACKS,
+  DEFAULT_RSSHUB_INSTANCE,
+  parseSubscriptionsInput,
+  resolveFeedUrl,
+  type StarterPack
+};
 
 export type SmartView = "home" | "unread" | "today" | "starred" | "all";
 export type ReaderBodyFont = "sans" | "serif" | "wenkai";
@@ -118,9 +135,27 @@ export interface LanternWorkspaceInitial {
   articles?: readonly Article[];
   snippets?: readonly ThemeSnippet[];
   initialView?: SmartView;
+  ports?: LanternPorts;
+  rsshubInstance?: string;
+}
+
+function mergeFeedArticles(
+  existing: readonly Article[],
+  feedId: string,
+  incoming: readonly Article[]
+): Article[] {
+  const others = existing.filter((a) => a.feedId !== feedId);
+  return [...incoming, ...others].sort((a, b) => b.publishedAt - a.publishedAt);
 }
 
 export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
+  const contextPorts = useContext(LanternPortsContext);
+  const resolvedPorts = initial.ports ?? contextPorts ?? undefined;
+  const hasInitialSeed =
+    (initial.feeds?.length ?? 0) > 0 ||
+    (initial.articles?.length ?? 0) > 0 ||
+    (initial.snippets?.length ?? 0) > 0;
+
   const [feeds, setFeeds] = useState<Feed[]>(() => [...(initial.feeds ?? [])]);
   const [articles, setArticles] = useState<Article[]>(() => [...(initial.articles ?? [])]);
   const [view, setView] = useState<SmartView>(initial.initialView ?? "unread");
@@ -137,6 +172,55 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   const [snippets, setSnippets] = useState<ThemeSnippet[]>(() => [
     ...(initial.snippets ?? [])
   ]);
+  const [isHydrated, setIsHydrated] = useState<boolean>(
+    () => !resolvedPorts || hasInitialSeed
+  );
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [feedSyncStatus, setFeedSyncStatus] = useState<Record<string, FeedSyncStatus>>({});
+
+  const feedsRef = useRef(feeds);
+  feedsRef.current = feeds;
+  const articlesRef = useRef(articles);
+  articlesRef.current = articles;
+  const snippetsRef = useRef(snippets);
+  snippetsRef.current = snippets;
+  const rsshubRef = useRef(initial.rsshubInstance ?? DEFAULT_RSSHUB_INSTANCE);
+  rsshubRef.current = initial.rsshubInstance ?? DEFAULT_RSSHUB_INSTANCE;
+
+  useEffect(() => {
+    if (!resolvedPorts) {
+      setIsHydrated(true);
+      return;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [storedFeeds, storedArticles, storedSnippets] = await Promise.all([
+          resolvedPorts.storage.listFeeds(),
+          resolvedPorts.storage.listArticles(),
+          resolvedPorts.storage.listSnippets()
+        ]);
+        if (cancelled) return;
+        if (storedFeeds.length > 0 || storedArticles.length > 0 || storedSnippets.length > 0) {
+          setFeeds(storedFeeds);
+          setArticles(storedArticles);
+          setSnippets(storedSnippets);
+          setSelectedArticleId((prev) => prev ?? storedArticles[0]?.id ?? null);
+        }
+      } catch {
+        // Keep in-memory state if storage read fails
+      } finally {
+        if (!cancelled) {
+          setIsHydrated(true);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedPorts]);
 
   const setFontScale = useCallback((next: number) => {
     setFontScaleRaw(clampFontScale(next));
@@ -165,17 +249,31 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     [articles]
   );
 
-  const toggleRead = useCallback((articleId: string) => {
-    setArticles((prev) =>
-      prev.map((a) => (a.id === articleId ? { ...a, isRead: !a.isRead } : a))
-    );
-  }, []);
+  const toggleRead = useCallback(
+    (articleId: string) => {
+      const target = articlesRef.current.find((a) => a.id === articleId);
+      if (!target) return;
+      const nextRead = !target.isRead;
+      setArticles((prev) =>
+        prev.map((a) => (a.id === articleId ? { ...a, isRead: nextRead } : a))
+      );
+      void resolvedPorts?.storage.markArticleRead(articleId, nextRead).catch(() => {});
+    },
+    [resolvedPorts]
+  );
 
-  const toggleStar = useCallback((articleId: string) => {
-    setArticles((prev) =>
-      prev.map((a) => (a.id === articleId ? { ...a, isStarred: !a.isStarred } : a))
-    );
-  }, []);
+  const toggleStar = useCallback(
+    (articleId: string) => {
+      const target = articlesRef.current.find((a) => a.id === articleId);
+      if (!target) return;
+      const nextStarred = !target.isStarred;
+      setArticles((prev) =>
+        prev.map((a) => (a.id === articleId ? { ...a, isStarred: nextStarred } : a))
+      );
+      void resolvedPorts?.storage.toggleArticleStar(articleId, nextStarred).catch(() => {});
+    },
+    [resolvedPorts]
+  );
 
   const stepArticle = useCallback(
     (delta: 1 | -1) => {
@@ -199,60 +297,188 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     [articles]
   );
 
-  const applyStarterPack = useCallback((packId: string) => {
-    const pack = CURATED_STARTER_PACKS.find((p) => p.id === packId);
-    if (!pack) return false;
-    setFeeds((prev) => {
-      const existing = new Set(prev.map((f) => f.id));
-      return [...prev, ...pack.feeds.filter((f) => !existing.has(f.id))];
-    });
-    setArticles((prev) => {
-      const existing = new Set(prev.map((a) => a.id));
-      const merged = [...pack.articles.filter((a) => !existing.has(a.id)), ...prev];
-      return merged;
-    });
-    setView("unread");
-    setSelectedFeedId(null);
-    setSelectedArticleId(pack.articles[0]?.id ?? null);
-    return true;
-  }, []);
+  const applyStarterPack = useCallback(
+    (packId: string) => {
+      const pack = CURATED_STARTER_PACKS.find((p) => p.id === packId);
+      if (!pack) return false;
+      const existingFeedIds = new Set(feedsRef.current.map((f) => f.id));
+      const newFeeds = pack.feeds.filter((f) => !existingFeedIds.has(f.id));
+      const existingArticleIds = new Set(articlesRef.current.map((a) => a.id));
+      const newArticles = pack.articles.filter((a) => !existingArticleIds.has(a.id));
 
-  const importSubscriptions = useCallback((rawInput: string) => {
-    const parsed = parseSubscriptionsInput(rawInput);
-    if (parsed.feeds.length === 0) return 0;
-    setFeeds((prev) => [...prev, ...parsed.feeds]);
-    setArticles((prev) => [...parsed.articles, ...prev]);
-    setView("unread");
-    setSelectedFeedId(null);
-    setSelectedArticleId(parsed.articles[0]?.id ?? null);
-    return parsed.feeds.length;
-  }, []);
+      setFeeds((prev) => [...prev, ...newFeeds]);
+      setArticles((prev) => [...newArticles, ...prev]);
+      setView("unread");
+      setSelectedFeedId(null);
+      setSelectedArticleId(pack.articles[0]?.id ?? null);
 
-  const addSnippet = useCallback((name: string, css: string) => {
-    const id = `snippet-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-    const next: ThemeSnippet = {
-      id,
-      name: name.trim() || "自定义片段",
-      css,
-      enabled: true
-    };
-    setSnippets((prev) => [...prev, next]);
-    return next;
-  }, []);
+      if (resolvedPorts) {
+        for (const f of newFeeds) {
+          void resolvedPorts.storage.upsertFeed(f).catch(() => {});
+        }
+        if (newArticles.length > 0) {
+          void resolvedPorts.storage.upsertArticles(newArticles).catch(() => {});
+        }
+      }
+      return true;
+    },
+    [resolvedPorts]
+  );
 
-  const toggleSnippet = useCallback((id: string) => {
-    setSnippets((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s))
-    );
-  }, []);
+  const importSubscriptions = useCallback(
+    (rawInput: string) => {
+      const parsed = parseSubscriptionsInput(rawInput);
+      if (parsed.feeds.length === 0) return 0;
 
-  const updateSnippetCss = useCallback((id: string, css: string) => {
-    setSnippets((prev) => prev.map((s) => (s.id === id ? { ...s, css } : s)));
-  }, []);
+      const existingUrls = new Set(feedsRef.current.map((f) => f.rawUrl.trim().toLowerCase()));
+      const newFeeds = parsed.feeds.filter((f) => !existingUrls.has(f.rawUrl.trim().toLowerCase()));
+      if (newFeeds.length === 0) return 0;
 
-  const removeSnippet = useCallback((id: string) => {
-    setSnippets((prev) => prev.filter((s) => s.id !== id));
-  }, []);
+      const acceptedFeedIds = new Set(newFeeds.map((f) => f.id));
+      const newArticles = parsed.articles.filter((a) => acceptedFeedIds.has(a.feedId));
+
+      setFeeds((prev) => [...prev, ...newFeeds]);
+      setArticles((prev) => [...newArticles, ...prev]);
+      setView("unread");
+      setSelectedFeedId(null);
+      setSelectedArticleId(newArticles[0]?.id ?? null);
+
+      if (resolvedPorts) {
+        for (const f of newFeeds) {
+          void resolvedPorts.storage.upsertFeed(f).catch(() => {});
+        }
+        if (newArticles.length > 0) {
+          void resolvedPorts.storage.upsertArticles(newArticles).catch(() => {});
+        }
+      }
+      return newFeeds.length;
+    },
+    [resolvedPorts]
+  );
+
+  const removeFeed = useCallback(
+    (feedId: string) => {
+      setFeeds((prev) => prev.filter((f) => f.id !== feedId));
+      setArticles((prev) => prev.filter((a) => a.feedId !== feedId));
+      setSelectedFeedId((prev) => (prev === feedId ? null : prev));
+      setFeedSyncStatus((prev) => {
+        const next = { ...prev };
+        delete next[feedId];
+        return next;
+      });
+      void resolvedPorts?.storage.deleteFeed(feedId).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const addSnippet = useCallback(
+    (name: string, css: string) => {
+      const id = `snippet-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const next: ThemeSnippet = {
+        id,
+        name: name.trim() || "自定义片段",
+        css,
+        enabled: true
+      };
+      setSnippets((prev) => [...prev, next]);
+      void resolvedPorts?.storage.upsertSnippet(next).catch(() => {});
+      return next;
+    },
+    [resolvedPorts]
+  );
+
+  const toggleSnippet = useCallback(
+    (id: string) => {
+      const target = snippetsRef.current.find((s) => s.id === id);
+      if (!target) return;
+      const updated = { ...target, enabled: !target.enabled };
+      setSnippets((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      void resolvedPorts?.storage.upsertSnippet(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const updateSnippetCss = useCallback(
+    (id: string, css: string) => {
+      const target = snippetsRef.current.find((s) => s.id === id);
+      if (!target) return;
+      const updated = { ...target, css };
+      setSnippets((prev) => prev.map((s) => (s.id === id ? updated : s)));
+      void resolvedPorts?.storage.upsertSnippet(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const removeSnippet = useCallback(
+    (id: string) => {
+      setSnippets((prev) => prev.filter((s) => s.id !== id));
+      void resolvedPorts?.storage.deleteSnippet(id).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const syncSingleFeedAndApply = useCallback(
+    async (feed: Feed) => {
+      if (!resolvedPorts) return;
+      setFeedSyncStatus((prev) => ({
+        ...prev,
+        [feed.id]: { status: "syncing" }
+      }));
+
+      const outcome = await refreshSingleFeed({
+        feed,
+        ports: resolvedPorts,
+        rsshubInstance: rsshubRef.current
+      });
+
+      if (outcome.error) {
+        setFeedSyncStatus((prev) => ({
+          ...prev,
+          [feed.id]: {
+            status: "error",
+            error: outcome.error,
+            updatedAt: Date.now()
+          }
+        }));
+        return;
+      }
+
+      setFeeds((prev) => prev.map((f) => (f.id === feed.id ? outcome.feed : f)));
+      if (outcome.articles) {
+        setArticles((prev) => mergeFeedArticles(prev, feed.id, outcome.articles!));
+      }
+      setFeedSyncStatus((prev) => ({
+        ...prev,
+        [feed.id]: { status: "idle", updatedAt: Date.now() }
+      }));
+    },
+    [resolvedPorts]
+  );
+
+  const refreshFeed = useCallback(
+    async (feedId: string) => {
+      const target = feedsRef.current.find((f) => f.id === feedId);
+      if (!target) return;
+      await syncSingleFeedAndApply(target);
+    },
+    [syncSingleFeedAndApply]
+  );
+
+  const refreshAllFeeds = useCallback(async () => {
+    if (!resolvedPorts || feedsRef.current.length === 0) return;
+    setIsRefreshing(true);
+    try {
+      await runWithConcurrency(
+        feedsRef.current,
+        MAX_REFRESH_CONCURRENCY,
+        async (feed) => {
+          await syncSingleFeedAndApply(feed);
+        }
+      );
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [resolvedPorts, syncSingleFeedAndApply]);
 
   return {
     feeds,
@@ -289,6 +515,12 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     toggleStar,
     stepArticle,
     applyStarterPack,
-    importSubscriptions
+    importSubscriptions,
+    removeFeed,
+    isHydrated,
+    isRefreshing,
+    feedSyncStatus,
+    refreshFeed,
+    refreshAllFeeds
   };
 }

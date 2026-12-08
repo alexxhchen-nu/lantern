@@ -1,5 +1,5 @@
 import type { Article, Feed } from "@lantern/protocol";
-import { resolveFeedUrl } from "@lantern/feed-engine";
+import { parseOpml, resolveFeedUrl } from "@lantern/feed-engine";
 
 export interface StarterPack {
   id: string;
@@ -235,36 +235,51 @@ export function parseSubscriptionsInput(
   const trimmed = rawInput.trim();
   if (!trimmed) return { feeds: [], articles: [] };
 
-  const entries: Array<{ title: string; rawUrl: string; siteUrl: string | null }> = [];
+  const entries: Array<{
+    title: string;
+    rawUrl: string;
+    siteUrl: string | null;
+    groupId: string;
+  }> = [];
 
   if (trimmed.includes("<outline")) {
-    const outlineRegex = /<outline\b([^>]+?)\/?>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = outlineRegex.exec(trimmed)) !== null) {
-      const attrs = match[1] ?? "";
-      const xmlUrl = /xmlUrl\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]?.trim();
-      if (!xmlUrl) continue;
-      const title =
-        /title\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]?.trim() ||
-        /text\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]?.trim() ||
-        xmlUrl;
-      const htmlUrl = /htmlUrl\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]?.trim() ?? null;
-      entries.push({ title, rawUrl: xmlUrl, siteUrl: htmlUrl });
+    const opmlXml = /<opml\b/i.test(trimmed)
+      ? trimmed
+      : `<opml version="2.0"><body>${trimmed}</body></opml>`;
+    const parsedOpml = parseOpml(opmlXml);
+    for (const item of parsedOpml.feeds) {
+      const groupSlug = item.groupName
+        ? item.groupName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "imported"
+        : "imported";
+      entries.push({
+        title: item.title,
+        rawUrl: item.rawUrl,
+        siteUrl: item.siteUrl,
+        groupId: groupSlug
+      });
     }
   } else {
+    const seen = new Set<string>();
     const lines = trimmed
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
     for (const line of lines) {
       if (!/^(https?:\/\/|rsshub:\/\/)/i.test(line)) continue;
+      const key = line.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
       const displayTitle = line.startsWith("rsshub://")
         ? `RSSHub · ${line.slice("rsshub://".length)}`
         : line.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
       entries.push({
         title: displayTitle,
         rawUrl: line,
-        siteUrl: line.startsWith("http") ? line : null
+        siteUrl: line.startsWith("http") ? line : null,
+        groupId: "imported"
       });
     }
   }
@@ -280,7 +295,7 @@ export function parseSubscriptionsInput(
       title: entry.title,
       rawUrl: entry.rawUrl,
       siteUrl: entry.siteUrl,
-      groupId: "imported",
+      groupId: entry.groupId,
       etag: null,
       lastModified: null,
       lastFetchedAt: now

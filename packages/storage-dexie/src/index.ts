@@ -36,6 +36,12 @@ export function createDexieStorageAdapter(
     upsertFeed: async (feed) => {
       await db.feeds.put(feed);
     },
+    deleteFeed: async (feedId) => {
+      await db.transaction("rw", db.feeds, db.articles, async () => {
+        await db.feeds.delete(feedId);
+        await db.articles.where("feedId").equals(feedId).delete();
+      });
+    },
     listArticles: async (feedId) => {
       if (feedId) {
         return db.articles.where("feedId").equals(feedId).reverse().sortBy("publishedAt");
@@ -43,7 +49,20 @@ export function createDexieStorageAdapter(
       return db.articles.orderBy("publishedAt").reverse().toArray();
     },
     upsertArticles: async (articles) => {
-      await db.articles.bulkPut(articles);
+      if (articles.length === 0) return;
+      await db.transaction("rw", db.articles, async () => {
+        const existing = await db.articles.bulkGet(articles.map((a) => a.id));
+        const merged = articles.map((incoming, i) => {
+          const prev = existing[i];
+          if (!prev) return incoming;
+          return {
+            ...incoming,
+            isRead: prev.isRead,
+            isStarred: prev.isStarred
+          };
+        });
+        await db.articles.bulkPut(merged);
+      });
     },
     markArticleRead: async (articleId, isRead) => {
       await db.articles.update(articleId, { isRead });
@@ -54,6 +73,9 @@ export function createDexieStorageAdapter(
     listSnippets: () => db.snippets.toArray(),
     upsertSnippet: async (snippet) => {
       await db.snippets.put(snippet);
+    },
+    deleteSnippet: async (snippetId) => {
+      await db.snippets.delete(snippetId);
     }
   };
 }
@@ -84,12 +106,28 @@ export function createMemoryStorageAdapter(initial?: {
     upsertFeed: async (feed) => {
       feeds.set(feed.id, feed);
     },
+    deleteFeed: async (feedId) => {
+      feeds.delete(feedId);
+      for (const [articleId, article] of articles.entries()) {
+        if (article.feedId === feedId) {
+          articles.delete(articleId);
+        }
+      }
+    },
     listArticles: async (feedId) =>
       [...articles.values()]
         .filter((a) => (feedId ? a.feedId === feedId : true))
         .sort((a, b) => b.publishedAt - a.publishedAt),
     upsertArticles: async (items) => {
-      for (const item of items) articles.set(item.id, item);
+      for (const item of items) {
+        const existing = articles.get(item.id);
+        articles.set(
+          item.id,
+          existing
+            ? { ...item, isRead: existing.isRead, isStarred: existing.isStarred }
+            : item
+        );
+      }
     },
     markArticleRead: async (articleId, isRead) => {
       const existing = articles.get(articleId);
@@ -102,6 +140,9 @@ export function createMemoryStorageAdapter(initial?: {
     listSnippets: async () => [...snippets.values()],
     upsertSnippet: async (snippet) => {
       snippets.set(snippet.id, snippet);
+    },
+    deleteSnippet: async (snippetId) => {
+      snippets.delete(snippetId);
     }
   };
 }

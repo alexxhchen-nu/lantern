@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CURATED_STARTER_PACKS } from "@lantern/app-state";
 import { App } from "./App";
 import { createWebPorts } from "./bootstrap";
@@ -7,12 +7,12 @@ import { createWebPorts } from "./bootstrap";
 const PACK = CURATED_STARTER_PACKS[0]!;
 
 describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
-  it("Scenario: First-time user lights a curated starter pack in one click into centered 3-pane workspace", () => {
+  it("Scenario: First-time user lights a curated starter pack in one click into centered 3-pane workspace", async () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(<App ports={ports} search="" />);
 
+    await screen.findByText("先点亮几盏你喜欢的灯");
     expect(container.querySelector('[data-lantern-screen="welcome"]')).not.toBeNull();
-    expect(screen.getByText("先点亮几盏你喜欢的灯")).toBeTruthy();
 
     fireEvent.click(screen.getByText("一键点亮"));
 
@@ -22,10 +22,11 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(container.querySelector('[data-lantern-region="toolbar"]')).not.toBeNull();
   });
 
-  it("Scenario: Experienced RSS reader imports rsshub:// URL from welcome gallery", () => {
+  it("Scenario: Experienced RSS reader imports rsshub:// URL from welcome gallery", async () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(<App ports={ports} search="" />);
 
+    await screen.findByText(/导入 OPML 或粘贴订阅链接/);
     fireEvent.click(screen.getByText(/导入 OPML 或粘贴订阅链接/));
     const input = screen.getByLabelText("OPML 或订阅链接输入");
     fireEvent.change(input, { target: { value: "rsshub://sspai/matrix" } });
@@ -192,5 +193,98 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     // Return to Home Sky in one click
     fireEvent.click(screen.getByText("← 首页"));
     expect(container.querySelector('[data-lantern-screen="home-sky"]')).not.toBeNull();
+  });
+
+  it("Scenario: Hydrates persisted subscriptions without flashing WelcomeGallery on remount", async () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    await ports.storage.upsertFeed(PACK.feeds[0]!);
+    await ports.storage.upsertArticles([
+      { ...PACK.articles[0]!, isRead: false, isStarred: true }
+    ]);
+    await ports.storage.upsertSnippet({
+      id: "snip-persisted",
+      name: "Saved Cotton",
+      css: "body { letter-spacing: 0.01em; }",
+      enabled: true
+    });
+
+    const { container } = render(<App ports={ports} search="" />);
+
+    // Must render calm hydrating state, never flashing WelcomeGallery
+    expect(container.querySelector('[data-lantern-screen="welcome"]')).toBeNull();
+    expect(container.querySelector('[data-lantern-hydrating="true"]')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+    });
+    expect(container.querySelector('style[data-lantern-snippet="snip-persisted"]')).not.toBeNull();
+  });
+
+  it("Scenario: Pressing r triggers feed refresh and surfaces per-feed errors calmly", async () => {
+    const fetchFeed = vi.fn(async (req: { rawUrl: string }) => {
+      if (req.rawUrl === PACK.feeds[1]!.rawUrl) {
+        throw new Error("Upstream unreachable");
+      }
+      return {
+        status: 200,
+        notModified: false,
+        contentType: "application/rss+xml; charset=utf-8",
+        etag: '"synced-etag"',
+        lastModified: null,
+        bodyBytes: new TextEncoder().encode(`<?xml version="1.0" encoding="UTF-8"?>
+          <rss version="2.0"><channel><title>${PACK.feeds[0]!.title}</title><link>https://dailyart.example</link>
+            <item><guid>live-1</guid><title>真实拉取的新文章</title><link>https://dailyart.example/live-1</link><description>Synced live</description></item>
+          </channel></rss>`)
+      };
+    });
+
+    const ports = createWebPorts({
+      useMemoryStore: true,
+      fetcher: { fetchFeed }
+    });
+
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds.slice(0, 2)}
+        initialArticles={PACK.articles.slice(0, 2)}
+        search=""
+      />
+    );
+
+    fireEvent.keyDown(window, { key: "r" });
+
+    await waitFor(() => {
+      expect(fetchFeed).toHaveBeenCalledTimes(2);
+      expect(container.querySelector('[data-lantern-feed-error="true"]')).not.toBeNull();
+    });
+
+    expect(screen.getAllByText("真实拉取的新文章").length).toBeGreaterThan(0);
+    expect(container.querySelector('[data-lantern-region="reader"]')).not.toBeNull();
+  });
+
+  it("Scenario: XSS payload inside live article HTML is neutralized in reader DOM", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const xssArticle = {
+      ...PACK.articles[0]!,
+      id: "art-xss",
+      contentHtml:
+        '<p>安全段落文本</p><img src=x onerror=alert(1)><script>alert(2)</script><a href="javascript:alert(3)">危险链接</a>'
+    };
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={[xssArticle]}
+        search=""
+      />
+    );
+
+    const reader = container.querySelector('[data-lantern-region="reader"]');
+    expect(reader).not.toBeNull();
+    expect(reader?.querySelector("script")).toBeNull();
+    expect(reader?.innerHTML).not.toContain("onerror");
+    expect(reader?.innerHTML).not.toContain("javascript:");
+    expect(reader?.textContent).toContain("安全段落文本");
   });
 });

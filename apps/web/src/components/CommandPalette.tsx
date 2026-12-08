@@ -17,7 +17,8 @@ export function CommandPalette({
   onSelectView,
   onSelectFeed,
   onOpenControls,
-  onOpenImport
+  onOpenImport,
+  onRefreshAll
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,6 +27,7 @@ export function CommandPalette({
   onSelectFeed: (feedId: string) => void;
   onOpenControls: () => void;
   onOpenImport: () => void;
+  onRefreshAll?: () => void;
 }) {
   const run = (fn: () => void) => {
     fn();
@@ -60,6 +62,11 @@ export function CommandPalette({
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="快捷操作">
+          {onRefreshAll ? (
+            <CommandItem onSelect={() => run(onRefreshAll)}>
+              刷新全部订阅 (R)
+            </CommandItem>
+          ) : null}
           <CommandItem onSelect={() => run(onOpenControls)}>
             打开排版与 CSS 片段设置
           </CommandItem>

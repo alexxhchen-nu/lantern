@@ -25,6 +25,7 @@ import {
   LayoutGrid,
   List,
   Plus,
+  RefreshCw,
   Search,
   Settings2,
   Star
@@ -36,6 +37,13 @@ import { HomeSkyView } from "./components/HomeSkyView";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
+import { sanitizeArticleHtml } from "./lib/sanitize";
+import {
+  clearProxyConfig,
+  readProxyConfig,
+  saveProxyConfig,
+  type ProxyConfig
+} from "./lib/proxy-fetcher";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -51,10 +59,6 @@ function formatRelativeAge(ts: number): string {
   return `${Math.round(diffHr / 24)}d`;
 }
 
-function stripDangerousHtml(html: string): string {
-  return html.replace(/<script[\s\S]*?<\/script>/gi, "");
-}
-
 function LanternShell({
   initialFeeds = [],
   initialArticles = [],
@@ -66,10 +70,12 @@ function LanternShell({
   initialSnippets?: readonly ThemeSnippet[];
   search?: string;
 }) {
+  const [proxyConfig, setProxyConfig] = useState<ProxyConfig>(() => readProxyConfig());
   const workspace = useLanternWorkspace({
     feeds: initialFeeds,
     articles: initialArticles,
-    snippets: initialSnippets
+    snippets: initialSnippets,
+    rsshubInstance: proxyConfig.rsshubInstance
   });
 
   const [controlsOpen, setControlsOpen] = useState(false);
@@ -122,6 +128,9 @@ function LanternShell({
       } else if (key === "o" && workspace.activeArticle?.url) {
         event.preventDefault();
         window.open(workspace.activeArticle.url, "_blank", "noopener,noreferrer");
+      } else if (key === "r" && workspace.feeds.length > 0) {
+        event.preventDefault();
+        void workspace.refreshAllFeeds();
       }
     };
 
@@ -143,13 +152,21 @@ function LanternShell({
 
   const hasSubscriptions = workspace.feeds.length > 0;
   const isHomeView = workspace.selectedFeedId === null && workspace.view === "home";
+  const feedErrorCount = Object.values(workspace.feedSyncStatus).filter(
+    (s) => s.status === "error"
+  ).length;
 
   return (
     <div className="min-h-screen bg-[var(--lantern-canvas)] text-[var(--lantern-ink-body)]">
       <div className="lantern-paper-grain" aria-hidden="true" />
       <SnippetHost snippets={workspace.snippets} search={search} />
 
-      {!hasSubscriptions ? (
+      {!workspace.isHydrated ? (
+        <div
+          data-lantern-hydrating="true"
+          className="min-h-screen bg-[var(--lantern-canvas)]"
+        />
+      ) : !hasSubscriptions ? (
         <WelcomeGallery
           onSelectPack={(packId) => runViewTransition(() => workspace.applyStarterPack(packId))}
           onImportText={(raw) => {
@@ -256,6 +273,7 @@ function LanternShell({
                       const feedUnread = workspace.articles.filter(
                         (a) => a.feedId === feed.id && !a.isRead
                       ).length;
+                      const feedSync = workspace.feedSyncStatus[feed.id];
                       const active = workspace.selectedFeedId === feed.id;
                       return (
                         <button
@@ -274,19 +292,40 @@ function LanternShell({
                           }`}
                         >
                           <span className="truncate">{feed.title}</span>
-                          {!workspace.hideUnreadBadges && feedUnread > 0 ? (
-                            <span
-                              data-lantern-unread-badge="true"
-                              className="shrink-0 tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
-                            >
-                              {feedUnread}
-                            </span>
-                          ) : null}
+                          <span className="flex shrink-0 items-center gap-1.5">
+                            {feedSync?.status === "error" ? (
+                              <span
+                                data-lantern-feed-error="true"
+                                title={feedSync.error}
+                                aria-label={`${feed.title} 同步异常：${feedSync.error ?? "抓取失败"}`}
+                                className="text-[11px] font-medium text-[var(--lantern-seal)]"
+                              >
+                                异常
+                              </span>
+                            ) : null}
+                            {!workspace.hideUnreadBadges && feedUnread > 0 ? (
+                              <span
+                                data-lantern-unread-badge="true"
+                                className="tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
+                              >
+                                {feedUnread}
+                              </span>
+                            ) : null}
+                          </span>
                         </button>
                       );
                     })}
                   </nav>
                 </div>
+
+                {feedErrorCount > 0 ? (
+                  <p
+                    data-lantern-sync-errors="true"
+                    className="mt-2 truncate px-2 text-[11px] text-[var(--lantern-seal)]"
+                  >
+                    {feedErrorCount} 个源同步异常，可按 R 重试
+                  </p>
+                ) : null}
 
                 <div className="mt-3 flex items-center justify-between border-t border-[var(--lantern-hairline)] pt-3">
                   <button
@@ -297,14 +336,28 @@ function LanternShell({
                     <Plus className="h-3.5 w-3.5" />
                     添加订阅
                   </button>
-                  <button
-                    type="button"
-                    aria-label="打开排版与样式片段"
-                    onClick={() => setControlsOpen(true)}
-                    className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-                  >
-                    <Settings2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="刷新全部订阅"
+                      title="刷新全部订阅 (R)"
+                      disabled={workspace.isRefreshing}
+                      onClick={() => void workspace.refreshAllFeeds()}
+                      className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] transition-colors hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${workspace.isRefreshing ? "animate-spin" : ""}`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="打开排版与样式片段"
+                      onClick={() => setControlsOpen(true)}
+                      className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                    >
+                      <Settings2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </aside>
             </ResizablePanel>
@@ -383,7 +436,7 @@ function LanternShell({
                         textWrap: "pretty"
                       }}
                       dangerouslySetInnerHTML={{
-                        __html: stripDangerousHtml(
+                        __html: sanitizeArticleHtml(
                           workspace.activeArticle.contentHtml ||
                             `<p>${workspace.activeArticle.summary}</p>`
                         )
@@ -717,6 +770,12 @@ function LanternShell({
         onToggleSnippet={workspace.toggleSnippet}
         onUpdateSnippetCss={workspace.updateSnippetCss}
         onRemoveSnippet={workspace.removeSnippet}
+        proxyConfig={proxyConfig}
+        onSaveProxyConfig={(next) => setProxyConfig(saveProxyConfig(next))}
+        onClearProxyConfig={() => setProxyConfig(clearProxyConfig())}
+        onRefreshAll={() => void workspace.refreshAllFeeds()}
+        isRefreshing={workspace.isRefreshing}
+        feedErrorCount={feedErrorCount}
       />
 
       <CommandPalette
@@ -737,6 +796,7 @@ function LanternShell({
         }
         onOpenControls={() => setControlsOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
+        onRefreshAll={() => void workspace.refreshAllFeeds()}
       />
 
       <Dialog open={addFeedOpen} onOpenChange={setAddFeedOpen}>

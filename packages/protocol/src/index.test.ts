@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Feed, ProxyHealthResponse, StorageAdapter } from "./index.js";
+import type {
+  Feed,
+  FeedSyncStatus,
+  ProxyErrorResponse,
+  ProxyHealthResponse,
+  StorageAdapter
+} from "./index.js";
 
 describe("@lantern/protocol contracts", () => {
   it("preserves raw rsshub:// feed URLs in Feed contract", () => {
@@ -16,15 +22,21 @@ describe("@lantern/protocol contracts", () => {
     expect(feed.rawUrl.startsWith("rsshub://")).toBe(true);
   });
 
-  it("models ProxyHealthResponse and StorageAdapter types", () => {
+  it("models ProxyHealthResponse, ProxyErrorResponse, FeedSyncStatus, and StorageAdapter types", () => {
     const health: ProxyHealthResponse = { ok: true, service: "lantern-proxy" };
+    const proxyErr: ProxyErrorResponse = { ok: false, error: "Blocked host", code: "SSRF_BLOCKED" };
+    const syncStatus: FeedSyncStatus = { status: "error", error: "Timeout", updatedAt: 1234 };
     const adapterKeys: Array<keyof StorageAdapter> = [
       "listGroups",
       "listFeeds",
+      "deleteFeed",
       "listArticles",
-      "listSnippets"
+      "listSnippets",
+      "deleteSnippet"
     ];
     expect(health.ok).toBe(true);
-    expect(adapterKeys).toHaveLength(4);
+    expect(proxyErr.ok).toBe(false);
+    expect(syncStatus.status).toBe("error");
+    expect(adapterKeys).toHaveLength(6);
   });
 });

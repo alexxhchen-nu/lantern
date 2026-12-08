@@ -14,6 +14,7 @@ export const proxyCorsMiddleware: MiddlewareHandler<{ Bindings: ProxyEnv }> =
       origin: (origin) => (allowed.includes(origin) ? origin : ""),
       allowMethods: ["GET", "POST", "OPTIONS"],
       allowHeaders: ["Authorization", "Content-Type", "If-None-Match", "If-Modified-Since"],
+      exposeHeaders: ["ETag", "Last-Modified", "Content-Type", "Retry-After"],
       maxAge: 600
     });
 

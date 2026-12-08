@@ -19,5 +19,8 @@
     "typecheck": "tsc -b",
     "build": "tsc -b",
     "test": "vitest run"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9"
   }
 }

@@ -1,6 +1,7 @@
 import type { FeedFetcher, SyncAdapter } from "@lantern/protocol";
 import type { LanternPorts } from "@lantern/app-state";
 import { createDexieStorageAdapter, createMemoryStorageAdapter } from "@lantern/storage-dexie";
+import { createWorkerProxyFetcher } from "./lib/proxy-fetcher";
 
 export function createMockFetcher(): FeedFetcher {
   return {
@@ -26,12 +27,19 @@ export function createLocalSyncAdapter(): SyncAdapter {
   };
 }
 
-export function createWebPorts(options?: { useMemoryStore?: boolean }): LanternPorts {
+export function createWebPorts(options?: {
+  useMemoryStore?: boolean;
+  useMockFetcher?: boolean;
+  fetcher?: FeedFetcher;
+}): LanternPorts {
+  const shouldMockFetcher =
+    options?.useMockFetcher ?? options?.useMemoryStore ?? false;
+
   return {
     storage: options?.useMemoryStore
       ? createMemoryStorageAdapter()
       : createDexieStorageAdapter(),
-    fetcher: createMockFetcher(),
+    fetcher: options?.fetcher ?? (shouldMockFetcher ? createMockFetcher() : createWorkerProxyFetcher()),
     sync: createLocalSyncAdapter()
   };
 }
