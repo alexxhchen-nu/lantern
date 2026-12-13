@@ -19,17 +19,50 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-feed-management-apple-news-layout` 至 [`openspec/changes/archive/2026-12-13-stage1-feed-management-apple-news-layout/`](openspec/changes/archive/2026-12-13-stage1-feed-management-apple-news-layout/proposal.md)，并同步 [`openspec/specs/home-sky-overview/spec.md`](openspec/specs/home-sky-overview/spec.md)、[`openspec/specs/local-persistence-and-sync/spec.md`](openspec/specs/local-persistence-and-sync/spec.md)、[`openspec/specs/web-reader-workspace/spec.md`](openspec/specs/web-reader-workspace/spec.md)。
+- 变更 / What changed:
+  1. **补齐 PR #24 提前合入后的 5 次界面精修提交 (`c652b08`..`51130e9`)**：包含 `Inter` 400 正文与 `Cal Sans` 600 标题字重分离、居中双栏排版设置弹窗、可独立收起/边缘展开的左/右栏、`FeedLogo` 自动源图标与博物方印回退、管理模式三行订阅卡、Apple News 标题上方源 Kicker（去重副行刊名）、侧栏激活导航图标统一陶土红，以及方案 A 静谧墨洗点击 + 收藏/已读陶土红轻光晕。
+  2. **OpenSpec 归档与主规格同步 (`openspec/`)**：通过 `openspec archive` 将 3 份 delta 规格同步进 `openspec/specs/`，确认当前活动变更清零。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 11 个测试文件、65 项测试全部通过。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功；`openspec list --json` 活动变更为空；`apps/web/src` 扫描 0 处 `transition-all`。
+- 下一步 / Next steps:
+  1. 合并本后续 PR 后，推进第 2 项 **Cloudflare 双 Worker 部署与真源联调**。
+  2. 正式立项 **Lantern 品牌 Logo 设计**（待补充 Will 的设计笔记，结合 [`docs/brand-philosophy.md`](docs/brand-philosophy.md) 与 [`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md)）。
+- PR: [#25](https://github.com/alexxhchen-nu/lantern/pull/25)
+
+## 2026-12-13 08:05 America/Chicago — 截图反馈精修：收敛全局晃动、侧栏管理卡片重排与自动源 Logo/状态图标 / Screenshot Polish: Calm Motion, Balanced Manage Cards, Auto Publisher Logos & Status Icons
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-feed-management-apple-news-layout/`](openspec/changes/stage1-feed-management-apple-news-layout/proposal.md)（`home-sky-overview`、`web-reader-workspace`）
+- 变更 / What changed:
+  1. **收敛全局晃动与点击缩放 (`apps/web/src/styles/tokens.css`, `DESIGN.md`)**：移除 `.lantern-press:active`、`.lantern-row-interactive:active`、`.lantern-card-interactive:active` 与 `.lantern-icon-snap` 的弹簧过冲缩放和位移，将 `lantern-vt-in/out`、`lantern-stage-in`、`lantern-article-in` 与 `.lantern-stagger-item` 收敛为 120–160ms 纯透明度淡入，仅保留星标/打勾的 `.lantern-pop` 与清空态独灯的 `.lantern-breathe`。
+  2. **自动发布者 Logo 组件与回退 (`apps/web/src/components/FeedLogo.tsx`, `FeedLogo.test.tsx`)**：新增 `FeedLogo` 与 `resolveFaviconUrl`，为真实公开站点域名自动拉取 Favicon，遇到 `.example` / `localhost` 等占位域名或加载失败时无痕退回现代博物 `0.5px` 首字方印，并在侧栏、阅读头部分类芯片、右侧队列及首页全视图启用。
+  3. **重排侧栏管理卡片与首页状态图标 (`apps/web/src/App.tsx`, `HomeSkyView.tsx`)**：将管理模式订阅卡改为三行舒展结构（首行独占全宽 `FeedLogo + 标题` 不再截断至 3 字符，次行分组下拉，底行放刷新/重命名/取消订阅）；首页「今日天幕」页脚状态引入 `CircleDot`（未读）、`CheckCircle2`（已读）与 `BookOpen` 阅读引导图标；并将左/右栏折叠按钮归位到各自面板顶部（仅收起时在中央出现展开按钮）、全部侧栏激活视图图标统一使用陶土红 `--lantern-seal`，以及将阅读器出版源 Lockup 移至 `<h1>` 正上方 Apple News Kicker 位并去除正文副行重复刊名。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包全部通过（新增 `FeedLogo.test.tsx`）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功；`apps/web/src` 扫描 0 处 `transition-all`。
+- 下一步 / Next steps:
+  1. Alex 审阅并合并 PR #24 后，执行 `/openspec-archive-change` 同步主规格并推进第 2 项 Cloudflare 双 Worker 部署。
+  2. 正式立项 **Lantern 品牌 Logo 设计**（结合 [`docs/brand-philosophy.md`](docs/brand-philosophy.md)、[`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md) 与 Will 的设计笔记）。
+- PR: [#24](https://github.com/alexxhchen-nu/lantern/pull/24)
+
 ## 2026-12-13 07:26 America/Chicago — 订阅源管理、OPML 2.0 导出、Apple News 布局精修与 Favicon/微动效图标 / Feed Management, OPML Export, Apple News Layout & Micro-Animated Icons
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
 - 规格 / Spec: [`openspec/changes/stage1-feed-management-apple-news-layout/`](openspec/changes/stage1-feed-management-apple-news-layout/proposal.md)（`local-persistence-and-sync`、`home-sky-overview`、`web-reader-workspace`）
 - 变更 / What changed:
   1. **分组持久化和 OPML 2.0 导出 (`@lantern/protocol`, `@lantern/storage-dexie`, `@lantern/feed-engine`, `@lantern/app-state`)**：在 `StorageAdapter` 新增 `deleteGroup`（仅将所属订阅源的 `groupId` 重置为 `null` 而保留订阅与文章）；在 `packages/feed-engine/src/opml.ts` 新增纯函数 `serializeOpml`（保留 `rsshub://` 与分组嵌套大纲并转义 XML）；在 `useLanternWorkspace` 完整水合并暴露分组增删改、单源改名/调组与 `exportSubscriptionsToOpml`。
-  2. **侧栏管理模式、胶囊更多菜单与微动效图标 (`apps/web/src/App.tsx`, `CommandPalette.tsx`, `tokens.css`)**：在侧栏「我的天幕」实现可折叠分组、「导出 OPML」下载、「管理 / 完成」模式（新建/改名/删组、单源刷新、改名、分组调整、两步确认退订）与 `.lantern-icon-snap` 弹簧微动效图标（响应 `prefers-reduced-motion`）；在底部悬浮胶囊新增 `...` 更多操作菜单（复制链接 / 前往所属订阅源 / 两步退订）。
+  2. **侧栏管理模式、胶囊更多菜单、折叠栏与微动效图标 (`apps/web/src/App.tsx`, `ReadingControlsDrawer.tsx`, `CommandPalette.tsx`, `tokens.css`)**：在侧栏「我的天幕」实现单行不换行的图标式「导出 OPML」与「管理 / 完成」切换、可折叠分组与两步退订；支持通过顶部图标按钮或 `[` / `]` 快捷键独立折叠左/右栏；设置面板改为居中双栏玻璃浮窗（含 `Inter` 400 正文与 `Cal Sans` 600 标题字重分离）；去除阅读器返回按钮重复 `←` 箭头并在底部悬浮胶囊新增 `...` 更多操作菜单与 `.lantern-icon-snap` 微动效。
   3. **Apple News 启发式布局与 SVG Favicon (`HomeSkyView.tsx`, `App.tsx`, `public/favicon.svg`, `index.html`, `DESIGN.md`)**：首页「今日天幕」升级左对齐刊头 + 本地日期 + 头条 Lead Story 焦点层级；桌面三栏调整为 `18% / 56% / 26%` 并新增阅读头部可点击发布者芯片及 `py-4` 舒展列表；新增专属现代博物孔明灯 [`favicon.svg`](apps/web/public/favicon.svg) 替换浏览器残留的旧端口缓存图标。
 - 测试 / Tests run + result:
   1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
-  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、62 项测试全部通过（`protocol` 3/3、`feed-engine` 8/8、`storage-dexie` 4/4、`proxy` 12/12、`app-state` 13/13、`web` 22/22）。
+  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、63 项测试全部通过（`protocol` 3/3、`feed-engine` 8/8、`storage-dexie` 4/4、`proxy` 12/12、`app-state` 13/13、`web` 23/23）。
   3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功；`mise x -- openspec validate stage1-feed-management-apple-news-layout --strict` 0 错误通过；`apps/web/src` 扫描 0 处 `transition-all`。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 同步 3 份 delta 规格并归档本变更，紧接着推进第 2 项（Cloudflare 双 Worker 部署与真源联调）。

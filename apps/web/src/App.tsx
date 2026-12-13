@@ -38,10 +38,13 @@ import {
   LayoutGrid,
   List,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Pencil,
   Plus,
   RefreshCw,
-  Rss,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -53,6 +56,7 @@ import { SnippetHost } from "./components/SnippetHost";
 import { WelcomeGallery } from "./components/WelcomeGallery";
 import { EmptySkyState } from "./components/EmptySkyState";
 import { HomeSkyView } from "./components/HomeSkyView";
+import { FeedLogo } from "./components/FeedLogo";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
@@ -85,6 +89,18 @@ function formatRelativeAge(ts: number): string {
   const diffHr = Math.round(diffMin / 60);
   if (diffHr < 24) return `${diffHr}h`;
   return `${Math.round(diffHr / 24)}d`;
+}
+
+function formatPublishedDate(ts: number): string {
+  try {
+    return new Intl.DateTimeFormat("zh-CN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(new Date(ts));
+  } catch {
+    return new Date(ts).toISOString().slice(0, 10);
+  }
 }
 
 function triggerOpmlDownload(xml: string): void {
@@ -138,6 +154,8 @@ function LanternShell({
   const [commandOpen, setCommandOpen] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
   const [manageMode, setManageMode] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [timelineCollapsed, setTimelineCollapsed] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [newGroupName, setNewGroupName] = useState("");
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
@@ -147,6 +165,10 @@ function LanternShell({
   const [confirmUnsubFeedId, setConfirmUnsubFeedId] = useState<string | null>(null);
   const [dockMenuOpen, setDockMenuOpen] = useState(false);
   const [dockUnsubConfirm, setDockUnsubConfirm] = useState(false);
+  const [sealHaloPulse, setSealHaloPulse] = useState<{ read: number; star: number }>({
+    read: 0,
+    star: 0
+  });
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [timelineQuery, setTimelineQuery] = useState("");
   const [feedInput, setFeedInput] = useState("");
@@ -216,6 +238,15 @@ function LanternShell({
       } else if (key === "r" && workspace.feeds.length > 0) {
         event.preventDefault();
         void workspace.refreshAllFeeds();
+      } else if (event.key === "[") {
+        event.preventDefault();
+        setSidebarCollapsed((prev) => !prev);
+      } else if (
+        event.key === "]" &&
+        (workspace.selectedFeedId !== null || workspace.view !== "home")
+      ) {
+        event.preventDefault();
+        setTimelineCollapsed((prev) => !prev);
       }
     };
 
@@ -289,8 +320,13 @@ function LanternShell({
               : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
           }`}
         >
-          <span className="flex min-w-0 items-center gap-1.5">
-            <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
+          <span className="flex min-w-0 items-center gap-2">
+            <FeedLogo
+              title={feed.title}
+              siteUrl={feed.siteUrl}
+              rawUrl={feed.rawUrl}
+              size="sm"
+            />
             <span className="truncate">{feed.title}</span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
@@ -321,7 +357,7 @@ function LanternShell({
       <div
         key={feed.id}
         data-lantern-manage-feed={feed.id}
-        className="space-y-1.5 rounded-xl border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2"
+        className="space-y-2 rounded-xl border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2.5"
       >
         {isEditing ? (
           <form
@@ -337,63 +373,30 @@ function LanternShell({
               aria-label={`编辑订阅名称 ${feed.title}`}
               value={editingFeedTitle}
               onChange={(e) => setEditingFeedTitle(e.target.value)}
-              className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-2 py-0.5 text-[12px] text-[var(--lantern-ink-title)] outline-none"
+              className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-2 py-1 text-[12px] text-[var(--lantern-ink-title)] outline-none"
             />
             <button
               type="submit"
               aria-label={`保存订阅名称 ${feed.title}`}
-              className="lantern-press rounded-md bg-[var(--primary)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--primary-foreground)]"
+              className="lantern-press shrink-0 rounded-md bg-[var(--primary)] px-2 py-1 text-[11.5px] font-medium text-[var(--primary-foreground)]"
             >
               保存
             </button>
           </form>
         ) : (
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[12px] font-semibold text-[var(--lantern-ink-title)]">
+          <div className="flex items-center gap-2">
+            <FeedLogo
+              title={feed.title}
+              siteUrl={feed.siteUrl}
+              rawUrl={feed.rawUrl}
+              size="sm"
+            />
+            <span
+              title={feed.title}
+              className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[var(--lantern-ink-title)]"
+            >
               {feed.title}
             </span>
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                aria-label={`刷新 ${feed.title}`}
-                onClick={() => void workspace.refreshFeed(feed.id)}
-                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-              >
-                <RefreshCw className="lantern-icon-snap h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label={`重命名 ${feed.title}`}
-                onClick={() => {
-                  setEditingFeedId(feed.id);
-                  setEditingFeedTitle(feed.title);
-                }}
-                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-              >
-                <Pencil className="lantern-icon-snap h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label={isConfirmUnsub ? `确认退订 ${feed.title}` : `取消订阅 ${feed.title}`}
-                onClick={() => {
-                  if (!isConfirmUnsub) {
-                    setConfirmUnsubFeedId(feed.id);
-                    return;
-                  }
-                  workspace.removeFeed(feed.id);
-                  setConfirmUnsubFeedId(null);
-                  flashNotice(`已退订 ${feed.title}`);
-                }}
-                className={`lantern-press inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
-                  isConfirmUnsub
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "border-[0.5px] border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
-                }`}
-              >
-                <UserMinus className="lantern-icon-snap h-3 w-3" />
-                {isConfirmUnsub ? "确认退订" : "取消订阅"}
-              </button>
-            </div>
           </div>
         )}
 
@@ -403,7 +406,7 @@ function LanternShell({
             aria-label={`调整 ${feed.title} 分组`}
             value={feed.groupId && knownGroupIds.has(feed.groupId) ? feed.groupId : ""}
             onChange={(e) => workspace.assignFeedGroup(feed.id, e.target.value || null)}
-            className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-1.5 py-0.5 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
+            className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-1.5 py-1 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
           >
             <option value="">未分组</option>
             {sortedGroups.map((g) => (
@@ -412,6 +415,53 @@ function LanternShell({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="flex items-center justify-between gap-1.5 border-t-[0.5px] border-[var(--lantern-hairline)] pt-1.5">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={`刷新 ${feed.title}`}
+              title="刷新订阅"
+              onClick={() => void workspace.refreshFeed(feed.id)}
+              className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+            >
+              <RefreshCw className="lantern-icon-snap h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              aria-label={`重命名 ${feed.title}`}
+              title="重命名"
+              onClick={() => {
+                setEditingFeedId(feed.id);
+                setEditingFeedTitle(feed.title);
+              }}
+              className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+            >
+              <Pencil className="lantern-icon-snap h-3 w-3" />
+            </button>
+          </div>
+          <button
+            type="button"
+            aria-label={isConfirmUnsub ? `确认退订 ${feed.title}` : `取消订阅 ${feed.title}`}
+            onClick={() => {
+              if (!isConfirmUnsub) {
+                setConfirmUnsubFeedId(feed.id);
+                return;
+              }
+              workspace.removeFeed(feed.id);
+              setConfirmUnsubFeedId(null);
+              flashNotice(`已退订 ${feed.title}`);
+            }}
+            className={`lantern-press inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
+              isConfirmUnsub
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                : "border-[0.5px] border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+            }`}
+          >
+            <UserMinus className="lantern-icon-snap h-3 w-3" />
+            {isConfirmUnsub ? "确认退订" : "取消订阅"}
+          </button>
         </div>
       </div>
     );
@@ -439,9 +489,33 @@ function LanternShell({
           }}
         />
       ) : (
-        <div className="h-screen w-full overflow-hidden">
+        <div className="relative h-screen w-full overflow-hidden">
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              aria-label="展开左侧栏"
+              title="展开左侧栏 ([)"
+              onClick={() => setSidebarCollapsed(false)}
+              className="lantern-press absolute top-4 left-3 z-30 hidden h-8 w-8 place-items-center rounded-lg border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]/90 text-[var(--lantern-ink-muted)] shadow-xs hover:border-[var(--lantern-hairline-strong)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+            >
+              <PanelLeftOpen className="lantern-icon-snap h-4 w-4" />
+            </button>
+          ) : null}
+          {!isHomeView && timelineCollapsed ? (
+            <button
+              type="button"
+              aria-label="展开右侧队列"
+              title="展开右侧队列 (])"
+              onClick={() => setTimelineCollapsed(false)}
+              className="lantern-press absolute top-4 right-3 z-30 hidden h-8 w-8 place-items-center rounded-lg border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]/90 text-[var(--lantern-ink-muted)] shadow-xs hover:border-[var(--lantern-hairline-strong)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+            >
+              <PanelRightOpen className="lantern-icon-snap h-4 w-4" />
+            </button>
+          ) : null}
           <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
-            {/* LEFT: Quiet Museum Sidebar (18%) */}
+            {/* LEFT: Quiet Museum Sidebar (18%, collapsible) */}
+            {!sidebarCollapsed ? (
+              <>
             <ResizablePanel
               defaultSize="18%"
               minSize="14%"
@@ -468,15 +542,26 @@ function LanternShell({
                       Lantern
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    aria-label="打开命令面板"
-                    title="搜索 ⌘K"
-                    onClick={() => setCommandOpen(true)}
-                    className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-                  >
-                    <Search className="lantern-icon-snap h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="打开命令面板"
+                      title="搜索 ⌘K"
+                      onClick={() => setCommandOpen(true)}
+                      className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                    >
+                      <Search className="lantern-icon-snap h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="收起左侧栏"
+                      title="收起左侧栏 ([)"
+                      onClick={() => setSidebarCollapsed(true)}
+                      className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+                    >
+                      <PanelLeftClose className="lantern-icon-snap h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mb-5">
@@ -519,7 +604,7 @@ function LanternShell({
                           <span className="flex items-center gap-2">
                             <ItemIcon
                               className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
-                                item.id === "starred" && active
+                                active
                                   ? "text-[var(--lantern-seal)]"
                                   : "text-[var(--lantern-ink-muted)]"
                               }`}
@@ -541,20 +626,19 @@ function LanternShell({
                 </div>
 
                 <div className="flex min-h-0 flex-1 flex-col">
-                  <div className="flex items-center justify-between gap-1 px-2 pb-1.5">
-                    <p className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                  <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
+                    <p className="whitespace-nowrap text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
                       我的天幕
                     </p>
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-1">
                       <button
                         type="button"
                         aria-label="导出 OPML"
                         title="导出 OPML 2.0"
                         onClick={handleExportOpml}
-                        className="lantern-press inline-flex items-center gap-1 rounded-full border-[0.5px] border-[var(--lantern-hairline-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                        className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                       >
-                        <Download className="lantern-icon-snap h-3 w-3" />
-                        导出 OPML
+                        <Download className="lantern-icon-snap h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
@@ -566,18 +650,18 @@ function LanternShell({
                           setEditingFeedId(null);
                           setEditingGroupId(null);
                         }}
-                        className={`lantern-press inline-flex items-center gap-1 rounded-full border-[0.5px] px-2 py-0.5 text-[11px] font-medium ${
+                        className={`lantern-press inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-[0.5px] px-2 text-[11px] font-medium ${
                           manageMode
                             ? "border-[var(--lantern-ink-title)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                             : "border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
                         }`}
                       >
                         {manageMode ? (
-                          <Check className="lantern-icon-snap h-3 w-3" />
+                          <Check className="lantern-icon-snap h-3 w-3 shrink-0" />
                         ) : (
-                          <SlidersHorizontal className="lantern-icon-snap h-3 w-3" />
+                          <SlidersHorizontal className="lantern-icon-snap h-3 w-3 shrink-0" />
                         )}
-                        {manageMode ? "完成" : "管理"}
+                        <span>{manageMode ? "完成" : "管理"}</span>
                       </button>
                     </div>
                   </div>
@@ -741,7 +825,7 @@ function LanternShell({
                     onClick={() => setAddFeedOpen(true)}
                     className="lantern-press inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="lantern-icon-snap h-3.5 w-3.5" />
                     添加订阅
                   </button>
                   <div className="flex items-center gap-1">
@@ -754,7 +838,7 @@ function LanternShell({
                       className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] transition-colors hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] disabled:opacity-50"
                     >
                       <RefreshCw
-                        className={`h-3.5 w-3.5 ${workspace.isRefreshing ? "animate-spin" : ""}`}
+                        className={`lantern-icon-snap h-3.5 w-3.5 ${workspace.isRefreshing ? "animate-spin" : ""}`}
                       />
                     </button>
                     <button
@@ -763,7 +847,7 @@ function LanternShell({
                       onClick={() => setControlsOpen(true)}
                       className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                     >
-                      <Settings2 className="h-4 w-4" />
+                      <Settings2 className="lantern-icon-snap h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -771,12 +855,24 @@ function LanternShell({
             </ResizablePanel>
 
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
+              </>
+            ) : null}
 
             {/* CENTER: Home Sky Overview OR Balanced 56% Centered Editorial Reader */}
-            <ResizablePanel defaultSize={isHomeView ? "82%" : "56%"} minSize="38%">
+            <ResizablePanel
+              defaultSize={
+                isHomeView
+                  ? sidebarCollapsed
+                    ? "100%"
+                    : "82%"
+                  : `${56 + (sidebarCollapsed ? 18 : 0) + (timelineCollapsed ? 26 : 0)}%`
+              }
+              minSize="38%"
+            >
               {isHomeView ? (
                 <HomeSkyView
                   articles={activeNonArchivedArticles}
+                  feeds={workspace.feeds}
                   layout={workspace.homeLayout}
                   onChangeLayout={workspace.setHomeLayout}
                   showCovers={workspace.showCovers}
@@ -800,38 +896,22 @@ function LanternShell({
                   >
                     <div
                       data-lantern-meta="true"
-                      className="mb-6 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
+                      className="mb-5 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
                     >
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            runViewTransition(() => {
-                              workspace.setSelectedFeedId(null);
-                              workspace.setView("home");
-                            })
-                          }
-                          className="lantern-press inline-flex items-center gap-1 text-[var(--lantern-ink-muted)] hover:-translate-x-0.5 hover:text-[var(--lantern-ink-title)]"
-                        >
-                          <ArrowLeft className="lantern-icon-snap h-3.5 w-3.5" />
-                          <span>← 首页</span>
-                        </button>
-                        <span>·</span>
-                        <button
-                          type="button"
-                          data-lantern-channel-chip="true"
-                          onClick={() =>
-                            runViewTransition(() => {
-                              workspace.setSelectedFeedId(workspace.activeArticle!.feedId);
-                              workspace.setView("all");
-                            })
-                          }
-                          className="lantern-press inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--lantern-ink-title)] hover:border-[var(--lantern-hairline-strong)]"
-                        >
-                          <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
-                          <span>{activeChannel?.title ?? workspace.activeArticle.author ?? "Lantern"}</span>
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        aria-label="返回首页"
+                        onClick={() =>
+                          runViewTransition(() => {
+                            workspace.setSelectedFeedId(null);
+                            workspace.setView("home");
+                          })
+                        }
+                        className="lantern-press inline-flex items-center gap-1 text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <ArrowLeft className="lantern-icon-snap h-3.5 w-3.5" />
+                        <span>返回首页</span>
+                      </button>
                       <span>
                         {workspace.visibleArticles.findIndex(
                           (a) => a.id === workspace.activeArticle?.id
@@ -840,24 +920,60 @@ function LanternShell({
                       </span>
                     </div>
 
-                    <h1
-                      className="mb-4 font-semibold leading-[1.26] tracking-[-0.022em] text-[var(--lantern-ink-title)]"
-                      style={{
-                        fontFamily: "var(--lantern-font-display)",
-                        fontSize: "calc(2.1rem * var(--p-scale))",
-                        textWrap: "balance"
-                      }}
-                    >
-                      {workspace.activeArticle.title}
-                    </h1>
+                    {(() => {
+                      const channelName =
+                        activeChannel?.title ?? workspace.activeArticle.author ?? "Lantern";
+                      const distinctAuthor =
+                        workspace.activeArticle.author &&
+                        workspace.activeArticle.author.trim() !== channelName.trim()
+                          ? workspace.activeArticle.author.trim()
+                          : null;
+                      return (
+                        <>
+                          <div className="mb-3">
+                            <button
+                              type="button"
+                              data-lantern-channel-chip="true"
+                              onClick={() =>
+                                runViewTransition(() => {
+                                  workspace.setSelectedFeedId(workspace.activeArticle!.feedId);
+                                  workspace.setView("all");
+                                })
+                              }
+                              className="lantern-press inline-flex items-center gap-2 text-[13px] font-semibold tracking-tight text-[var(--lantern-ink-title)] hover:opacity-75"
+                            >
+                              <FeedLogo
+                                title={channelName}
+                                siteUrl={activeChannel?.siteUrl}
+                                rawUrl={activeChannel?.rawUrl}
+                                size="md"
+                              />
+                              <span>{channelName}</span>
+                            </button>
+                          </div>
 
-                    <p
-                      data-lantern-meta="true"
-                      className="mb-7 border-b-[0.5px] border-[var(--lantern-hairline)] pb-5 text-[13px] tabular-nums text-[var(--lantern-ink-muted)]"
-                    >
-                      {workspace.activeArticle.author ?? "Lantern"} ·{" "}
-                      {formatRelativeAge(workspace.activeArticle.publishedAt)}
-                    </p>
+                          <h1
+                            className="mb-4 font-semibold leading-[1.26] tracking-[-0.022em] text-[var(--lantern-ink-title)]"
+                            style={{
+                              fontFamily: "var(--lantern-font-display)",
+                              fontSize: "calc(2.1rem * var(--p-scale))",
+                              textWrap: "balance"
+                            }}
+                          >
+                            {workspace.activeArticle.title}
+                          </h1>
+
+                          <p
+                            data-lantern-meta="true"
+                            className="mb-7 border-b-[0.5px] border-[var(--lantern-hairline)] pb-5 text-[12.5px] tabular-nums text-[var(--lantern-ink-muted)]"
+                          >
+                            {distinctAuthor ? `${distinctAuthor} · ` : ""}
+                            {formatPublishedDate(workspace.activeArticle.publishedAt)} ·{" "}
+                            {formatRelativeAge(workspace.activeArticle.publishedAt)}
+                          </p>
+                        </>
+                      );
+                    })()}
 
                     <div
                       className="space-y-5 text-[var(--lantern-ink-body)] [&_blockquote]:my-6 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--lantern-ink-title)] [&_blockquote]:pl-5 [&_blockquote]:text-[1.08em] [&_blockquote]:text-[var(--lantern-ink-title)] [&_code]:rounded [&_code]:bg-[var(--lantern-surface-soft)] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em]"
@@ -959,9 +1075,26 @@ function LanternShell({
                         <button
                           type="button"
                           aria-label="切换已读状态"
-                          onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
-                          className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                          onClick={() => {
+                            const article = workspace.activeArticle!;
+                            if (!article.isRead) {
+                              setSealHaloPulse((prev) => ({ ...prev, read: prev.read + 1 }));
+                            }
+                            workspace.toggleRead(article.id);
+                          }}
+                          className={`lantern-press relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                            workspace.activeArticle.isRead
+                              ? "text-[var(--lantern-ink-title)]"
+                              : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          }`}
                         >
+                          {sealHaloPulse.read > 0 && workspace.activeArticle.isRead ? (
+                            <span
+                              key={`read-halo-${sealHaloPulse.read}`}
+                              aria-hidden="true"
+                              className="lantern-seal-halo"
+                            />
+                          ) : null}
                           <Check
                             key={workspace.activeArticle.isRead ? "read" : "unread"}
                             className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
@@ -974,13 +1107,26 @@ function LanternShell({
                           type="button"
                           aria-label="切换朱印收藏"
                           aria-pressed={workspace.activeArticle.isStarred}
-                          onClick={() => workspace.toggleStar(workspace.activeArticle!.id)}
-                          className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                          onClick={() => {
+                            const article = workspace.activeArticle!;
+                            if (!article.isStarred) {
+                              setSealHaloPulse((prev) => ({ ...prev, star: prev.star + 1 }));
+                            }
+                            workspace.toggleStar(article.id);
+                          }}
+                          className={`lantern-press relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
                             workspace.activeArticle.isStarred
                               ? "text-[var(--lantern-seal)]"
                               : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
                           }`}
                         >
+                          {sealHaloPulse.star > 0 && workspace.activeArticle.isStarred ? (
+                            <span
+                              key={`star-halo-${sealHaloPulse.star}`}
+                              aria-hidden="true"
+                              className="lantern-seal-halo"
+                            />
+                          ) : null}
                           <Star
                             key={workspace.activeArticle.isStarred ? "starred" : "unstarred"}
                             className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
@@ -1056,7 +1202,7 @@ function LanternShell({
               )}
             </ResizablePanel>
 
-            {!isHomeView ? (
+            {!isHomeView && !timelineCollapsed ? (
               <>
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
 
@@ -1128,6 +1274,15 @@ function LanternShell({
                     >
                       <LayoutGrid className="h-3.5 w-3.5" />
                     </button>
+                    <button
+                      type="button"
+                      aria-label="收起右侧队列"
+                      title="收起右侧队列 (])"
+                      onClick={() => setTimelineCollapsed(true)}
+                      className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+                    >
+                      <PanelRightClose className="lantern-icon-snap h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
 
@@ -1159,6 +1314,8 @@ function LanternShell({
                     filteredTimelineArticles.map((item, idx) => {
                       const selected = workspace.activeArticle?.id === item.id;
                       const showCoverSlot = workspace.showCovers;
+                      const itemFeed = workspace.feeds.find((f) => f.id === item.feedId);
+                      const sourceLabel = itemFeed?.title ?? item.author ?? "Lantern";
 
                       if (workspace.timelineLayout === "card") {
                         return (
@@ -1202,13 +1359,19 @@ function LanternShell({
                                   {formatRelativeAge(item.publishedAt)}
                                 </span>
                                 <span
-                                  className={`truncate font-medium ${
+                                  className={`inline-flex min-w-0 items-center gap-1.5 font-medium ${
                                     item.isStarred
                                       ? "text-[var(--lantern-ink-title)]"
                                       : "text-[var(--lantern-ink-muted)]"
                                   }`}
                                 >
-                                  {item.author ?? "Lantern"}
+                                  <FeedLogo
+                                    title={sourceLabel}
+                                    siteUrl={itemFeed?.siteUrl}
+                                    rawUrl={itemFeed?.rawUrl}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">{item.author ?? sourceLabel}</span>
                                 </span>
                               </div>
                               <div
@@ -1278,13 +1441,19 @@ function LanternShell({
                                 className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums"
                               >
                                 <span
-                                  className={`truncate font-medium ${
+                                  className={`inline-flex min-w-0 items-center gap-1.5 font-medium ${
                                     item.isStarred
                                       ? "text-[var(--lantern-ink-title)]"
                                       : "text-[var(--lantern-ink-muted)]"
                                   }`}
                                 >
-                                  {item.author ?? "Lantern"}
+                                  <FeedLogo
+                                    title={sourceLabel}
+                                    siteUrl={itemFeed?.siteUrl}
+                                    rawUrl={itemFeed?.rawUrl}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">{item.author ?? sourceLabel}</span>
                                 </span>
                                 <span className="shrink-0 font-mono text-[var(--lantern-ink-muted)]">
                                   {formatRelativeAge(item.publishedAt)}

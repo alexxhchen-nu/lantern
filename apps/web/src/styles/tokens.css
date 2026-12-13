@@ -28,6 +28,7 @@
   --lantern-ink-muted: var(--zgs-museum-muted);
   --lantern-accent: var(--zgs-museum-navy);
   --lantern-seal: var(--zgs-museum-terracotta);
+  --lantern-seal-rgb: 201 123 99;
   --lantern-hairline: rgba(34, 53, 111, 0.1);
   --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
   --lantern-glass-rgb: 255 255 255;
@@ -40,8 +41,8 @@
   --p-scale: 1;
   --lantern-measure: 39rem;
   --lantern-font-display: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --lantern-font-body: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --lantern-font-ui: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --lantern-font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --lantern-font-ui: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --lantern-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --lantern-body-line-height: 1.85;
 
@@ -181,6 +182,7 @@
   --lantern-ink-muted: #989fb3;
   --lantern-accent: #f9f5eb;
   --lantern-seal: #d3937e;
+  --lantern-seal-rgb: 211 147 126;
   --lantern-hairline: rgba(249, 245, 235, 0.14);
   --lantern-hairline-strong: rgba(249, 245, 235, 0.22);
   --lantern-glass-rgb: 14 20 40;
@@ -253,7 +255,7 @@
 
 /* Reader body typography modes (Layer 1) */
 :root[data-lantern-font="sans"] {
-  --lantern-font-body: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --lantern-font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
   --lantern-body-line-height: 1.85;
 }
 :root[data-lantern-font="serif"] {
@@ -306,143 +308,151 @@
   }
 }
 
-/* Press feedback (oil-motion-effect snap: interruptible, transform + opacity + color only) */
+/* Press feedback (calm ink-wash detent: opacity + color only; zero scale tremble) */
 .lantern-press {
   transition:
-    transform var(--spring-snap-duration) var(--spring-snap),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out);
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
 }
 .lantern-press:active {
-  transform: scale(0.965);
+  background-color: var(--lantern-surface-active);
+  transition-duration: 70ms;
 }
 
-/* Snapicon-style spring micro-animated icon feedback */
+/* Subtle icon feedback (calm ease-out, zero overshoot tremble or vertical jump) */
 .lantern-icon-snap {
   transition:
-    transform var(--spring-pop-duration) var(--spring-pop),
-    color 160ms var(--ease-out);
+    transform 160ms var(--ease-out),
+    color 140ms var(--ease-out);
   transform-origin: center;
 }
 @media (hover: hover) {
   button:hover > .lantern-icon-snap,
   a:hover > .lantern-icon-snap,
   .group:hover .lantern-icon-snap {
-    transform: scale(1.12) translateY(-0.5px);
+    transform: scale(1.04);
   }
 }
-button:active > .lantern-icon-snap,
-a:active > .lantern-icon-snap {
-  transform: scale(0.9);
-}
 
-/* Interactive editorial card: subtle <= 2px lift on hover, tactile press detent */
+/* Interactive editorial card: subtle 1px lift on hover, calm ink-wash click detent */
 .lantern-card-interactive {
   transition:
-    transform var(--spring-snap-duration) var(--spring-snap),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 @media (hover: hover) {
   .lantern-card-interactive:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 }
 .lantern-card-interactive:active {
-  transform: scale(0.985) translateY(0);
+  background-color: var(--lantern-surface-active);
+  transition-duration: 75ms;
 }
 
-/* Interactive list row: crisp press detent without layout shift */
+/* Interactive list row: crisp ink-wash feedback without scale bounce */
 .lantern-row-interactive {
   transition:
-    transform var(--spring-snap-duration) var(--spring-snap),
-    background-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
 }
 .lantern-row-interactive:active {
-  transform: scale(0.988);
+  background-color: var(--lantern-surface-active);
+  transition-duration: 70ms;
 }
 
-/* View Transitions API stage continuity (Home Sky <-> Centered Reader <-> Layout switch) */
+/* Radial terracotta seal halo reserved strictly for Star / Read toggle clicks */
+@keyframes lantern-seal-halo-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+.lantern-seal-halo {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(var(--lantern-seal-rgb) / 0.26) 0%, transparent 72%);
+  animation: lantern-seal-halo-pulse 280ms var(--ease-out) forwards;
+}
+
+/* View Transitions API stage continuity (calm crossfade, zero scale/slide tremble) */
 .lantern-vt-stage {
   view-transition-name: lantern-stage;
 }
 
 ::view-transition-old(lantern-stage) {
-  animation: lantern-vt-out 150ms var(--ease-exit) both;
+  animation: lantern-vt-out 120ms var(--ease-exit) both;
 }
 ::view-transition-new(lantern-stage) {
-  animation: lantern-vt-in 340ms var(--ease-out) both;
+  animation: lantern-vt-in 160ms var(--ease-out) both;
 }
 
 @keyframes lantern-vt-out {
   from {
     opacity: 1;
-    transform: translateY(0);
   }
   to {
     opacity: 0;
-    transform: translateY(-6px);
   }
 }
 
 @keyframes lantern-vt-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
-/* Fallback / keyed screen & layout entrance (transform + opacity only) */
+/* Fallback / keyed screen & layout entrance (calm opacity fade only) */
 @keyframes lantern-stage-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 .lantern-stage-in {
-  animation: lantern-stage-enter 320ms var(--ease-out) both;
+  animation: lantern-stage-enter 160ms var(--ease-out) both;
 }
 
-/* Article turn-of-page entrance inside Centered Editorial Reader */
+/* Article turn-of-page entrance inside Centered Editorial Reader (calm fade only) */
 @keyframes lantern-article-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 .lantern-article-in {
-  animation: lantern-article-enter 280ms var(--ease-out) both;
+  animation: lantern-article-enter 160ms var(--ease-out) both;
 }
 
-/* Home Sky & Queue layout switch container + subtle capped item stagger */
+/* Home Sky & Queue layout item entrance (subtle fade, zero stagger tremble) */
 @keyframes lantern-item-enter {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 .lantern-stagger-item {
-  animation: lantern-item-enter 260ms var(--ease-out) both;
-  animation-delay: calc(var(--stagger-i, 0) * 24ms);
+  animation: lantern-item-enter 150ms var(--ease-out) both;
 }
 
 /* Floating bottom reader dock entrance */
@@ -526,6 +536,7 @@ a:active > .lantern-icon-snap {
   }
   .lantern-breathe,
   .lantern-pop,
+  .lantern-seal-halo,
   .lantern-glide-in,
   .lantern-stage-in,
   .lantern-article-in,
@@ -536,18 +547,13 @@ a:active > .lantern-icon-snap {
     animation: none;
   }
   .lantern-press,
-  .lantern-press:active,
   .lantern-icon-snap,
   button:hover > .lantern-icon-snap,
   a:hover > .lantern-icon-snap,
   .group:hover .lantern-icon-snap,
-  button:active > .lantern-icon-snap,
-  a:active > .lantern-icon-snap,
   .lantern-card-interactive,
   .lantern-card-interactive:hover,
-  .lantern-card-interactive:active,
-  .lantern-row-interactive,
-  .lantern-row-interactive:active {
+  .lantern-row-interactive {
     transition: none;
     transform: none;
   }

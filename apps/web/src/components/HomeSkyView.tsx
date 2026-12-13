@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react";
-import type { Article } from "@lantern/protocol";
+import type { Article, Feed } from "@lantern/protocol";
 import type { HomeLayout } from "@lantern/app-state";
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
+  CheckCircle2,
+  CircleDot,
   Columns3,
   LayoutGrid,
   List,
@@ -11,6 +14,7 @@ import {
   Star
 } from "lucide-react";
 import { EmptySkyState } from "./EmptySkyState";
+import { FeedLogo } from "./FeedLogo";
 import { runViewTransition } from "../lib/motion";
 import { getTitleInitial } from "../lib/monogram";
 
@@ -37,6 +41,7 @@ function formatMastheadDate(now: Date = new Date()): string {
 
 export function HomeSkyView({
   articles,
+  feeds = [],
   layout,
   onChangeLayout,
   showCovers,
@@ -44,6 +49,7 @@ export function HomeSkyView({
   onShowAllRead
 }: {
   articles: readonly Article[];
+  feeds?: readonly Feed[];
   layout: HomeLayout;
   onChangeLayout: (layout: HomeLayout) => void;
   showCovers: boolean;
@@ -62,7 +68,9 @@ export function HomeSkyView({
     );
   }
 
+  const feedById = new Map(feeds.map((feed) => [feed.id, feed]));
   const leadArticle = articles[0];
+  const leadFeed = leadArticle ? feedById.get(leadArticle.feedId) : undefined;
   const secondaryArticles = articles.slice(1);
 
   return (
@@ -73,7 +81,7 @@ export function HomeSkyView({
     >
       <div className="mx-auto max-w-[1040px]">
         {/* Apple News–inspired left-aligned editorial masthead + 0.5px hairline */}
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-[0.5px] border-[var(--lantern-hairline-strong)] pb-5">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b-[0.5px] border-[var(--lantern-hairline-strong)] pb-5">
           <div>
             <h1
               className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-[var(--lantern-ink-title)]"
@@ -147,10 +155,16 @@ export function HomeSkyView({
                 data-lantern-meta="true"
                 className="mb-3 flex items-center justify-between gap-3 text-[12px] tabular-nums"
               >
-                <span className="font-semibold text-[var(--lantern-ink-title)]">
-                  {leadArticle.author ?? "Lantern"}
+                <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-[var(--lantern-ink-title)]">
+                  <FeedLogo
+                    title={leadFeed?.title ?? leadArticle.author ?? "Lantern"}
+                    siteUrl={leadFeed?.siteUrl}
+                    rawUrl={leadFeed?.rawUrl}
+                    size="md"
+                  />
+                  <span className="truncate">{leadArticle.author ?? leadFeed?.title ?? "Lantern"}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[var(--lantern-ink-muted)]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-[var(--lantern-ink-muted)]">
                   <Sparkles className="h-3.5 w-3.5 text-[var(--lantern-seal)]" />
                   <span>头条精选 · {formatShortAge(leadArticle.publishedAt)}</span>
                 </span>
@@ -165,18 +179,27 @@ export function HomeSkyView({
                 {leadArticle.summary}
               </p>
               <div className="mt-5 flex items-center justify-between border-t-[0.5px] border-[var(--lantern-hairline)] pt-3 text-[12px] text-[var(--lantern-ink-muted)]">
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   {leadArticle.isStarred ? (
                     <>
-                      <Star className="h-3 w-3 text-[var(--lantern-seal)]" fill="currentColor" />
+                      <Star className="h-3.5 w-3.5 text-[var(--lantern-seal)]" fill="currentColor" />
                       <span>已星标</span>
                     </>
+                  ) : leadArticle.isRead ? (
+                    <>
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[var(--lantern-ink-muted)]" />
+                      <span>已读</span>
+                    </>
                   ) : (
-                    <span>{leadArticle.isRead ? "已读" : "未读"}</span>
+                    <>
+                      <CircleDot className="h-3.5 w-3.5 text-[var(--lantern-seal)]" />
+                      <span className="font-medium text-[var(--lantern-ink-title)]">未读</span>
+                    </>
                   )}
                 </span>
-                <span className="inline-flex items-center gap-1 font-medium text-[var(--lantern-ink-title)]">
-                  进入阅读
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--lantern-ink-title)] transition-colors group-hover:text-[var(--lantern-seal)]">
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--lantern-ink-muted)] transition-colors group-hover:text-[var(--lantern-seal)]" />
+                  <span>进入阅读</span>
                   <ArrowRight className="lantern-icon-snap h-3.5 w-3.5" />
                 </span>
               </div>
@@ -184,7 +207,10 @@ export function HomeSkyView({
 
             {secondaryArticles.length > 0 ? (
               <div className="grid grid-cols-1 gap-y-8 md:grid-cols-2 md:divide-x md:divide-[var(--lantern-hairline)] xl:grid-cols-3">
-                {secondaryArticles.map((item, idx) => (
+                {secondaryArticles.map((item, idx) => {
+                  const itemFeed = feedById.get(item.feedId);
+                  const sourceName = item.author ?? itemFeed?.title ?? "Lantern";
+                  return (
                   <button
                     key={item.id}
                     type="button"
@@ -206,10 +232,16 @@ export function HomeSkyView({
                         data-lantern-meta="true"
                         className="mb-2 flex items-center justify-between gap-2 text-[12px] font-medium tracking-[0.02em] tabular-nums"
                       >
-                        <span className="text-[var(--lantern-ink-muted)]">
-                          {item.author ?? "Lantern"}
+                        <span className="inline-flex min-w-0 items-center gap-1.5 text-[var(--lantern-ink-muted)]">
+                          <FeedLogo
+                            title={itemFeed?.title ?? sourceName}
+                            siteUrl={itemFeed?.siteUrl}
+                            rawUrl={itemFeed?.rawUrl}
+                            size="sm"
+                          />
+                          <span className="truncate">{sourceName}</span>
                         </span>
-                        <span className="font-mono tabular-nums text-[var(--lantern-ink-muted)]">
+                        <span className="shrink-0 font-mono tabular-nums text-[var(--lantern-ink-muted)]">
                           {formatShortAge(item.publishedAt)}
                         </span>
                       </div>
@@ -228,23 +260,33 @@ export function HomeSkyView({
                       </p>
                     </div>
                     <div className="mt-5 flex items-center justify-between border-t-[0.5px] border-[var(--lantern-hairline)] pt-3 text-[12px] text-[var(--lantern-ink-muted)]">
-                      <span>{item.isRead ? "已读" : "未读"}</span>
-                      <span className="inline-flex items-center gap-1 transition-colors group-hover:text-[var(--lantern-ink-title)]">
+                      <span className="inline-flex items-center gap-1.5">
                         {item.isStarred ? (
                           <>
                             <Star className="h-3 w-3 text-[var(--lantern-seal)]" fill="currentColor" />
                             <span>星标</span>
                           </>
+                        ) : item.isRead ? (
+                          <>
+                            <CheckCircle2 className="h-3 w-3 text-[var(--lantern-ink-muted)]" />
+                            <span>已读</span>
+                          </>
                         ) : (
                           <>
-                            点击阅读
-                            <ArrowRight className="lantern-icon-snap h-3 w-3" />
+                            <CircleDot className="h-3 w-3 text-[var(--lantern-seal)]" />
+                            <span className="font-medium text-[var(--lantern-ink-title)]">未读</span>
                           </>
                         )}
                       </span>
+                      <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-seal)]">
+                        <BookOpen className="h-3 w-3" />
+                        <span>点击阅读</span>
+                        <ArrowRight className="lantern-icon-snap h-3 w-3" />
+                      </span>
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             ) : null}
           </div>
@@ -257,7 +299,10 @@ export function HomeSkyView({
             data-lantern-home-layout="card"
             className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
           >
-            {articles.map((item, idx) => (
+            {articles.map((item, idx) => {
+              const itemFeed = feedById.get(item.feedId);
+              const sourceName = item.author ?? itemFeed?.title ?? "Lantern";
+              return (
               <button
                 key={item.id}
                 type="button"
@@ -282,10 +327,16 @@ export function HomeSkyView({
                     data-lantern-meta="true"
                     className="mb-3 flex items-center justify-between gap-2 text-[12px] tabular-nums"
                   >
-                    <span className="rounded-full bg-[var(--lantern-canvas)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--lantern-ink-title)]">
-                      {item.author ?? "Lantern"}
+                    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--lantern-canvas)] py-0.5 pr-2.5 pl-1 text-[12px] font-medium text-[var(--lantern-ink-title)]">
+                      <FeedLogo
+                        title={itemFeed?.title ?? sourceName}
+                        siteUrl={itemFeed?.siteUrl}
+                        rawUrl={itemFeed?.rawUrl}
+                        size="sm"
+                      />
+                      <span className="truncate">{sourceName}</span>
                     </span>
-                    <span className="font-mono tabular-nums text-[var(--lantern-ink-muted)]">
+                    <span className="shrink-0 font-mono tabular-nums text-[var(--lantern-ink-muted)]">
                       {formatShortAge(item.publishedAt)}
                     </span>
                   </div>
@@ -306,30 +357,43 @@ export function HomeSkyView({
                   </p>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t-[0.5px] border-[var(--lantern-hairline)] pt-3 text-[12px] text-[var(--lantern-ink-muted)]">
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     {item.isStarred ? (
                       <>
                         <Star className="h-3 w-3 text-[var(--lantern-seal)]" fill="currentColor" />
                         <span>星标</span>
                       </>
+                    ) : item.isRead ? (
+                      <>
+                        <CheckCircle2 className="h-3 w-3 text-[var(--lantern-ink-muted)]" />
+                        <span>已读</span>
+                      </>
                     ) : (
-                      <span>{item.isRead ? "已读" : "未读"}</span>
+                      <>
+                        <CircleDot className="h-3 w-3 text-[var(--lantern-seal)]" />
+                        <span className="font-medium text-[var(--lantern-ink-title)]">未读</span>
+                      </>
                     )}
                   </span>
-                  <span className="inline-flex items-center gap-1 transition-colors group-hover:text-[var(--lantern-ink-title)]">
-                    阅读
+                  <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-seal)]">
+                    <BookOpen className="h-3 w-3" />
+                    <span>阅读</span>
                     <ArrowRight className="lantern-icon-snap h-3 w-3" />
                   </span>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         ) : null}
 
         {/* Layout 3: Airier Compact Typographic List */}
         {layout === "list" ? (
           <div key="list" data-lantern-home-layout="list" className="mx-auto max-w-[46rem]">
-            {articles.map((item, idx) => (
+            {articles.map((item, idx) => {
+              const itemFeed = feedById.get(item.feedId);
+              const sourceName = item.author ?? itemFeed?.title ?? "Lantern";
+              return (
               <button
                 key={item.id}
                 type="button"
@@ -351,8 +415,14 @@ export function HomeSkyView({
                         className="h-[6px] w-[6px] rounded-full bg-[var(--lantern-seal)]"
                       />
                     ) : null}
+                    <FeedLogo
+                      title={itemFeed?.title ?? sourceName}
+                      siteUrl={itemFeed?.siteUrl}
+                      rawUrl={itemFeed?.rawUrl}
+                      size="sm"
+                    />
                     <span className="font-medium text-[var(--lantern-ink-muted)]">
-                      {item.author ?? "Lantern"}
+                      {sourceName}
                     </span>
                     <span className="font-mono tabular-nums text-[var(--lantern-ink-muted)]">
                       · {formatShortAge(item.publishedAt)}
@@ -392,7 +462,8 @@ export function HomeSkyView({
                   )
                 ) : null}
               </button>
-            ))}
+              );
+            })}
           </div>
         ) : null}
       </div>
