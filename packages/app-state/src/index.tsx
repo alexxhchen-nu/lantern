@@ -49,7 +49,7 @@ export type SmartView = "home" | "unread" | "today" | "starred" | "all";
 export type HomeLayout = "editorial" | "card" | "list";
 
 export const DEFAULT_APPEARANCE_PREFERENCES: Readonly<AppearancePreferences> = {
-  preset: "cotton",
+  preset: "museum",
   colorScheme: "light",
   glassBlur: 24,
   glassOpacity: 0.8,
@@ -61,7 +61,13 @@ export const DEFAULT_APPEARANCE_PREFERENCES: Readonly<AppearancePreferences> = {
   timelineLayout: "list"
 };
 
-const VALID_THEME_PRESETS = new Set<ThemePreset>(["cotton", "ivory", "celadon", "bamboo"]);
+const VALID_THEME_PRESETS = new Set<ThemePreset>([
+  "museum",
+  "cotton",
+  "ivory",
+  "celadon",
+  "bamboo"
+]);
 const VALID_COLOR_SCHEMES = new Set<ColorSchemePreference>(["light", "dark", "system"]);
 const VALID_BODY_FONTS = new Set<ReaderBodyFont>(["sans", "serif", "wenkai"]);
 const VALID_TIMELINE_LAYOUTS = new Set<TimelineLayout>(["list", "card"]);
@@ -102,9 +108,10 @@ export function filterArticlesByView(
   feedId: string | null = null
 ): Article[] {
   const scoped = feedId ? articles.filter((a) => a.feedId === feedId) : articles;
-  if (view === "unread") return scoped.filter((a) => !a.isRead);
   if (view === "starred") return scoped.filter((a) => a.isStarred);
-  return [...scoped];
+  const active = scoped.filter((a) => !a.isArchived);
+  if (view === "unread") return active.filter((a) => !a.isRead);
+  return [...active];
 }
 
 export function stepSelectedArticleId(
@@ -397,7 +404,7 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   );
 
   const unreadCount = useMemo(
-    () => articles.filter((a) => !a.isRead).length,
+    () => articles.filter((a) => !a.isRead && !a.isArchived).length,
     [articles]
   );
 
@@ -428,6 +435,19 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
         prev.map((a) => (a.id === articleId ? { ...a, isStarred: nextStarred } : a))
       );
       void resolvedPorts?.storage.toggleArticleStar(articleId, nextStarred).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const toggleArchive = useCallback(
+    (articleId: string) => {
+      const target = articlesRef.current.find((a) => a.id === articleId);
+      if (!target) return;
+      const nextArchived = !Boolean(target.isArchived);
+      setArticles((prev) =>
+        prev.map((a) => (a.id === articleId ? { ...a, isArchived: nextArchived } : a))
+      );
+      void resolvedPorts?.storage.toggleArticleArchive(articleId, nextArchived).catch(() => {});
     },
     [resolvedPorts]
   );
@@ -682,6 +702,7 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     removeSnippet,
     toggleRead,
     toggleStar,
+    toggleArchive,
     stepArticle,
     applyStarterPack,
     importSubscriptions,

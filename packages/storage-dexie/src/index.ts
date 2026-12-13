@@ -21,6 +21,23 @@ export class LanternDexieDatabase extends Dexie {
       articles: "id, feedId, publishedAt, isRead, isStarred",
       snippets: "id, enabled"
     });
+    this.version(2)
+      .stores({
+        groups: "id, parentId, sortOrder",
+        feeds: "id, rawUrl, groupId",
+        articles: "id, feedId, publishedAt, isRead, isStarred, isArchived",
+        snippets: "id, enabled"
+      })
+      .upgrade((tx) =>
+        tx
+          .table("articles")
+          .toCollection()
+          .modify((article: Article) => {
+            if (typeof article.isArchived !== "boolean") {
+              article.isArchived = false;
+            }
+          })
+      );
   }
 }
 
@@ -43,10 +60,10 @@ export function createDexieStorageAdapter(
       });
     },
     listArticles: async (feedId) => {
-      if (feedId) {
-        return db.articles.where("feedId").equals(feedId).reverse().sortBy("publishedAt");
-      }
-      return db.articles.orderBy("publishedAt").reverse().toArray();
+      const rows = feedId
+        ? await db.articles.where("feedId").equals(feedId).reverse().sortBy("publishedAt")
+        : await db.articles.orderBy("publishedAt").reverse().toArray();
+      return rows.map((row) => ({ ...row, isArchived: Boolean(row.isArchived) }));
     },
     upsertArticles: async (articles) => {
       if (articles.length === 0) return;
@@ -54,11 +71,17 @@ export function createDexieStorageAdapter(
         const existing = await db.articles.bulkGet(articles.map((a) => a.id));
         const merged = articles.map((incoming, i) => {
           const prev = existing[i];
-          if (!prev) return incoming;
+          if (!prev) {
+            return {
+              ...incoming,
+              isArchived: Boolean(incoming.isArchived)
+            };
+          }
           return {
             ...incoming,
             isRead: prev.isRead,
-            isStarred: prev.isStarred
+            isStarred: prev.isStarred,
+            isArchived: Boolean(prev.isArchived)
           };
         });
         await db.articles.bulkPut(merged);
@@ -69,6 +92,9 @@ export function createDexieStorageAdapter(
     },
     toggleArticleStar: async (articleId, isStarred) => {
       await db.articles.update(articleId, { isStarred });
+    },
+    toggleArticleArchive: async (articleId, isArchived) => {
+      await db.articles.update(articleId, { isArchived });
     },
     listSnippets: () => db.snippets.toArray(),
     upsertSnippet: async (snippet) => {
@@ -117,15 +143,24 @@ export function createMemoryStorageAdapter(initial?: {
     listArticles: async (feedId) =>
       [...articles.values()]
         .filter((a) => (feedId ? a.feedId === feedId : true))
-        .sort((a, b) => b.publishedAt - a.publishedAt),
+        .sort((a, b) => b.publishedAt - a.publishedAt)
+        .map((a) => ({ ...a, isArchived: Boolean(a.isArchived) })),
     upsertArticles: async (items) => {
       for (const item of items) {
         const existing = articles.get(item.id);
         articles.set(
           item.id,
           existing
-            ? { ...item, isRead: existing.isRead, isStarred: existing.isStarred }
-            : item
+            ? {
+                ...item,
+                isRead: existing.isRead,
+                isStarred: existing.isStarred,
+                isArchived: Boolean(existing.isArchived)
+              }
+            : {
+                ...item,
+                isArchived: Boolean(item.isArchived)
+              }
         );
       }
     },
@@ -136,6 +171,10 @@ export function createMemoryStorageAdapter(initial?: {
     toggleArticleStar: async (articleId, isStarred) => {
       const existing = articles.get(articleId);
       if (existing) articles.set(articleId, { ...existing, isStarred });
+    },
+    toggleArticleArchive: async (articleId, isArchived) => {
+      const existing = articles.get(articleId);
+      if (existing) articles.set(articleId, { ...existing, isArchived });
     },
     listSnippets: async () => [...snippets.values()],
     upsertSnippet: async (snippet) => {

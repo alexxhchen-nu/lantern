@@ -74,7 +74,7 @@ describe("Layer 1 appearance palettes, persistence, and DOM sync", () => {
     document.documentElement.style.cssText = "";
   });
 
-  it("satisfies WCAG AA >= 4.5:1 across all 8 preset-and-scheme palettes with zero #000000", () => {
+  it("satisfies WCAG AA >= 4.5:1 across all 10 preset-and-scheme palettes with zero #000000 and Cal Sans @font-face", () => {
     const tokensPath = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
       "../styles/tokens.css"
@@ -84,6 +84,11 @@ describe("Layer 1 appearance palettes, persistence, and DOM sync", () => {
     expect(tokensCss).toContain("prefers-reduced-transparency: reduce");
     expect(tokensCss).toContain("prefers-contrast: more");
     expect(tokensCss).toContain(".lantern-glass-surface");
+    expect(tokensCss).toContain("@font-face");
+    expect(tokensCss).toContain("/fonts/CalSans-SemiBold.ttf");
+    expect(tokensCss).toContain("font-display: swap");
+    expect(THEME_PRESETS).toHaveLength(5);
+    expect(THEME_PRESETS[0]?.id).toBe("museum");
 
     for (const preset of THEME_PRESETS) {
       for (const scheme of ["light", "dark"] as const) {
@@ -102,8 +107,15 @@ describe("Layer 1 appearance palettes, persistence, and DOM sync", () => {
         expect(contrastRatio(p.inkMuted, p.canvas)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(p.inkMuted, p.surfaceSoft)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(p.accent, p.canvas)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(p.primaryForeground, p.accent)).toBeGreaterThanOrEqual(4.5);
+
+        if (preset.id === "museum") {
+          // Terracotta seal (#C97B63 / #D3937E) is restricted strictly to non-text dot & star icons
+          expect([p.inkTitle, p.inkBody, p.inkMuted, p.accent]).not.toContain(p.seal);
+          expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(3.0);
+        } else {
+          expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(4.5);
+        }
       }
     }
   });

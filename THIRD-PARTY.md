@@ -18,6 +18,14 @@ This repository does **not** include a copy of Lucid's `theme.css`. The
 prototype does not load Lucid as a stylesheet; it reuses extracted token
 values. The `design/` drafts do not copy Lucid's Obsidian selectors.
 
+## Cal Sans (SIL Open Font License 1.1)
+
+Display and UI headings bundle the single-weight `CalSans-SemiBold.ttf` typeface synced from [alexxhchen-nu/lantern-ios](https://github.com/alexxhchen-nu/lantern-ios) (`Lantern/Fonts/`):
+
+- Upstream project: [calcom/font](https://github.com/calcom/font) (`Copyright 2021 The Cal Sans Project Authors`)
+- Bundled files: [`apps/web/public/fonts/CalSans-SemiBold.ttf`](apps/web/public/fonts/CalSans-SemiBold.ttf) and [`apps/web/public/fonts/CalSans-OFL.txt`](apps/web/public/fonts/CalSans-OFL.txt)
+- License: SIL Open Font License, Version 1.1 (see `apps/web/public/fonts/CalSans-OFL.txt`)
+
 ## Other references (no code copied)
 
 Mechanism research in `research/` cites open-source readers (Folo, Fluent

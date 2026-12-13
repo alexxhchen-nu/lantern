@@ -30,9 +30,34 @@ export interface ThemePresetDefinition {
 
 export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
   {
+    id: "museum",
+    label: "现代博物",
+    subtitle: "默认藏蓝纸面与陶土印",
+    light: {
+      canvas: "#ffffff",
+      surfaceSoft: "#edeff3",
+      inkTitle: "#22356f",
+      inkBody: "#22356f",
+      inkMuted: "#596893",
+      accent: "#22356f",
+      seal: "#c97b63",
+      primaryForeground: "#ffffff"
+    },
+    dark: {
+      canvas: "#0e1428",
+      surfaceSoft: "#151d36",
+      inkTitle: "#f9f5eb",
+      inkBody: "#f9f5eb",
+      inkMuted: "#989fb3",
+      accent: "#f9f5eb",
+      seal: "#d3937e",
+      primaryForeground: "#0e1428"
+    }
+  },
+  {
     id: "cotton",
     label: "素宣纯白",
-    subtitle: "默认纯净棉纸",
+    subtitle: "纯净棉纸墨色",
     light: {
       canvas: "#ffffff",
       surfaceSoft: "#fafafa",

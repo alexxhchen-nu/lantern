@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
+  Archive,
+  ArchiveRestore,
   Check,
   ExternalLink,
   LayoutGrid,
@@ -37,6 +39,7 @@ import { HomeSkyView } from "./components/HomeSkyView";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
+import { getTitleInitial } from "./lib/monogram";
 import { sanitizeArticleHtml } from "./lib/sanitize";
 import {
   clearProxyConfig,
@@ -56,7 +59,7 @@ import {
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 function formatRelativeAge(ts: number): string {
@@ -96,6 +99,7 @@ function LanternShell({
   const [controlsOpen, setControlsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
+  const [timelineQuery, setTimelineQuery] = useState("");
   const [feedInput, setFeedInput] = useState("");
   const [feedError, setFeedError] = useState<string | null>(null);
   const readerScrollRef = useRef<HTMLElement | null>(null);
@@ -142,6 +146,9 @@ function LanternShell({
       } else if (key === "m" && workspace.activeArticle) {
         event.preventDefault();
         workspace.toggleRead(workspace.activeArticle.id);
+      } else if (key === "e" && workspace.activeArticle) {
+        event.preventDefault();
+        workspace.toggleArchive(workspace.activeArticle.id);
       } else if (key === "o" && workspace.activeArticle?.url) {
         event.preventDefault();
         window.open(workspace.activeArticle.url, "_blank", "noopener,noreferrer");
@@ -169,6 +176,14 @@ function LanternShell({
 
   const hasSubscriptions = workspace.feeds.length > 0;
   const isHomeView = workspace.selectedFeedId === null && workspace.view === "home";
+  const activeNonArchivedArticles = workspace.articles.filter((a) => !a.isArchived);
+  const normalizedTimelineQuery = timelineQuery.trim().toLowerCase();
+  const filteredTimelineArticles = normalizedTimelineQuery
+    ? workspace.visibleArticles.filter((article) => {
+        const haystack = `${article.title} ${article.summary} ${article.author ?? ""}`.toLowerCase();
+        return haystack.includes(normalizedTimelineQuery);
+      })
+    : workspace.visibleArticles;
   const feedErrorCount = Object.values(workspace.feedSyncStatus).filter(
     (s) => s.status === "error"
   ).length;
@@ -244,8 +259,8 @@ function LanternShell({
                       [
                         { id: "home", label: "首页", count: null },
                         { id: "unread", label: "全部未读", count: workspace.unreadCount },
-                        { id: "today", label: "今日精选", count: workspace.articles.length },
-                        { id: "starred", label: "朱印收藏", count: workspace.starredCount }
+                        { id: "today", label: "今日精选", count: activeNonArchivedArticles.length },
+                        { id: "starred", label: "星标", count: workspace.starredCount }
                       ] as const
                     ).map((item) => {
                       const active =
@@ -288,7 +303,7 @@ function LanternShell({
                   <nav className="space-y-0.5">
                     {workspace.feeds.map((feed) => {
                       const feedUnread = workspace.articles.filter(
-                        (a) => a.feedId === feed.id && !a.isRead
+                        (a) => a.feedId === feed.id && !a.isRead && !a.isArchived
                       ).length;
                       const feedSync = workspace.feedSyncStatus[feed.id];
                       const active = workspace.selectedFeedId === feed.id;
@@ -385,7 +400,7 @@ function LanternShell({
             <ResizablePanel defaultSize={isHomeView ? "84%" : "59%"} minSize="38%">
               {isHomeView ? (
                 <HomeSkyView
-                  articles={workspace.articles}
+                  articles={activeNonArchivedArticles}
                   layout={workspace.homeLayout}
                   onChangeLayout={workspace.setHomeLayout}
                   showCovers={workspace.showCovers}
@@ -407,7 +422,10 @@ function LanternShell({
                     className="lantern-article-in mx-auto w-full"
                     style={{ maxWidth: "var(--lantern-measure, 39rem)" }}
                   >
-                    <div className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]">
+                    <div
+                      data-lantern-meta="true"
+                      className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
+                    >
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
@@ -443,7 +461,10 @@ function LanternShell({
                       {workspace.activeArticle.title}
                     </h1>
 
-                    <p className="mb-7 border-b border-[var(--lantern-hairline)] pb-5 text-[13px] tabular-nums text-[var(--lantern-ink-muted)]">
+                    <p
+                      data-lantern-meta="true"
+                      className="mb-7 border-b-[0.5px] border-[var(--lantern-hairline)] pb-5 text-[13px] tabular-nums text-[var(--lantern-ink-muted)]"
+                    >
                       {workspace.activeArticle.author ?? "Lantern"} ·{" "}
                       {formatRelativeAge(workspace.activeArticle.publishedAt)}
                     </p>
@@ -514,6 +535,24 @@ function LanternShell({
                         />
                         收藏
                       </button>
+                      <button
+                        type="button"
+                        aria-label={workspace.activeArticle.isArchived ? "取消归档" : "归档文章"}
+                        aria-pressed={Boolean(workspace.activeArticle.isArchived)}
+                        onClick={() => workspace.toggleArchive(workspace.activeArticle!.id)}
+                        className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                          workspace.activeArticle.isArchived
+                            ? "text-[var(--lantern-ink-title)]"
+                            : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                        }`}
+                      >
+                        {workspace.activeArticle.isArchived ? (
+                          <ArchiveRestore className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <Archive className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        {workspace.activeArticle.isArchived ? "取消归档" : "归档"}
+                      </button>
                       <span
                         aria-hidden="true"
                         className="mx-1 h-4 w-px bg-[var(--lantern-hairline)]"
@@ -561,13 +600,13 @@ function LanternShell({
                 data-lantern-region="timeline"
                 className="flex h-full flex-col border-l border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]"
               >
-                <div className="flex items-center justify-between border-b border-[var(--lantern-hairline)] px-4 py-3.5">
+                <div className="flex items-center justify-between border-b-[0.5px] border-[var(--lantern-hairline)] px-4 py-3.5">
                   <div className="flex items-center gap-3.5">
                     {(
                       [
                         { id: "unread", label: "未读" },
                         { id: "all", label: "全部" },
-                        { id: "starred", label: "收藏" }
+                        { id: "starred", label: "星标" }
                       ] as Array<{ id: SmartView; label: string }>
                     ).map((tab) => {
                       const active = workspace.view === tab.id;
@@ -621,146 +660,212 @@ function LanternShell({
                   </div>
                 </div>
 
+                <div className="border-b-[0.5px] border-[var(--lantern-hairline)] px-3 py-2">
+                  <label className="flex items-center gap-2 rounded-lg bg-[var(--lantern-surface-soft)] px-2.5 py-1.5 text-[12px] text-[var(--lantern-ink-muted)]">
+                    <Search className="h-3.5 w-3.5 shrink-0" />
+                    <input
+                      type="search"
+                      aria-label="搜索时间线文章"
+                      placeholder="搜索当前队列…"
+                      value={timelineQuery}
+                      onChange={(e) => setTimelineQuery(e.target.value)}
+                      className="w-full bg-transparent text-[12px] text-[var(--lantern-ink-title)] placeholder:text-[var(--lantern-ink-muted)] outline-none"
+                    />
+                  </label>
+                </div>
+
                 <div
                   data-lantern-layout={workspace.timelineLayout}
                   className={`flex-1 overflow-y-auto px-2.5 py-2 ${
                     workspace.timelineLayout === "card" ? "space-y-2.5 px-3 py-3" : ""
                   }`}
                 >
-                  {workspace.visibleArticles.length === 0 ? (
+                  {filteredTimelineArticles.length === 0 ? (
                     <p className="px-3 py-8 text-center text-[12.5px] text-[var(--lantern-ink-muted)]">
                       当前视图已清空
                     </p>
                   ) : (
-                    workspace.visibleArticles.map((item, idx) => {
+                    filteredTimelineArticles.map((item, idx) => {
                       const selected = workspace.activeArticle?.id === item.id;
-                      const showThumb = workspace.showCovers && Boolean(item.thumbnailUrl);
+                      const showCoverSlot = workspace.showCovers;
 
                       if (workspace.timelineLayout === "card") {
                         return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            data-lantern-article-id={item.id}
-                            data-selected={selected ? "true" : "false"}
-                            data-read={item.isRead ? "true" : "false"}
-                            onClick={() => workspace.selectArticle(item.id)}
-                            className={`lantern-card-interactive block w-full rounded-xl border p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
-                              selected
-                                ? "border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-active)]"
-                                : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] hover:border-[var(--lantern-hairline-strong)]"
-                            }`}
-                          >
-                            {showThumb ? (
-                              <img
-                                src={item.thumbnailUrl!}
-                                alt=""
-                                className="mb-3 h-28 w-full rounded-lg bg-transparent object-contain"
-                              />
-                            ) : null}
-                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums">
-                              <span className="font-mono text-[var(--lantern-ink-muted)]">
-                                {formatRelativeAge(item.publishedAt)}
-                              </span>
-                              <span
-                                className={`truncate font-medium ${
-                                  item.isStarred
-                                    ? "text-[var(--lantern-seal)]"
-                                    : "text-[var(--lantern-ink-muted)]"
-                                }`}
-                              >
-                                {item.author ?? "Lantern"}
-                              </span>
-                            </div>
-                            <div
-                              className={`line-clamp-2 text-[15px] leading-[1.42] ${
-                                item.isRead
-                                  ? "font-normal text-[var(--lantern-ink-muted)]"
-                                  : "font-semibold text-[var(--lantern-ink-title)]"
+                          <div key={item.id} className="group relative">
+                            <button
+                              type="button"
+                              data-lantern-article-id={item.id}
+                              data-selected={selected ? "true" : "false"}
+                              data-read={item.isRead ? "true" : "false"}
+                              data-archived={item.isArchived ? "true" : "false"}
+                              onClick={() => workspace.selectArticle(item.id)}
+                              className={`lantern-card-interactive block w-full rounded-xl border-[0.5px] p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                                selected
+                                  ? "border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-active)]"
+                                  : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] hover:border-[var(--lantern-hairline-strong)]"
                               }`}
-                              style={{ fontFamily: "var(--lantern-font-display)" }}
                             >
-                              {item.title}
-                            </div>
-                            <div className="mt-1.5 line-clamp-2 text-[12px] leading-[1.55] text-[var(--lantern-ink-muted)]">
-                              {item.summary}
-                            </div>
-                          </button>
+                              {showCoverSlot ? (
+                                item.thumbnailUrl ? (
+                                  <img
+                                    src={item.thumbnailUrl}
+                                    alt=""
+                                    className="mb-3 h-28 w-full rounded-lg bg-transparent object-contain"
+                                  />
+                                ) : (
+                                  <div
+                                    data-lantern-monogram="true"
+                                    aria-hidden="true"
+                                    className="mb-3 grid h-[52px] w-[52px] place-items-center rounded-[3px] border-[0.5px] border-[var(--lantern-hairline-strong)] bg-transparent text-[18px] font-semibold text-[var(--lantern-ink-title)]"
+                                    style={{ fontFamily: "var(--lantern-font-display)" }}
+                                  >
+                                    {getTitleInitial(item.title)}
+                                  </div>
+                                )
+                              ) : null}
+                              <div
+                                data-lantern-meta="true"
+                                className="mb-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums"
+                              >
+                                <span className="font-mono text-[var(--lantern-ink-muted)]">
+                                  {formatRelativeAge(item.publishedAt)}
+                                </span>
+                                <span
+                                  className={`truncate font-medium ${
+                                    item.isStarred
+                                      ? "text-[var(--lantern-ink-title)]"
+                                      : "text-[var(--lantern-ink-muted)]"
+                                  }`}
+                                >
+                                  {item.author ?? "Lantern"}
+                                </span>
+                              </div>
+                              <div
+                                className={`line-clamp-2 text-[15px] leading-[1.42] ${
+                                  item.isRead
+                                    ? "font-normal text-[var(--lantern-ink-muted)]"
+                                    : "font-semibold text-[var(--lantern-ink-title)]"
+                                }`}
+                                style={{ fontFamily: "var(--lantern-font-display)" }}
+                              >
+                                {item.title}
+                              </div>
+                              <div className="mt-1.5 line-clamp-2 text-[12px] leading-[1.55] text-[var(--lantern-ink-muted)]">
+                                {item.summary}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={item.isArchived ? `取消归档 ${item.title}` : `归档 ${item.title}`}
+                              onClick={() => workspace.toggleArchive(item.id)}
+                              className="lantern-press absolute right-2.5 bottom-2.5 grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                            >
+                              {item.isArchived ? (
+                                <ArchiveRestore className="h-3.5 w-3.5" />
+                              ) : (
+                                <Archive className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
                         );
                       }
 
                       return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          data-lantern-article-id={item.id}
-                          data-selected={selected ? "true" : "false"}
-                          data-read={item.isRead ? "true" : "false"}
-                          onClick={() => workspace.selectArticle(item.id)}
-                          className={`lantern-row-interactive relative grid w-full gap-3 rounded-[10px] py-3.5 pr-3 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
-                            showThumb
-                              ? "grid-cols-[minmax(0,1fr)_52px]"
-                              : "grid-cols-[minmax(0,1fr)]"
-                          } ${
-                            selected
-                              ? "bg-[var(--lantern-surface-active)]"
-                              : "hover:bg-[var(--lantern-surface-hover)]"
-                          } ${
-                            idx > 0 && !selected
-                              ? "border-t border-[var(--lantern-hairline)]"
-                              : ""
-                          }`}
-                        >
-                          {!item.isRead ? (
-                            <span
-                              data-lantern-unread-dot="true"
-                              aria-hidden="true"
-                              className={`absolute top-5 left-2 h-[5px] w-[5px] rounded-full ${
-                                item.isStarred
-                                  ? "bg-[var(--lantern-seal)]"
-                                  : "bg-[var(--lantern-ink-title)]"
-                              }`}
-                            />
-                          ) : null}
-
-                          <div className="min-w-0">
-                            <div className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums">
+                        <div key={item.id} className="group relative">
+                          <button
+                            type="button"
+                            data-lantern-article-id={item.id}
+                            data-selected={selected ? "true" : "false"}
+                            data-read={item.isRead ? "true" : "false"}
+                            data-archived={item.isArchived ? "true" : "false"}
+                            onClick={() => workspace.selectArticle(item.id)}
+                            className={`lantern-row-interactive relative grid w-full gap-3 rounded-[10px] py-3.5 pr-8 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                              showCoverSlot
+                                ? "grid-cols-[minmax(0,1fr)_52px]"
+                                : "grid-cols-[minmax(0,1fr)]"
+                            } ${
+                              selected
+                                ? "bg-[var(--lantern-surface-active)]"
+                                : "hover:bg-[var(--lantern-surface-hover)]"
+                            } ${
+                              idx > 0 && !selected
+                                ? "border-t-[0.5px] border-[var(--lantern-hairline)]"
+                                : ""
+                            }`}
+                          >
+                            {!item.isRead ? (
                               <span
-                                className={`truncate font-medium ${
-                                  item.isStarred
-                                    ? "text-[var(--lantern-seal)]"
-                                    : "text-[var(--lantern-ink-muted)]"
-                                }`}
-                              >
-                                {item.author ?? "Lantern"}
-                              </span>
-                              <span className="shrink-0 font-mono text-[var(--lantern-ink-muted)]">
-                                {formatRelativeAge(item.publishedAt)}
-                              </span>
-                            </div>
-                            <div
-                              className={`line-clamp-2 text-[14.5px] leading-[1.46] ${
-                                item.isRead
-                                  ? "font-normal text-[var(--lantern-ink-muted)]"
-                                  : "font-semibold text-[var(--lantern-ink-title)]"
-                              }`}
-                              style={{ fontFamily: "var(--lantern-font-display)" }}
-                            >
-                              {item.title}
-                            </div>
-                            <div className="mt-1 truncate text-[12.5px] text-[var(--lantern-ink-muted)]">
-                              {item.summary}
-                            </div>
-                          </div>
+                                data-lantern-unread-dot="true"
+                                aria-hidden="true"
+                                className="absolute top-5 left-2 h-[6px] w-[6px] rounded-full bg-[var(--lantern-seal)]"
+                              />
+                            ) : null}
 
-                          {showThumb ? (
-                            <img
-                              src={item.thumbnailUrl!}
-                              alt=""
-                              className="h-[52px] w-[52px] shrink-0 self-center rounded-xl bg-transparent object-contain"
-                            />
-                          ) : null}
-                        </button>
+                            <div className="min-w-0">
+                              <div
+                                data-lantern-meta="true"
+                                className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums"
+                              >
+                                <span
+                                  className={`truncate font-medium ${
+                                    item.isStarred
+                                      ? "text-[var(--lantern-ink-title)]"
+                                      : "text-[var(--lantern-ink-muted)]"
+                                  }`}
+                                >
+                                  {item.author ?? "Lantern"}
+                                </span>
+                                <span className="shrink-0 font-mono text-[var(--lantern-ink-muted)]">
+                                  {formatRelativeAge(item.publishedAt)}
+                                </span>
+                              </div>
+                              <div
+                                className={`line-clamp-2 text-[14.5px] leading-[1.46] ${
+                                  item.isRead
+                                    ? "font-normal text-[var(--lantern-ink-muted)]"
+                                    : "font-semibold text-[var(--lantern-ink-title)]"
+                                }`}
+                                style={{ fontFamily: "var(--lantern-font-display)" }}
+                              >
+                                {item.title}
+                              </div>
+                              <div className="mt-1 truncate text-[12.5px] text-[var(--lantern-ink-muted)]">
+                                {item.summary}
+                              </div>
+                            </div>
+
+                            {showCoverSlot ? (
+                              item.thumbnailUrl ? (
+                                <img
+                                  src={item.thumbnailUrl}
+                                  alt=""
+                                  className="h-[52px] w-[52px] shrink-0 self-center rounded-xl bg-transparent object-contain"
+                                />
+                              ) : (
+                                <span
+                                  data-lantern-monogram="true"
+                                  aria-hidden="true"
+                                  className="grid h-[52px] w-[52px] shrink-0 self-center place-items-center rounded-[3px] border-[0.5px] border-[var(--lantern-hairline-strong)] bg-transparent text-[18px] font-semibold text-[var(--lantern-ink-title)]"
+                                  style={{ fontFamily: "var(--lantern-font-display)" }}
+                                >
+                                  {getTitleInitial(item.title)}
+                                </span>
+                              )
+                            ) : null}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={item.isArchived ? `取消归档 ${item.title}` : `归档 ${item.title}`}
+                            onClick={() => workspace.toggleArchive(item.id)}
+                            className="lantern-press absolute right-1.5 bottom-2 grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                          >
+                            {item.isArchived ? (
+                              <ArchiveRestore className="h-3.5 w-3.5" />
+                            ) : (
+                              <Archive className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
                       );
                     })
                   )}
@@ -815,6 +920,7 @@ function LanternShell({
         open={commandOpen}
         onOpenChange={setCommandOpen}
         feeds={workspace.feeds}
+        articles={workspace.articles}
         onSelectView={(nextView) =>
           runViewTransition(() => {
             workspace.setSelectedFeedId(null);
@@ -827,10 +933,18 @@ function LanternShell({
             workspace.setView("all");
           })
         }
+        onSelectArticle={(articleId) =>
+          runViewTransition(() => {
+            workspace.setSelectedFeedId(null);
+            workspace.setView("all");
+            workspace.selectArticle(articleId);
+          })
+        }
         onOpenControls={() => setControlsOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
         onRefreshAll={() => void workspace.refreshAllFeeds()}
         onChangeColorScheme={workspace.setColorScheme}
+        onChangePreset={workspace.setPreset}
       />
 
       <Dialog open={addFeedOpen} onOpenChange={setAddFeedOpen}>

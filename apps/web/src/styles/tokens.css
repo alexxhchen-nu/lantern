@@ -1,41 +1,49 @@
-/* Lantern 3-Layer Design Tokens — Pure White Cotton Paper Default + Official Zhongguose Presets */
+/* Lantern 3-Layer Design Tokens — Modern Museum Default + Official Zhongguose Presets */
+@font-face {
+  font-family: "Cal Sans";
+  src: url("/fonts/CalSans-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 
-  /* Layer A: Pure-white archival cotton paper primitives */
+  /* Layer A: Modern Museum archival primitives (synced with lantern-ios) */
   --zgs-pure-white: #ffffff;
-  --zgs-cotton-rail: #fafafa;
-  --zgs-mose: #141413;
-  --zgs-songyanmo: #2e2e2d;
-  --zgs-zhuqiang: #c41e3a;
+  --zgs-museum-soft: #edeff3;
+  --zgs-museum-navy: #22356f;
+  --zgs-museum-muted: #596893;
+  --zgs-museum-terracotta: #c97b63;
 
   /* Layer B: Stable public semantic tokens (--lantern-*) */
   --lantern-canvas: var(--zgs-pure-white);
-  --lantern-surface-soft: var(--zgs-cotton-rail);
-  --lantern-surface-warm: rgba(20, 20, 19, 0.045);
-  --lantern-surface-hover: rgba(20, 20, 19, 0.035);
-  --lantern-surface-active: rgba(20, 20, 19, 0.06);
-  --lantern-ink-title: var(--zgs-mose);
-  --lantern-ink-body: var(--zgs-songyanmo);
-  --lantern-ink-muted: #5c5c59;
-  --lantern-accent: #141413;
-  --lantern-seal: var(--zgs-zhuqiang);
-  --lantern-hairline: rgba(20, 20, 19, 0.08);
-  --lantern-hairline-strong: rgba(20, 20, 19, 0.16);
+  --lantern-surface-soft: var(--zgs-museum-soft);
+  --lantern-surface-warm: rgba(34, 53, 111, 0.055);
+  --lantern-surface-hover: rgba(34, 53, 111, 0.045);
+  --lantern-surface-active: rgba(34, 53, 111, 0.09);
+  --lantern-ink-title: var(--zgs-museum-navy);
+  --lantern-ink-body: var(--zgs-museum-navy);
+  --lantern-ink-muted: var(--zgs-museum-muted);
+  --lantern-accent: var(--zgs-museum-navy);
+  --lantern-seal: var(--zgs-museum-terracotta);
+  --lantern-hairline: rgba(34, 53, 111, 0.1);
+  --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
   --lantern-glass-rgb: 255 255 255;
   --lantern-glass-blur: 24px;
   --lantern-glass-opacity: 0.8;
   --lantern-glass: rgb(var(--lantern-glass-rgb) / var(--lantern-glass-opacity));
-  --lantern-shadow-float: 0 10px 32px rgba(20, 20, 19, 0.08), 0 1px 2px rgba(20, 20, 19, 0.05);
+  --lantern-shadow-float: 0 10px 32px rgba(34, 53, 111, 0.09), 0 1px 2px rgba(34, 53, 111, 0.05);
 
   /* Typography & reader measure ramp driven by Layer 1 controls */
   --p-scale: 1;
   --lantern-measure: 39rem;
-  --lantern-font-display: "Newsreader", "Noto Serif SC", "Songti SC", serif;
-  --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
-  --lantern-font-ui: "Hedvig Letters Sans", "Noto Sans SC", "PingFang SC", sans-serif;
+  --lantern-font-display: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --lantern-font-body: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --lantern-font-ui: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --lantern-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --lantern-body-line-height: 1.88;
+  --lantern-body-line-height: 1.85;
 
   /* oil-motion-effect mathematically computed spring tokens (spring.mjs) */
   --spring-snap: linear(0, 0.0543, 0.1756, 0.3201, 0.4626, 0.59, 0.697, 0.7828, 0.8491, 0.8987, 0.9346, 0.9598, 0.977, 0.9883, 1);
@@ -71,7 +79,43 @@
   --lg-fill: var(--lantern-accent);
 }
 
-/* Official zhongguose light presets (Layer 1) */
+/* Modern Museum & Official zhongguose light presets (Layer 1) */
+:root[data-lantern-preset="museum"] {
+  --lantern-canvas: #ffffff;
+  --lantern-surface-soft: #edeff3;
+  --lantern-surface-warm: rgba(34, 53, 111, 0.055);
+  --lantern-surface-hover: rgba(34, 53, 111, 0.045);
+  --lantern-surface-active: rgba(34, 53, 111, 0.09);
+  --lantern-ink-title: #22356f;
+  --lantern-ink-body: #22356f;
+  --lantern-ink-muted: #596893;
+  --lantern-accent: #22356f;
+  --lantern-seal: #c97b63;
+  --lantern-hairline: rgba(34, 53, 111, 0.1);
+  --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
+  --lantern-glass-rgb: 255 255 255;
+  --lantern-shadow-float: 0 10px 32px rgba(34, 53, 111, 0.09), 0 1px 2px rgba(34, 53, 111, 0.05);
+  --primary-foreground: #ffffff;
+}
+
+:root[data-lantern-preset="cotton"] {
+  --lantern-canvas: #ffffff;
+  --lantern-surface-soft: #fafafa;
+  --lantern-surface-warm: rgba(20, 20, 19, 0.045);
+  --lantern-surface-hover: rgba(20, 20, 19, 0.035);
+  --lantern-surface-active: rgba(20, 20, 19, 0.06);
+  --lantern-ink-title: #141413;
+  --lantern-ink-body: #2e2e2d;
+  --lantern-ink-muted: #5c5c59;
+  --lantern-accent: #141413;
+  --lantern-seal: #c41e3a;
+  --lantern-hairline: rgba(20, 20, 19, 0.08);
+  --lantern-hairline-strong: rgba(20, 20, 19, 0.16);
+  --lantern-glass-rgb: 255 255 255;
+  --lantern-shadow-float: 0 10px 32px rgba(20, 20, 19, 0.08), 0 1px 2px rgba(20, 20, 19, 0.05);
+  --primary-foreground: #ffffff;
+}
+
 :root[data-lantern-preset="ivory"] {
   --lantern-canvas: #fffef8;
   --lantern-surface-soft: #f8f4ed;
@@ -123,9 +167,28 @@
   --primary-foreground: #f4faf7;
 }
 
-/* Mineral ink-stone dark palettes (zero #000000, >= 5.8:1 WCAG AA contrast) */
-:root[data-lantern-theme="dark"] {
+/* Deep Museum Indigo & Mineral ink-stone dark palettes (zero #000000, >= 4.5:1 WCAG AA contrast) */
+:root[data-lantern-theme="dark"],
+:root[data-lantern-preset="museum"][data-lantern-theme="dark"] {
   color-scheme: dark;
+  --lantern-canvas: #0e1428;
+  --lantern-surface-soft: #151d36;
+  --lantern-surface-warm: rgba(249, 245, 235, 0.06);
+  --lantern-surface-hover: rgba(249, 245, 235, 0.06);
+  --lantern-surface-active: rgba(249, 245, 235, 0.12);
+  --lantern-ink-title: #f9f5eb;
+  --lantern-ink-body: #f9f5eb;
+  --lantern-ink-muted: #989fb3;
+  --lantern-accent: #f9f5eb;
+  --lantern-seal: #d3937e;
+  --lantern-hairline: rgba(249, 245, 235, 0.14);
+  --lantern-hairline-strong: rgba(249, 245, 235, 0.22);
+  --lantern-glass-rgb: 14 20 40;
+  --lantern-shadow-float: 0 12px 36px rgba(6, 9, 20, 0.5), 0 1px 2px rgba(6, 9, 20, 0.35);
+  --primary-foreground: #0e1428;
+}
+
+:root[data-lantern-preset="cotton"][data-lantern-theme="dark"] {
   --lantern-canvas: #141517;
   --lantern-surface-soft: #1c1e21;
   --lantern-surface-warm: rgba(242, 241, 236, 0.06);
@@ -190,11 +253,11 @@
 
 /* Reader body typography modes (Layer 1) */
 :root[data-lantern-font="sans"] {
-  --lantern-font-body: "Hedvig Letters Sans", "DM Sans", "Noto Sans SC", "PingFang SC", sans-serif;
-  --lantern-body-line-height: 1.88;
+  --lantern-font-body: "Cal Sans", "CalSans-SemiBold", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --lantern-body-line-height: 1.85;
 }
 :root[data-lantern-font="serif"] {
-  --lantern-font-body: "Newsreader", "Noto Serif SC", "Songti SC", serif;
+  --lantern-font-body: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", serif;
   --lantern-body-line-height: 1.92;
 }
 :root[data-lantern-font="wenkai"] {
@@ -234,12 +297,12 @@
 
 @media (prefers-contrast: more) {
   :root {
-    --lantern-hairline: rgba(20, 20, 19, 0.24);
-    --lantern-hairline-strong: rgba(20, 20, 19, 0.42);
+    --lantern-hairline: rgba(34, 53, 111, 0.26);
+    --lantern-hairline-strong: rgba(34, 53, 111, 0.44);
   }
   :root[data-lantern-theme="dark"] {
-    --lantern-hairline: rgba(244, 241, 234, 0.28);
-    --lantern-hairline-strong: rgba(244, 241, 234, 0.48);
+    --lantern-hairline: rgba(249, 245, 235, 0.28);
+    --lantern-hairline-strong: rgba(249, 245, 235, 0.48);
   }
 }
 

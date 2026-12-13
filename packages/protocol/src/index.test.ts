@@ -32,18 +32,19 @@ describe("@lantern/protocol contracts", () => {
       "listFeeds",
       "deleteFeed",
       "listArticles",
+      "toggleArticleArchive",
       "listSnippets",
       "deleteSnippet"
     ];
     expect(health.ok).toBe(true);
     expect(proxyErr.ok).toBe(false);
     expect(syncStatus.status).toBe("error");
-    expect(adapterKeys).toHaveLength(6);
+    expect(adapterKeys).toHaveLength(7);
   });
 
   it("models AppearancePreferences Layer 1 theme and glass contract fields", () => {
     const prefs: AppearancePreferences = {
-      preset: "cotton",
+      preset: "museum",
       colorScheme: "system",
       glassBlur: 24,
       glassOpacity: 0.8,
@@ -54,7 +55,7 @@ describe("@lantern/protocol contracts", () => {
       showCovers: false,
       timelineLayout: "list"
     };
-    expect(prefs.preset).toBe("cotton");
+    expect(prefs.preset).toBe("museum");
     expect(prefs.colorScheme).toBe("system");
     expect(prefs.readingMeasure).toBe(39);
   });

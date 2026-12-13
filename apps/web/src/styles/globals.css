@@ -40,6 +40,27 @@ body {
   background-color: var(--lantern-canvas);
   color: var(--lantern-ink-body);
   font-family: var(--lantern-font-ui);
+  font-synthesis-weight: none;
   margin: 0;
   -webkit-font-smoothing: antialiased;
+}
+
+/* CJK-Latin typography parity: left alignment, no synthetic bolding on Cal Sans, gentle punctuation kerning */
+[data-lantern-region="reader"] article {
+  text-align: left;
+  text-wrap: pretty;
+  text-spacing-trim: space-all;
+  font-feature-settings: "palt" 1;
+}
+
+[data-lantern-region="reader"] h1,
+[data-lantern-region="reader"] h2,
+[data-lantern-region="reader"] h3 {
+  font-family: var(--lantern-font-display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+[data-lantern-meta="true"] {
+  font-variant-numeric: tabular-nums;
 }

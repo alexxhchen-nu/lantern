@@ -43,18 +43,52 @@ describe("@lantern/app-state headless logic", () => {
       publishedAt: 100,
       isRead: true,
       isStarred: true
+    },
+    {
+      id: "3",
+      feedId: "f1",
+      guid: "g3",
+      title: "Starred archived article",
+      url: "https://example.com/3",
+      author: null,
+      summary: "s3",
+      contentHtml: "<p>3</p>",
+      thumbnailUrl: null,
+      publishedAt: 150,
+      isRead: false,
+      isStarred: true,
+      isArchived: true
+    },
+    {
+      id: "4",
+      feedId: "f2",
+      guid: "g4",
+      title: "Plain archived article",
+      url: "https://example.com/4",
+      author: null,
+      summary: "s4",
+      contentHtml: "<p>4</p>",
+      thumbnailUrl: null,
+      publishedAt: 120,
+      isRead: false,
+      isStarred: false,
+      isArchived: true
     }
   ];
 
-  it("filters unread, starred, and feed-scoped views without DOM", () => {
+  it("filters unread, starred, and feed-scoped views while excluding archived except in starred", () => {
     expect(filterArticlesByView(sample, "unread").map((a) => a.id)).toEqual(["1"]);
-    expect(filterArticlesByView(sample, "starred").map((a) => a.id)).toEqual(["2"]);
+    expect(filterArticlesByView(sample, "all").map((a) => a.id)).toEqual(["1", "2"]);
+    expect(filterArticlesByView(sample, "home").map((a) => a.id)).toEqual(["1", "2"]);
+    expect(filterArticlesByView(sample, "today").map((a) => a.id)).toEqual(["1", "2"]);
+    expect(filterArticlesByView(sample, "all", "f1").map((a) => a.id)).toEqual(["1"]);
+    expect(filterArticlesByView(sample, "starred").map((a) => a.id)).toEqual(["2", "3"]);
     expect(filterArticlesByView(sample, "all", "f2").map((a) => a.id)).toEqual(["2"]);
   });
 
   it("steps keyboard selection j/k cleanly with bounds clamping", () => {
     expect(stepSelectedArticleId(sample, "1", 1)).toBe("2");
-    expect(stepSelectedArticleId(sample, "2", 1)).toBe("2");
+    expect(stepSelectedArticleId(sample, "4", 1)).toBe("4");
     expect(stepSelectedArticleId(sample, "2", -1)).toBe("1");
     expect(stepSelectedArticleId(sample, "1", -1)).toBe("1");
   });
@@ -79,6 +113,7 @@ describe("@lantern/app-state headless logic", () => {
     expect(clampReadingMeasure(42.4)).toBe(42);
     expect(clampReadingMeasure(99)).toBe(46);
 
+    expect(DEFAULT_APPEARANCE_PREFERENCES.preset).toBe("museum");
     expect(sanitizeAppearancePreferences(null)).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
     expect(
       sanitizeAppearancePreferences({
@@ -94,7 +129,7 @@ describe("@lantern/app-state headless logic", () => {
         timelineLayout: "card"
       })
     ).toEqual({
-      preset: "cotton",
+      preset: "museum",
       colorScheme: "dark",
       glassBlur: 32,
       glassOpacity: 0.55,

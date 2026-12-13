@@ -31,6 +31,7 @@ export interface Article {
   publishedAt: number;
   isRead: boolean;
   isStarred: boolean;
+  isArchived?: boolean;
 }
 
 export interface ThemeSnippet {
@@ -74,6 +75,7 @@ export interface StorageAdapter {
   upsertArticles(articles: Article[]): Promise<void>;
   markArticleRead(articleId: string, isRead: boolean): Promise<void>;
   toggleArticleStar(articleId: string, isStarred: boolean): Promise<void>;
+  toggleArticleArchive(articleId: string, isArchived: boolean): Promise<void>;
   listSnippets(): Promise<ThemeSnippet[]>;
   upsertSnippet(snippet: ThemeSnippet): Promise<void>;
   deleteSnippet(snippetId: string): Promise<void>;
@@ -103,7 +105,7 @@ export interface ProxyHealthResponse {
   service: "lantern-proxy";
 }
 
-export type ThemePreset = "cotton" | "ivory" | "celadon" | "bamboo";
+export type ThemePreset = "museum" | "cotton" | "ivory" | "celadon" | "bamboo";
 export type ColorSchemePreference = "light" | "dark" | "system";
 export type ResolvedColorScheme = "light" | "dark";
 export type ReaderBodyFont = "sans" | "serif" | "wenkai";
