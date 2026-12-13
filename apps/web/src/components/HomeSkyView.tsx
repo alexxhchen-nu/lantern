@@ -7,6 +7,8 @@ import {
   Columns3,
   LayoutGrid,
   List,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Star
 } from "lucide-react";
@@ -41,7 +43,9 @@ export function HomeSkyView({
   onChangeLayout,
   showCovers,
   onOpenArticle,
-  onShowAllRead
+  onShowAllRead,
+  sidebarCollapsed = false,
+  onToggleSidebar
 }: {
   articles: readonly Article[];
   layout: HomeLayout;
@@ -49,6 +53,8 @@ export function HomeSkyView({
   showCovers: boolean;
   onOpenArticle: (articleId: string) => void;
   onShowAllRead: () => void;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }) {
   if (articles.length === 0) {
     return (
@@ -75,12 +81,29 @@ export function HomeSkyView({
         {/* Apple News–inspired left-aligned editorial masthead + 0.5px hairline */}
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-[0.5px] border-[var(--lantern-hairline-strong)] pb-5">
           <div>
-            <h1
-              className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-[var(--lantern-ink-title)]"
-              style={{ fontFamily: "var(--lantern-font-display)" }}
-            >
-              今日天幕
-            </h1>
+            <div className="flex items-center gap-2.5">
+              {onToggleSidebar ? (
+                <button
+                  type="button"
+                  aria-label={sidebarCollapsed ? "展开左侧栏" : "收起左侧栏"}
+                  title="收起/展开左侧栏 ([)"
+                  onClick={onToggleSidebar}
+                  className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+                >
+                  {sidebarCollapsed ? (
+                    <PanelLeftOpen className="lantern-icon-snap h-4 w-4" />
+                  ) : (
+                    <PanelLeftClose className="lantern-icon-snap h-4 w-4" />
+                  )}
+                </button>
+              ) : null}
+              <h1
+                className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-[var(--lantern-ink-title)]"
+                style={{ fontFamily: "var(--lantern-font-display)" }}
+              >
+                今日天幕
+              </h1>
+            </div>
             <p
               data-lantern-meta="true"
               className="mt-1.5 inline-flex items-center gap-1.5 text-[12.5px] tabular-nums text-[var(--lantern-ink-muted)]"
