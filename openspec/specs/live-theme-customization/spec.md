@@ -7,12 +7,17 @@ TBD - created by archiving change stage1-web-reader-ui. Update Purpose after arc
 ## Requirements
 
 ### Requirement: Layer 1 typography, calm-reading controls, and theme-ready token foundation
-The application SHALL render on a pure-white cotton-paper textured default surface backed by `--lantern-*` semantic CSS variables ready for future themes, and SHALL provide a reading controls popover allowing instant adjustment of body typography modes (modern sans, editorial serif, LXGW WenKai), typography scale (`--p-scale` from 0.85 to 1.30), and the hide-unread-badges calm toggle while maintaining WCAG AA 4.5:1 contrast.
+The application SHALL render on a Modern Museum default surface backed by `--lantern-*` CSS variables, SHALL pair `Cal Sans` SemiBold (SIL OFL 1.1) with Chinese sans (`Noto Sans SC`, `PingFang SC`) for display and UI chrome using size, tracking, and ink rather than synthetic bolding plus left alignment and `tabular-nums`, and SHALL provide reading controls for 3 body modes (`sans`, `serif`, `wenkai`), `--p-scale`, and calm toggles without >10MB CJK font bundles.
 
 #### Scenario: Adjusting typography and calm controls updates the reader live
 - **GIVEN** the user opens the reading controls popover in the web reader
-- **WHEN** the user switches body typography to 宋韵画册 and adjusts `--p-scale`
-- **THEN** the centered reading canvas typography updates immediately without reloading the page while keeping `--lantern-*` semantic tokens intact for future themes
+- **WHEN** the user switches body typography to 宋韵画册 or 温润文楷 and adjusts `--p-scale`
+- **THEN** the centered reading canvas body font updates immediately without reloading while titles and UI chrome keep `Cal Sans` + CJK sans hierarchy and `--lantern-*` semantic tokens intact
+
+#### Scenario: CJK-Latin typography loads without blocking first paint with oversized CJK bundles
+- **GIVEN** the web application loads on a cold cache
+- **WHEN** webfont assets are resolved for `Cal Sans`, Latin/CJK sans and serif, or `wenkai`
+- **THEN** only lightweight Latin assets (`CalSans-SemiBold` with `CalSans-OFL.txt` attribution) and incremental/fallback CJK fonts load with `font-display: swap`, never blocking initial render with >10MB full CJK font files
 
 ### Requirement: Layer 2 Obsidian-style full-UI CSS snippets with safety rails
 The application MUST allow users to create, toggle, and live-preview custom CSS snippets targeting the entire UI via stable `data-lantern-region` hooks, MUST strip HTML tags on save, and MUST disable all user snippets when `?safe_mode=1` is present in the URL.
@@ -24,13 +29,13 @@ The application MUST allow users to create, toggle, and live-preview custom CSS 
 - **AND** reloading with `?safe_mode=1` disables all user CSS snippets and displays a safe-mode indicator
 
 ### Requirement: Layer 1 official zhongguose presets and light/dark/system color schemes
-应用 SHALL 保留纯白 `cotton`（素宣纯白）默认浅色画布，支持在 `cotton`、`ivory`、`celadon` 与 `bamboo` 四套官方中国色预设以及 `light`、`dark`、`system` 三态明暗模式间切换，全部组合不使用 `#000000` 并满足 WCAG AA `>= 4.5:1` 对比度。
+应用 SHALL 将 `museum`（现代博物：`#FFFFFF` / `#22356F` / `#596893` / `#EDEFF3`，未读点与星标用 `#C97B63`；深色 `#0E1428` / `#F9F5EB` / `#989FB3` / `#D3937E`）设为默认预设，保留 `cotton`、`ivory`、`celadon` 与 `bamboo` 预设及 `light`/`dark`/`system` 切换，共 10 组配色不含 `#000000` 且文本对比度满足 WCAG AA `>= 4.5:1`。
 
 #### Scenario: Switching official zhongguose preset updates root tokens live while keeping pure-white cotton default
 - **GIVEN** a freshly initialized web workspace with no prior appearance override
-- **WHEN** the application mounts before user customization
-- **THEN** the document root carries `data-lantern-preset="cotton"` and `data-lantern-theme="light"`, preserving the pure-white `#ffffff` default canvas
-- **AND** selecting `ivory`, `celadon`, or `bamboo` updates `data-lantern-preset` and `--lantern-*` tokens immediately without reloading
+- **WHEN** the application mounts before user customization, and then the user switches presets
+- **THEN** the document root mounts with `data-lantern-preset="museum"` and `data-lantern-theme="light"`, rendering `#ffffff` canvas with `#22356F` ink and `#C97B63` reserved for unread dots and star seals
+- **AND** selecting `cotton`, `ivory`, `celadon`, or `bamboo` updates `data-lantern-preset` and `--lantern-*` tokens immediately without reloading, keeping `cotton` as pure-white `#ffffff`
 
 #### Scenario: Switching between light, dark, and system color schemes updates resolved theme live
 - **GIVEN** the user opens reading controls or the command palette
@@ -39,9 +44,9 @@ The application MUST allow users to create, toggle, and live-preview custom CSS 
 - **AND** in `system` mode the application tracks `prefers-color-scheme` and updates live when the OS theme changes
 
 #### Scenario: All preset and color-scheme combinations satisfy WCAG AA >= 4.5:1 contrast
-- **GIVEN** all eight preset-and-scheme combinations (`cotton`, `ivory`, `celadon`, and `bamboo` in both `light` and `dark`)
-- **WHEN** contrast ratios are evaluated for title, body, muted ink, accent, seal, and primary button foreground against their surfaces
-- **THEN** every pair meets or exceeds `4.5:1` WCAG AA contrast and no dark surface uses `#000000`
+- **GIVEN** all ten preset-and-scheme combinations (`museum`, `cotton`, `ivory`, `celadon`, and `bamboo` in both `light` and `dark`)
+- **WHEN** contrast ratios are evaluated for title, body, muted ink, accent, and primary button foreground against their surfaces (with `museum` terracotta restricted to non-text dot/star seals)
+- **THEN** every text pair meets or exceeds `4.5:1` WCAG AA contrast and no dark surface uses `#000000`
 
 ### Requirement: Layer 1 liquid glass controls and accessibility fallbacks
 应用 SHALL 提供第 1 层液态玻璃模糊度（`0px`–`32px`，默认 `24px`）与通透度（`0.55`–`1.00`，默认 `0.80`）控制以驱动悬浮工具栏与控制抽屉，并在 `prefers-reduced-transparency: reduce` 或 `prefers-contrast: more` 时自动回退为不透明表面。
@@ -74,5 +79,5 @@ The application MUST allow users to create, toggle, and live-preview custom CSS 
 #### Scenario: Resetting appearance restores Layer 1 defaults while preserving Layer 2 CSS snippets and proxy settings
 - **GIVEN** customized Layer 1 appearance settings alongside active Layer 2 CSS snippets and proxy settings
 - **WHEN** the user triggers "恢复默认外观"
-- **THEN** preset returns to `cotton`, color scheme returns to `light`, typography returns to `sans` at `1.00` scale, glass returns to `24px` / `0.80`, reading measure returns to `39rem`, and layout/calm toggles return to defaults
+- **THEN** preset returns to `museum`, color scheme returns to `light`, typography returns to `sans` at `1.00` scale, glass returns to `24px` / `0.80`, reading measure returns to `39rem`, and layout/calm toggles return to defaults
 - **AND** existing Layer 2 CSS snippets, proxy configuration, and `?safe_mode=1` snippet-bypass behavior remain intact

@@ -19,6 +19,20 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 06:55 America/Chicago — 归档 iOS 现代博物、字体与归档/首字母方块变更并同步主规格 / Archive stage1-ios-museum-typography-sync & sync main specs
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-ios-museum-typography-sync` 至 [`openspec/changes/archive/2026-12-13-stage1-ios-museum-typography-sync/`](openspec/changes/archive/2026-12-13-stage1-ios-museum-typography-sync/proposal.md)，并同步 3 份主规格至 [`openspec/specs/`](openspec/specs/)。
+- 变更 / What changed:
+  1. 将 `stage1-ios-museum-typography-sync` 的增量要求合并进 [`openspec/specs/live-theme-customization/spec.md`](openspec/specs/live-theme-customization/spec.md)（`museum` 默认主题、`Cal Sans` + 三档正文体、恢复默认回退 `museum`）、[`openspec/specs/local-persistence-and-sync/spec.md`](openspec/specs/local-persistence-and-sync/spec.md)（`isArchived` 无损入库与缺失兼容 `false`）及 [`openspec/specs/web-reader-workspace/spec.md`](openspec/specs/web-reader-workspace/spec.md)（`0.5px` 极细线、`--lantern-seal` 未读点、无图首字母方块与归档/星标过滤）。
+  2. 将 `openspec/changes/stage1-ios-museum-typography-sync/` 归档移动至 `openspec/changes/archive/2026-12-13-stage1-ios-museum-typography-sync/`。
+- 测试 / Tests run + result:
+  1. `mise x -- openspec validate --specs` -> `Totals: 10 passed, 0 failed (10 items)`（新增与修改条目 0 报错、0 警告，仅保留既有 `TBD` Purpose 提示）。
+  2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（Cloudflare 双 Worker 部署联调或阶段 2 扩展）。
+- PR: 待创建 / Pending PR creation
+
 ## 2026-12-13 06:42 America/Chicago — 同步 iOS「现代博物」视觉、中英混排字体与归档/首字母方块 / Sync iOS Modern Museum Theme, CJK-Latin Typography, and Archive/Monogram
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
