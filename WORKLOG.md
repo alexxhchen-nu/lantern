@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   1. 合并本后续 PR 后，推进第 2 项 **Cloudflare 双 Worker 部署与真源联调**。
   2. 正式立项 **Lantern 品牌 Logo 设计**（待补充 Will 的设计笔记，结合 [`docs/brand-philosophy.md`](docs/brand-philosophy.md) 与 [`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md)）。
-- PR: 待创建
+- PR: [#25](https://github.com/alexxhchen-nu/lantern/pull/25)
 
 ## 2026-12-13 08:05 America/Chicago — 截图反馈精修：收敛全局晃动、侧栏管理卡片重排与自动源 Logo/状态图标 / Screenshot Polish: Calm Motion, Balanced Manage Cards, Auto Publisher Logos & Status Icons
 
