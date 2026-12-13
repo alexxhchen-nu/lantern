@@ -19,6 +19,20 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 05:45 America/Chicago — 归档 Stage 1 第 1 层主题控制 OpenSpec 变更并同步主规格 / Archive stage1-layer1-theme-controls & sync main specs
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-layer1-theme-controls` 至 [`openspec/changes/archive/2026-12-13-stage1-layer1-theme-controls/`](openspec/changes/archive/2026-12-13-stage1-layer1-theme-controls/proposal.md)，并同步主规格至 [`openspec/specs/live-theme-customization/spec.md`](openspec/specs/live-theme-customization/spec.md)。
+- 变更 / What changed:
+  1. 将 `stage1-layer1-theme-controls` 的 3 项新增需求（第 1 层中国色预设与浅/深/跟随系统明暗切换、液态玻璃控制与无障碍降级、正文字数行宽调节与 `lantern.appearance.v1` 同步持久化及恢复默认）合并进主规格 [`openspec/specs/live-theme-customization/spec.md`](openspec/specs/live-theme-customization/spec.md)。
+  2. 将 `openspec/changes/stage1-layer1-theme-controls/` 归档移动至 `openspec/changes/archive/2026-12-13-stage1-layer1-theme-controls/`。
+- 测试 / Tests run + result:
+  1. `mise x -- openspec validate --specs` -> `Totals: 10 passed, 0 failed`（`live-theme-customization` 仅保留既有 `TBD` Purpose 提示，新增需求 0 报错、0 警告）。
+  2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（中英混排字体系统 / Cloudflare 双 Worker 部署联调 / 退订与搜索）。
+- PR: [#21](https://github.com/alexxhchen-nu/lantern/pull/21)
+
 ## 2026-12-08 17:40 America/Chicago — 实现 Stage 1 第 1 层中国色预设、明暗切换与液态玻璃控制 / Implement Stage 1 Layer 1 Zhongguose Presets, Color Schemes & Liquid Glass
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
