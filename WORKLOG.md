@@ -26,7 +26,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 变更 / What changed:
   1. **收敛全局晃动与点击缩放 (`apps/web/src/styles/tokens.css`, `DESIGN.md`)**：移除 `.lantern-press:active`、`.lantern-row-interactive:active`、`.lantern-card-interactive:active` 与 `.lantern-icon-snap` 的弹簧过冲缩放和位移，将 `lantern-vt-in/out`、`lantern-stage-in`、`lantern-article-in` 与 `.lantern-stagger-item` 收敛为 120–160ms 纯透明度淡入，仅保留星标/打勾的 `.lantern-pop` 与清空态独灯的 `.lantern-breathe`。
   2. **自动发布者 Logo 组件与回退 (`apps/web/src/components/FeedLogo.tsx`, `FeedLogo.test.tsx`)**：新增 `FeedLogo` 与 `resolveFaviconUrl`，为真实公开站点域名自动拉取 Favicon，遇到 `.example` / `localhost` 等占位域名或加载失败时无痕退回现代博物 `0.5px` 首字方印，并在侧栏、阅读头部分类芯片、右侧队列及首页全视图启用。
-  3. **重排侧栏管理卡片与首页状态图标 (`apps/web/src/App.tsx`, `HomeSkyView.tsx`)**：将管理模式订阅卡改为三行舒展结构（首行独占全宽 `FeedLogo + 标题` 不再截断至 3 字符，次行分组下拉，底行放刷新/重命名/取消订阅）；首页「今日天幕」页脚状态引入 `CircleDot`（未读）、`CheckCircle2`（已读）与 `BookOpen` 阅读引导图标。
+  3. **重排侧栏管理卡片与首页状态图标 (`apps/web/src/App.tsx`, `HomeSkyView.tsx`)**：将管理模式订阅卡改为三行舒展结构（首行独占全宽 `FeedLogo + 标题` 不再截断至 3 字符，次行分组下拉，底行放刷新/重命名/取消订阅）；首页「今日天幕」页脚状态引入 `CircleDot`（未读）、`CheckCircle2`（已读）与 `BookOpen` 阅读引导图标；并将左/右栏折叠按钮归位到各自面板顶部（仅收起时在中央出现展开按钮）、全部侧栏激活视图图标统一使用陶土红 `--lantern-seal`，以及将阅读器出版源 Lockup 移至 `<h1>` 正上方 Apple News Kicker 位并去除正文副行重复刊名。
 - 测试 / Tests run + result:
   1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
   2. `mise x -- pnpm test` -> 全仓 6 个工作区包全部通过（新增 `FeedLogo.test.tsx`）。
