@@ -25,11 +25,11 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 规格 / Spec: [`openspec/changes/stage1-feed-management-apple-news-layout/`](openspec/changes/stage1-feed-management-apple-news-layout/proposal.md)（`local-persistence-and-sync`、`home-sky-overview`、`web-reader-workspace`）
 - 变更 / What changed:
   1. **分组持久化和 OPML 2.0 导出 (`@lantern/protocol`, `@lantern/storage-dexie`, `@lantern/feed-engine`, `@lantern/app-state`)**：在 `StorageAdapter` 新增 `deleteGroup`（仅将所属订阅源的 `groupId` 重置为 `null` 而保留订阅与文章）；在 `packages/feed-engine/src/opml.ts` 新增纯函数 `serializeOpml`（保留 `rsshub://` 与分组嵌套大纲并转义 XML）；在 `useLanternWorkspace` 完整水合并暴露分组增删改、单源改名/调组与 `exportSubscriptionsToOpml`。
-  2. **侧栏管理模式、胶囊更多菜单与微动效图标 (`apps/web/src/App.tsx`, `CommandPalette.tsx`, `tokens.css`)**：在侧栏「我的天幕」实现可折叠分组、「导出 OPML」下载、「管理 / 完成」模式（新建/改名/删组、单源刷新、改名、分组调整、两步确认退订）与 `.lantern-icon-snap` 弹簧微动效图标（响应 `prefers-reduced-motion`）；在底部悬浮胶囊新增 `...` 更多操作菜单（复制链接 / 前往所属订阅源 / 两步退订）。
+  2. **侧栏管理模式、胶囊更多菜单、折叠栏与微动效图标 (`apps/web/src/App.tsx`, `ReadingControlsDrawer.tsx`, `CommandPalette.tsx`, `tokens.css`)**：在侧栏「我的天幕」实现单行不换行的图标式「导出 OPML」与「管理 / 完成」切换、可折叠分组与两步退订；支持通过顶部图标按钮或 `[` / `]` 快捷键独立折叠左/右栏；设置面板改为居中双栏玻璃浮窗（含 `Inter` 400 正文与 `Cal Sans` 600 标题字重分离）；去除阅读器返回按钮重复 `←` 箭头并在底部悬浮胶囊新增 `...` 更多操作菜单与 `.lantern-icon-snap` 微动效。
   3. **Apple News 启发式布局与 SVG Favicon (`HomeSkyView.tsx`, `App.tsx`, `public/favicon.svg`, `index.html`, `DESIGN.md`)**：首页「今日天幕」升级左对齐刊头 + 本地日期 + 头条 Lead Story 焦点层级；桌面三栏调整为 `18% / 56% / 26%` 并新增阅读头部可点击发布者芯片及 `py-4` 舒展列表；新增专属现代博物孔明灯 [`favicon.svg`](apps/web/public/favicon.svg) 替换浏览器残留的旧端口缓存图标。
 - 测试 / Tests run + result:
   1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
-  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、62 项测试全部通过（`protocol` 3/3、`feed-engine` 8/8、`storage-dexie` 4/4、`proxy` 12/12、`app-state` 13/13、`web` 22/22）。
+  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、63 项测试全部通过（`protocol` 3/3、`feed-engine` 8/8、`storage-dexie` 4/4、`proxy` 12/12、`app-state` 13/13、`web` 23/23）。
   3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功；`mise x -- openspec validate stage1-feed-management-apple-news-layout --strict` 0 错误通过；`apps/web/src` 扫描 0 处 `transition-all`。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 同步 3 份 delta 规格并归档本变更，紧接着推进第 2 项（Cloudflare 双 Worker 部署与真源联调）。

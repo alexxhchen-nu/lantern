@@ -12,7 +12,7 @@
 
 - 默认「现代博物」与藏蓝基准：浅色画布 `#ffffff`（配极细棉纸微颗粒层）、柔和侧栏 `#edeff3`、藏蓝主墨/标题/正文/主按钮 `#22356f`、辅助墨 `#596893`、0.5px 极细线 `rgba(34, 53, 111, 0.10)`、陶土红 `--lantern-seal` `#c97b63`（严格限用于未读小圆点与星标图章，不用于正文或归档按钮）；深色画布 `#0e1428`（无 `#000000`）、浅层 `#151d36`、奶白主墨 `#f9f5eb`、辅助墨 `#989fb3`、提亮陶土红 `#d3937e`，原始变量定义于 `apps/web/src/styles/tokens.css`（用户确认）。
 - 现代博物 + 中国色预设与明暗架构（阶段 1 第 1 层已解锁，通过 `data-lantern-preset` 与 `data-lantern-theme` 驱动）：默认 `museum` 现代博物，完整保留 `cotton` 素宣纯白、`ivory` 宣纸象牙白、`celadon` 天青月白、`bamboo` 竹月藕荷及对应深色方案，共 5 套预设 10 组配色满足文本 WCAG AA `>= 4.5:1`（用户确认）。
-- 中英混排字体系统（方案 A 定案，对齐 `lantern-ios`）：展示与 UI 导航采用自托管单字重 `Cal Sans` SemiBold（`apps/web/public/fonts/CalSans-SemiBold.ttf`，SIL OFL 1.1）+ `Noto Sans SC` / `PingFang SC`（`font-synthesis-weight: none` 禁用伪粗体，靠字阶、字距与墨色拉层级）；正文提供「现代博物（`Cal Sans` + 思源黑体）」「宋韵画册（`Newsreader` + 思源宋体）」「温润文楷（霞鹜文楷 / 楷体回退）」三档，代码与 `rsshub://` 路由用 `JetBrains Mono`，不打包 >10MB 全量中文字体阻塞首屏（用户确认）。
+- 中英混排字体系统（方案 A 定案，对齐 `lantern-ios`）：展示与标题采用自托管单字重 `Cal Sans` SemiBold（`apps/web/public/fonts/CalSans-SemiBold.ttf`，SIL OFL 1.1）+ `Noto Sans SC` / `PingFang SC`（`font-synthesis-weight: none` 禁用伪粗体，靠字阶、字距与墨色拉层级）；正文与 UI 提供「现代博物（`Inter` 400 + 思源黑体）」「宋韵画册（`Newsreader` + 思源宋体）」「温润文楷（霞鹜文楷 / 楷体回退）」三档，代码与 `rsshub://` 路由用 `JetBrains Mono`，不打包 >10MB 全量中文字体阻塞首屏（用户确认）。
 
 ## 领域边界 / Domain Split
 

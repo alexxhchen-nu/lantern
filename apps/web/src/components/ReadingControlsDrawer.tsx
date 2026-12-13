@@ -16,7 +16,7 @@ import { RefreshCw, RotateCcw, X, Plus, Trash2 } from "lucide-react";
 import type { ProxyConfig } from "@/lib/proxy-fetcher";
 
 const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string; subtitle: string }> = [
-  { value: "sans", label: "现代博物", subtitle: "Cal Sans + 思源黑体" },
+  { value: "sans", label: "现代博物", subtitle: "Inter + 思源黑体" },
   { value: "serif", label: "宋韵画册", subtitle: "Newsreader + 思源宋体" },
   { value: "wenkai", label: "温润文楷", subtitle: "霞鹜文楷 / 楷体" }
 ];
@@ -138,27 +138,33 @@ export function ReadingControlsDrawer({
       <aside
         data-lantern-region="controls"
         aria-label="排版偏好与样式片段"
-        className="lantern-glide-in lantern-glass-surface fixed top-4 right-4 bottom-4 z-50 flex w-[360px] max-w-[calc(100vw-2rem)] flex-col gap-5 overflow-y-auto rounded-2xl border border-[var(--lantern-hairline-strong)] p-5 shadow-[var(--lantern-shadow-float)]"
+        className="lantern-stage-in lantern-glass-surface fixed top-1/2 left-1/2 z-50 flex max-h-[84vh] w-[min(740px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto rounded-2xl border-[0.5px] border-[var(--lantern-hairline-strong)] p-6 shadow-[var(--lantern-shadow-float)]"
       >
-        <div className="flex items-center justify-between">
-          <h2
-            className="text-[17px] font-semibold text-[var(--lantern-ink-title)]"
-            style={{ fontFamily: "var(--lantern-font-display)" }}
-          >
-            排版与样式片段
-          </h2>
+        <div className="flex items-center justify-between border-b-[0.5px] border-[var(--lantern-hairline)] pb-3.5">
+          <div>
+            <h2
+              className="text-[17px] font-semibold text-[var(--lantern-ink-title)]"
+              style={{ fontFamily: "var(--lantern-font-display)" }}
+            >
+              排版与样式片段
+            </h2>
+            <p className="mt-0.5 text-[11.5px] text-[var(--lantern-ink-muted)]">
+              第 1 层实时外观控制 · 第 2 层全界面 CSS 片段
+            </p>
+          </div>
           <button
             type="button"
             aria-label="关闭"
             onClick={onClose}
             className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
           >
-            <X className="h-4 w-4" />
+            <X className="lantern-icon-snap h-4 w-4" />
           </button>
         </div>
 
-        {/* Layer 1: Presets, Color Scheme, Liquid Glass, Typography & Calm Mode */}
-        <section className="space-y-3 border-b border-[var(--lantern-hairline)] pb-5">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Column 1 — Layer 1: Presets, Color Scheme, Liquid Glass, Typography */}
+        <section className="space-y-3 md:border-r-[0.5px] md:border-[var(--lantern-hairline)] md:pr-6">
           {onChangePreset ? (
             <div className="space-y-1.5">
               <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
@@ -348,7 +354,24 @@ export function ReadingControlsDrawer({
             </div>
           ) : null}
 
-          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
+          {onResetAppearance ? (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onResetAppearance}
+                className="lantern-press inline-flex w-full items-center justify-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] py-1.5 text-[12px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+              >
+                <RotateCcw className="lantern-icon-snap h-3 w-3" />
+                恢复默认外观
+              </button>
+            </div>
+          ) : null}
+        </section>
+
+        {/* Column 2 — Calm Toggles, Layer 2 Snippets & Proxy Settings */}
+        <div className="space-y-5">
+        <section className="space-y-2.5 border-b-[0.5px] border-[var(--lantern-hairline)] pb-4">
+          <label className="flex cursor-pointer items-center justify-between rounded-xl border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
             <span>隐藏侧栏未读数字角标</span>
             <Switch
               aria-label="隐藏侧栏未读数字角标"
@@ -357,7 +380,7 @@ export function ReadingControlsDrawer({
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
+          <label className="flex cursor-pointer items-center justify-between rounded-xl border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)] px-3 py-2.5 text-[13px] text-[var(--lantern-ink-title)]">
             <span>显示文章封面图</span>
             <Switch
               aria-label="显示文章封面图"
@@ -366,11 +389,11 @@ export function ReadingControlsDrawer({
             />
           </label>
 
-          <div className="space-y-1.5 pt-1">
+          <div className="space-y-1.5 pt-0.5">
             <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
               文章队列视图
             </div>
-            <div className="grid grid-cols-2 gap-1.5 rounded-full border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
               {(
                 [
                   { value: "list", label: "极简列表" },
@@ -393,19 +416,6 @@ export function ReadingControlsDrawer({
               ))}
             </div>
           </div>
-
-          {onResetAppearance ? (
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={onResetAppearance}
-                className="lantern-press inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] py-1.5 text-[12px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-              >
-                <RotateCcw className="h-3 w-3" />
-                恢复默认外观
-              </button>
-            </div>
-          ) : null}
         </section>
 
         {/* Layer 2: Obsidian-style Full-UI CSS Snippets */}
@@ -562,6 +572,8 @@ export function ReadingControlsDrawer({
             </form>
           </section>
         ) : null}
+        </div>
+        </div>
       </aside>
     </div>
   );

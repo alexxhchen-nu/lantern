@@ -251,7 +251,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     );
 
     // Return to Home Sky in one click
-    fireEvent.click(screen.getByText("← 首页"));
+    fireEvent.click(screen.getByLabelText("返回首页"));
     expect(container.querySelector('[data-lantern-screen="home-sky"]')).not.toBeNull();
   });
 
@@ -384,7 +384,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
 
     const presetButtons = container.querySelectorAll("[data-lantern-preset-option]");
     expect(presetButtons[0]?.getAttribute("data-lantern-preset-option")).toBe("museum");
-    expect(screen.getByText("Cal Sans + 思源黑体")).toBeTruthy();
+    expect(screen.getByText("Inter + 思源黑体")).toBeTruthy();
 
     // Switch preset to cotton -> celadon
     fireEvent.click(screen.getByText("素宣纯白"));
@@ -633,5 +633,32 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(screen.getByText("确认退订该源")).toBeTruthy();
     fireEvent.click(screen.getByText("确认退订该源"));
     expect(screen.getByRole("status").textContent).toContain("已取消订阅该源");
+  });
+
+  it("Scenario: Collapsible left sidebar and right timeline panels toggle cleanly via buttons and [ / ] shortcuts", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    expect(container.querySelector('[data-lantern-region="sidebar"]')).not.toBeNull();
+    expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
+
+    // Collapse & restore left sidebar via button and '[' shortcut
+    fireEvent.click(screen.getByLabelText("收起左侧栏"));
+    expect(container.querySelector('[data-lantern-region="sidebar"]')).toBeNull();
+    fireEvent.keyDown(window, { key: "[" });
+    expect(container.querySelector('[data-lantern-region="sidebar"]')).not.toBeNull();
+
+    // Collapse & restore right timeline via button and ']' shortcut
+    fireEvent.click(screen.getByLabelText("收起右侧队列"));
+    expect(container.querySelector('[data-lantern-region="timeline"]')).toBeNull();
+    fireEvent.keyDown(window, { key: "]" });
+    expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
   });
 });
