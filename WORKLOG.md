@@ -31,7 +31,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（中英混排字体系统 / Cloudflare 双 Worker 部署联调 / 退订与搜索）。
-- PR: 待补充 / pending
+- PR: [#21](https://github.com/alexxhchen-nu/lantern/pull/21)
 
 ## 2026-12-08 17:40 America/Chicago — 实现 Stage 1 第 1 层中国色预设、明暗切换与液态玻璃控制 / Implement Stage 1 Layer 1 Zhongguose Presets, Color Schemes & Liquid Glass
 
