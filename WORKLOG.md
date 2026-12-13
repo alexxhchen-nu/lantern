@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   3. `mise x -- pnpm build` -> 6 个工作区包全部构建成功；`mise x -- openspec validate stage1-feed-management-apple-news-layout --strict` 0 错误通过；`apps/web/src` 扫描 0 处 `transition-all`。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 同步 3 份 delta 规格并归档本变更，紧接着推进第 2 项（Cloudflare 双 Worker 部署与真源联调）。
-- PR: 待创建 / Pending PR creation
+- PR: [#24](https://github.com/alexxhchen-nu/lantern/pull/24)
 
 ## 2026-12-13 06:55 America/Chicago — 归档 iOS 现代博物、字体与归档/首字母方块变更并同步主规格 / Archive stage1-ios-museum-typography-sync & sync main specs
 
