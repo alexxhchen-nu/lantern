@@ -4,6 +4,7 @@ import type { HomeLayout } from "@lantern/app-state";
 import { Columns3, LayoutGrid, List } from "lucide-react";
 import { EmptySkyState } from "./EmptySkyState";
 import { runViewTransition } from "../lib/motion";
+import { getTitleInitial } from "../lib/monogram";
 
 function formatShortAge(ts: number): string {
   const diffMin = Math.max(1, Math.round((Date.now() - ts) / 60_000));
@@ -127,8 +128,11 @@ export function HomeSkyView({
                       className="mb-4 h-40 w-full rounded-xl bg-transparent object-contain"
                     />
                   ) : null}
-                  <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-medium tracking-[0.02em]">
-                    <span className="text-[var(--lantern-seal)]">
+                  <div
+                    data-lantern-meta="true"
+                    className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-medium tracking-[0.02em] tabular-nums"
+                  >
+                    <span className="text-[var(--lantern-ink-muted)]">
                       {item.author ?? "Lantern"}
                     </span>
                     <span className="font-mono tabular-nums text-[var(--lantern-ink-muted)]">
@@ -136,7 +140,7 @@ export function HomeSkyView({
                     </span>
                   </div>
                   <h2
-                    className={`mb-2.5 text-[1.2rem] leading-[1.36] tracking-[-0.015em] transition-colors group-hover:text-[var(--lantern-seal)] ${
+                    className={`mb-2.5 text-[1.2rem] leading-[1.36] tracking-[-0.015em] transition-colors group-hover:text-[var(--lantern-ink-title)] ${
                       item.isRead
                         ? "font-normal text-[var(--lantern-ink-muted)]"
                         : "font-semibold text-[var(--lantern-ink-title)]"
@@ -241,7 +245,7 @@ export function HomeSkyView({
           <div
             key="list"
             data-lantern-home-layout="list"
-            className="mx-auto max-w-[46rem] divide-y divide-[var(--lantern-hairline)]"
+            className="mx-auto max-w-[46rem]"
           >
             {articles.map((item, idx) => (
               <button
@@ -250,18 +254,19 @@ export function HomeSkyView({
                 data-lantern-home-article={item.id}
                 onClick={() => runViewTransition(() => onOpenArticle(item.id))}
                 style={{ "--stagger-i": Math.min(idx, 5) } as CSSProperties}
-                className="lantern-row-interactive lantern-stagger-item flex w-full items-start justify-between gap-5 rounded-xl px-2 py-4 text-left outline-none hover:bg-[var(--lantern-surface-hover)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)]"
+                className={`lantern-row-interactive lantern-stagger-item flex w-full items-start justify-between gap-5 rounded-xl px-2 py-4 text-left outline-none hover:bg-[var(--lantern-surface-hover)] focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                  idx > 0 ? "border-t-[0.5px] border-[var(--lantern-hairline)]" : ""
+                }`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex items-center gap-2 text-[11.5px]">
+                  <div
+                    data-lantern-meta="true"
+                    className="mb-1 flex items-center gap-2 text-[11.5px] tabular-nums"
+                  >
                     {!item.isRead ? (
                       <span
                         aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          item.isStarred
-                            ? "bg-[var(--lantern-seal)]"
-                            : "bg-[var(--lantern-ink-title)]"
-                        }`}
+                        className="h-[6px] w-[6px] rounded-full bg-[var(--lantern-seal)]"
                       />
                     ) : null}
                     <span className="font-medium text-[var(--lantern-ink-muted)]">
@@ -285,13 +290,24 @@ export function HomeSkyView({
                     {item.summary}
                   </p>
                 </div>
-                {showCovers && item.thumbnailUrl ? (
-                  <img
-                    src={item.thumbnailUrl}
-                    alt=""
-                    data-lantern-article-cover="true"
-                    className="h-14 w-14 shrink-0 rounded-xl bg-transparent object-contain"
-                  />
+                {showCovers ? (
+                  item.thumbnailUrl ? (
+                    <img
+                      src={item.thumbnailUrl}
+                      alt=""
+                      data-lantern-article-cover="true"
+                      className="h-[52px] w-[52px] shrink-0 rounded-xl bg-transparent object-contain"
+                    />
+                  ) : (
+                    <span
+                      data-lantern-monogram="true"
+                      aria-hidden="true"
+                      className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-[3px] border-[0.5px] border-[var(--lantern-hairline-strong)] bg-transparent text-[18px] font-semibold text-[var(--lantern-ink-title)]"
+                      style={{ fontFamily: "var(--lantern-font-display)" }}
+                    >
+                      {getTitleInitial(item.title)}
+                    </span>
+                  )
                 ) : null}
               </button>
             ))}

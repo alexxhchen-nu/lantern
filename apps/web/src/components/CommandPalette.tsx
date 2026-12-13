@@ -1,5 +1,6 @@
-import type { Feed } from "@lantern/protocol";
-import type { ColorSchemePreference, SmartView } from "@lantern/app-state";
+import type { Article, Feed } from "@lantern/protocol";
+import type { ColorSchemePreference, SmartView, ThemePreset } from "@lantern/app-state";
+import { THEME_PRESETS } from "@/lib/appearance";
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,27 +15,34 @@ export function CommandPalette({
   open,
   onOpenChange,
   feeds,
+  articles = [],
   onSelectView,
   onSelectFeed,
+  onSelectArticle,
   onOpenControls,
   onOpenImport,
   onRefreshAll,
-  onChangeColorScheme
+  onChangeColorScheme,
+  onChangePreset
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   feeds: readonly Feed[];
+  articles?: readonly Article[];
   onSelectView: (view: SmartView) => void;
   onSelectFeed: (feedId: string) => void;
+  onSelectArticle?: (articleId: string) => void;
   onOpenControls: () => void;
   onOpenImport: () => void;
   onRefreshAll?: () => void;
   onChangeColorScheme?: (scheme: ColorSchemePreference) => void;
+  onChangePreset?: (preset: ThemePreset) => void;
 }) {
   const run = (fn: () => void) => {
     fn();
     onOpenChange(false);
   };
+  const searchableArticles = articles.filter((a) => !a.isArchived);
 
   return (
     <CommandDialog
@@ -42,7 +50,7 @@ export function CommandPalette({
       onOpenChange={onOpenChange}
       className="rounded-2xl border border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] shadow-[var(--lantern-shadow-float)]"
     >
-      <CommandInput placeholder="搜索视图、订阅源或快捷操作…" />
+      <CommandInput placeholder="搜索视图、文章、订阅源或快捷操作…" />
       <CommandList>
         <CommandEmpty>未找到匹配项。</CommandEmpty>
         <CommandGroup heading="阅读视图">
@@ -56,7 +64,7 @@ export function CommandPalette({
             切换到「今日精选」
           </CommandItem>
           <CommandItem onSelect={() => run(() => onSelectView("starred"))}>
-            切换到「朱印收藏」
+            切换到「星标」
           </CommandItem>
           <CommandItem onSelect={() => run(() => onSelectView("all"))}>
             切换到「全部文章」
@@ -82,6 +90,16 @@ export function CommandPalette({
               </CommandItem>
             </>
           ) : null}
+          {onChangePreset
+            ? THEME_PRESETS.map((item) => (
+                <CommandItem
+                  key={item.id}
+                  onSelect={() => run(() => onChangePreset(item.id))}
+                >
+                  切换主题：{item.label}
+                </CommandItem>
+              ))
+            : null}
           <CommandItem onSelect={() => run(onOpenControls)}>
             打开排版与 CSS 片段设置
           </CommandItem>
@@ -89,6 +107,21 @@ export function CommandPalette({
             导入 OPML 或添加订阅链接
           </CommandItem>
         </CommandGroup>
+        {onSelectArticle && searchableArticles.length > 0 ? (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="文章搜索">
+              {searchableArticles.slice(0, 20).map((article) => (
+                <CommandItem
+                  key={article.id}
+                  onSelect={() => run(() => onSelectArticle(article.id))}
+                >
+                  {article.title}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </>
+        ) : null}
         {feeds.length > 0 ? (
           <>
             <CommandSeparator />

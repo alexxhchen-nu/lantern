@@ -84,7 +84,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     expect(screen.getAllByText(/RSSHub · sspai\/matrix/).length).toBeGreaterThan(0);
   });
 
-  it("Scenario: Covers are hidden by default, user can switch list/card views and opt into covers", () => {
+  it("Scenario: Covers are hidden by default, user can switch list/card views and opt into covers + monogram tiles", () => {
     const ports = createWebPorts({ useMemoryStore: true });
     const { container } = render(
       <App
@@ -95,20 +95,32 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
       />
     );
 
-    // Default: list layout and no article covers rendered
+    // Default: list layout and neither covers nor monograms rendered
     expect(container.querySelector('[data-lantern-layout="list"]')).not.toBeNull();
     const thumbRow = container.querySelector('[data-lantern-article-id="art-cotton-order"]');
     expect(thumbRow?.querySelector("img")).toBeNull();
+    expect(container.querySelectorAll('[data-lantern-monogram="true"]').length).toBe(0);
 
     // Switch to editorial card view
     fireEvent.click(screen.getByLabelText("切换画册卡片视图"));
     expect(container.querySelector('[data-lantern-layout="card"]')).not.toBeNull();
 
-    // Opt into covers via reading controls
+    // Opt into covers via reading controls -> thumbnail renders for image item, initial monogram tile for imageless item
     fireEvent.click(screen.getByLabelText("打开排版设置"));
     fireEvent.click(screen.getByLabelText("显示文章封面图"));
     const cardWithCover = container.querySelector('[data-lantern-article-id="art-cotton-order"]');
     expect(cardWithCover?.querySelector("img")).not.toBeNull();
+    const noImageCard = container.querySelector('[data-lantern-article-id="art-local-first"]');
+    expect(noImageCard?.querySelector('[data-lantern-monogram="true"]')?.textContent).toBe("D");
+
+    // Switch back to list layout -> imageless row renders 0.5px-bordered monogram tile
+    fireEvent.click(screen.getByLabelText("切换极简列表视图"));
+    const noImageRow = container.querySelector('[data-lantern-article-id="art-local-first"]');
+    expect(noImageRow?.querySelector('[data-lantern-monogram="true"]')?.textContent).toBe("D");
+
+    // Disabling covers again removes both images and monograms cleanly
+    fireEvent.click(screen.getByLabelText("显示文章封面图"));
+    expect(container.querySelectorAll('[data-lantern-monogram="true"]').length).toBe(0);
   });
 
   it("Scenario: Keyboard shortcuts j/s/m navigate, star, and mark read; completing last unread shows solitary lantern empty state", () => {
@@ -146,7 +158,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     );
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    expect(screen.getByPlaceholderText("搜索视图、订阅源或快捷操作…")).toBeTruthy();
+    expect(screen.getByPlaceholderText("搜索视图、文章、订阅源或快捷操作…")).toBeTruthy();
   });
 
   it("Scenario: Layer 1 typography & hide-unread-badges update live; Layer 2 CSS snippets strip HTML and respect ?safe_mode=1", () => {
@@ -363,14 +375,20 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
       />
     );
 
-    // Pure-white cotton light default on mount
+    // Modern Museum light default on mount
     const root = document.documentElement;
-    expect(root.getAttribute("data-lantern-preset")).toBe("cotton");
+    expect(root.getAttribute("data-lantern-preset")).toBe("museum");
     expect(root.getAttribute("data-lantern-theme")).toBe("light");
 
     fireEvent.click(screen.getByLabelText("打开排版设置"));
 
-    // Switch preset to ivory -> celadon -> bamboo
+    const presetButtons = container.querySelectorAll("[data-lantern-preset-option]");
+    expect(presetButtons[0]?.getAttribute("data-lantern-preset-option")).toBe("museum");
+    expect(screen.getByText("Cal Sans + 思源黑体")).toBeTruthy();
+
+    // Switch preset to cotton -> celadon
+    fireEvent.click(screen.getByText("素宣纯白"));
+    expect(root.getAttribute("data-lantern-preset")).toBe("cotton");
     fireEvent.click(screen.getByText("天青月白"));
     expect(root.getAttribute("data-lantern-preset")).toBe("celadon");
 
@@ -450,7 +468,7 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     fireEvent.click(screen.getByLabelText("打开排版设置"));
     fireEvent.click(screen.getByText("恢复默认外观"));
 
-    expect(root.getAttribute("data-lantern-preset")).toBe("cotton");
+    expect(root.getAttribute("data-lantern-preset")).toBe("museum");
     expect(root.getAttribute("data-lantern-theme")).toBe("light");
     expect(root.getAttribute("data-lantern-font")).toBe("sans");
     expect(root.style.getPropertyValue("--p-scale")).toBe("1");
@@ -468,5 +486,64 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     });
     expect(safe.container.querySelector('style[data-lantern-snippet="snip-keep"]')).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("安全模式");
+  });
+
+  it("Scenario: Archiving via shortcut e or toolbar removes article from normal queues and search while keeping starred items in Starred", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const starredUnread = {
+      ...PACK.articles[0]!,
+      id: "art-starred-archive",
+      title: "Archived Starred Essay",
+      isRead: false,
+      isStarred: true,
+      isArchived: false
+    };
+    const plainUnread = {
+      ...PACK.articles[1]!,
+      id: "art-plain-keep",
+      title: "Regular Queue Essay",
+      isRead: false,
+      isStarred: false,
+      isArchived: false
+    };
+
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={[starredUnread, plainUnread]}
+        search=""
+      />
+    );
+
+    // Archive button in toolbar uses primary ink (never terracotta --lantern-seal)
+    const archiveBtn = screen.getByLabelText("归档文章");
+    expect(archiveBtn.className).not.toContain("--lantern-seal");
+
+    // Typing 'e' inside timeline search input must NOT trigger archive shortcut
+    const searchInput = screen.getByLabelText("搜索时间线文章");
+    fireEvent.keyDown(searchInput, { key: "e" });
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).not.toBeNull();
+
+    // Pressing 'e' globally archives active article -> disappears from unread, all, and search
+    fireEvent.keyDown(window, { key: "e" });
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).toBeNull();
+
+    // Also hidden in 'all' view and timeline search
+    const timeline = container.querySelector('[data-lantern-region="timeline"]')!;
+    fireEvent.click(timeline.querySelectorAll("button")[1]!);
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).toBeNull();
+
+    fireEvent.change(searchInput, { target: { value: "Archived Starred" } });
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).toBeNull();
+    fireEvent.change(searchInput, { target: { value: "" } });
+
+    // Switching to '星标' view still displays the starred+archived article and lets user unarchive it
+    fireEvent.click(timeline.querySelectorAll("button")[2]!);
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByLabelText("取消归档"));
+    fireEvent.click(timeline.querySelectorAll("button")[1]!);
+    expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).not.toBeNull();
   });
 });

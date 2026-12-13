@@ -49,14 +49,16 @@ async function runAdapterScenarios(createAdapter: () => StorageAdapter) {
   ]);
   await store.markArticleRead("a1", true);
   await store.toggleArticleStar("a1", true);
+  await store.toggleArticleArchive("a1", true);
 
-  // Scenario: Re-fetching existing articles preserves read and star states while updating content
+  // Scenario: Re-fetching existing articles preserves read, star, and archive states while updating content
   await store.upsertArticles([
     sampleArticle("a1", "f1", {
       title: "Updated title",
       summary: "Updated summary",
       isRead: false,
-      isStarred: false
+      isStarred: false,
+      isArchived: false
     }),
     sampleArticle("a3", "f1", { publishedAt: 2000 })
   ]);
@@ -67,6 +69,13 @@ async function runAdapterScenarios(createAdapter: () => StorageAdapter) {
   expect(a1?.title).toBe("Updated title");
   expect(a1?.isRead).toBe(true);
   expect(a1?.isStarred).toBe(true);
+  expect(a1?.isArchived).toBe(true);
+
+  const a3 = f1Articles.find((a) => a.id === "a3");
+  expect(a3?.isArchived).toBe(false);
+
+  await store.toggleArticleArchive("a1", false);
+  expect((await store.listArticles("f1")).find((a) => a.id === "a1")?.isArchived).toBe(false);
 
   // Scenario: Cascade feed deletion removes feed and its articles only
   await store.deleteFeed("f1");
@@ -88,6 +97,14 @@ describe("@lantern/storage-dexie OpenSpec scenarios", () => {
 
   it("Scenario: Lossless upsert, cascade feed delete, and snippet delete in MemoryStorageAdapter", async () => {
     await runAdapterScenarios(() => createMemoryStorageAdapter());
+  });
+
+  it("defaults legacy memory articles missing isArchived to false", async () => {
+    const legacy = sampleArticle("legacy-1", "f1");
+    delete legacy.isArchived;
+    const store = createMemoryStorageAdapter({ articles: [legacy] });
+    const list = await store.listArticles();
+    expect(list[0]?.isArchived).toBe(false);
   });
 
   it(

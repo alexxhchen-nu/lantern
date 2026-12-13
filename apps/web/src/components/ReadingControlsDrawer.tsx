@@ -15,10 +15,10 @@ import { Button } from "@/components/ui/button";
 import { RefreshCw, RotateCcw, X, Plus, Trash2 } from "lucide-react";
 import type { ProxyConfig } from "@/lib/proxy-fetcher";
 
-const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string }> = [
-  { value: "sans", label: "现代画报" },
-  { value: "serif", label: "宋韵画册" },
-  { value: "wenkai", label: "温润文楷" }
+const FONT_OPTIONS: Array<{ value: ReaderBodyFont; label: string; subtitle: string }> = [
+  { value: "sans", label: "现代博物", subtitle: "Cal Sans + 思源黑体" },
+  { value: "serif", label: "宋韵画册", subtitle: "Newsreader + 思源宋体" },
+  { value: "wenkai", label: "温润文楷", subtitle: "霞鹜文楷 / 楷体" }
 ];
 
 const SCHEME_OPTIONS: Array<{ value: ColorSchemePreference; label: string }> = [
@@ -162,10 +162,10 @@ export function ReadingControlsDrawer({
           {onChangePreset ? (
             <div className="space-y-1.5">
               <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
-                中国色预设
+                博物与中国色预设
               </div>
               <div className="grid grid-cols-2 gap-1.5">
-                {THEME_PRESETS.map((item) => {
+                {THEME_PRESETS.map((item, idx) => {
                   const swatch = item[resolvedTheme];
                   const active = preset === item.id;
                   return (
@@ -176,13 +176,22 @@ export function ReadingControlsDrawer({
                       aria-pressed={active}
                       onClick={() => onChangePreset(item.id)}
                       className={`lantern-press flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-left ${
+                        idx === 0 ? "col-span-2" : ""
+                      } ${
                         active
                           ? "border-[var(--lantern-ink-title)] bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)]"
                           : "border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] text-[var(--lantern-ink-body)] hover:border-[var(--lantern-hairline-strong)]"
                       }`}
                     >
-                      <span className="min-w-0 truncate text-[12px] font-medium">
-                        {item.label}
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12px] font-medium">
+                          {item.label}
+                        </span>
+                        {idx === 0 ? (
+                          <span className="block truncate text-[10.5px] text-[var(--lantern-ink-muted)]">
+                            {item.subtitle}
+                          </span>
+                        ) : null}
                       </span>
                       <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
                         <span
@@ -278,20 +287,23 @@ export function ReadingControlsDrawer({
           <div className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
             正文体切换
           </div>
-          <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] p-1">
             {FONT_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 aria-pressed={bodyFont === opt.value}
                 onClick={() => onChangeBodyFont(opt.value)}
-                className={`lantern-press rounded-full py-1.5 text-[12px] font-medium ${
+                className={`lantern-press rounded-xl px-1.5 py-1.5 text-center ${
                   bodyFont === opt.value
                     ? "bg-[var(--lantern-canvas)] text-[var(--lantern-ink-title)] shadow-xs"
                     : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
                 }`}
               >
-                {opt.label}
+                <span className="block text-[12px] font-medium">{opt.label}</span>
+                <span className="mt-0.5 block truncate text-[10px] opacity-75">
+                  {opt.subtitle}
+                </span>
               </button>
             ))}
           </div>

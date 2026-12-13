@@ -46,7 +46,14 @@ function createTestStorageAdapter(): StorageAdapter {
         const prev = articles.get(item.id);
         articles.set(
           item.id,
-          prev ? { ...item, isRead: prev.isRead, isStarred: prev.isStarred } : item
+          prev
+            ? {
+                ...item,
+                isRead: prev.isRead,
+                isStarred: prev.isStarred,
+                isArchived: Boolean(prev.isArchived)
+              }
+            : { ...item, isArchived: Boolean(item.isArchived) }
         );
       }
     },
@@ -57,6 +64,10 @@ function createTestStorageAdapter(): StorageAdapter {
     toggleArticleStar: async (id, isStarred) => {
       const prev = articles.get(id);
       if (prev) articles.set(id, { ...prev, isStarred });
+    },
+    toggleArticleArchive: async (id, isArchived) => {
+      const prev = articles.get(id);
+      if (prev) articles.set(id, { ...prev, isArchived });
     },
     listSnippets: async () => [...snippets.values()],
     upsertSnippet: async (s) => {
@@ -107,6 +118,7 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
     act(() => {
       firstMount.result.current.toggleRead(targetId);
       firstMount.result.current.toggleStar(targetId);
+      firstMount.result.current.toggleArchive(targetId);
       firstMount.result.current.addSnippet("Quiet Ink", "body { opacity: 0.98; }");
     });
 
@@ -115,6 +127,7 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
       const persisted = (await storage.listArticles()).find((a) => a.id === targetId);
       expect(persisted?.isRead).toBe(true);
       expect(persisted?.isStarred).toBe(true);
+      expect(persisted?.isArchived).toBe(true);
       expect((await storage.listSnippets()).length).toBe(1);
     });
     firstMount.unmount();
@@ -127,7 +140,15 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
     const restored = secondMount.result.current.articles.find((a) => a.id === targetId);
     expect(restored?.isRead).toBe(true);
     expect(restored?.isStarred).toBe(true);
+    expect(restored?.isArchived).toBe(true);
     expect(secondMount.result.current.snippets[0]?.name).toBe("Quiet Ink");
+
+    // Archived & starred item is hidden from unread/all but preserved in starred
+    expect(secondMount.result.current.visibleArticles.some((a) => a.id === targetId)).toBe(false);
+    act(() => {
+      secondMount.result.current.setView("starred");
+    });
+    expect(secondMount.result.current.visibleArticles.some((a) => a.id === targetId)).toBe(true);
   });
 
   it("Scenario: Mixed 200, 304, and failing feeds complete with error isolation and preserve read/star", async () => {
@@ -338,6 +359,7 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
       result.current.resetAppearance();
     });
 
+    expect(result.current.preset).toBe("museum");
     expect(result.current.appearance).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
     expect(result.current.snippets).toEqual(initialSnippets);
   });

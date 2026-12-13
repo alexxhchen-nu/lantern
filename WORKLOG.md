@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 06:42 America/Chicago — 同步 iOS「现代博物」视觉、中英混排字体与归档/首字母方块 / Sync iOS Modern Museum Theme, CJK-Latin Typography, and Archive/Monogram
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-ios-museum-typography-sync/`](openspec/changes/stage1-ios-museum-typography-sync/proposal.md)（`live-theme-customization`、`local-persistence-and-sync`、`web-reader-workspace`）
+- 变更 / What changed:
+  1. **协议、存储与状态 (`@lantern/protocol`, `@lantern/storage-dexie`, `@lantern/app-state`)**：将 `ThemePreset` 扩展并默认设为 `"museum"`（保留 `cotton`/`ivory`/`celadon`/`bamboo`）；在 `Article` 与 `StorageAdapter` 增加 `isArchived` 与 `toggleArticleArchive`，升级 `LanternDexieDatabase` 至 `version(2)` 并在 `upsertArticles` 与内存适配器无损保留 `isArchived`（缺失视为 `false`）；在 `filterArticlesByView` 排除常规视图的已归档条目（`starred` 视图保留星标归档）并暴露 `toggleArchive`。
+  2. **字体资产与现代博物色板 (`apps/web/`)**：从 `alexxhchen-nu/lantern-ios` 同步单字重 `CalSans-SemiBold.ttf`（229 KB）与 `CalSans-OFL.txt` 至 `apps/web/public/fonts/`（记入 [`THIRD-PARTY.md`](THIRD-PARTY.md)）；在 `tokens.css` 与 `globals.css` 配置 `@font-face`（`font-display: swap`）、禁用伪粗体与左对齐/标点微调/等宽数字 `tabular-nums`、浅/深 `museum` 令牌（`#FFFFFF`/`#22356F`/`#596893`/`#EDEFF3`/`#C97B63`，深色 `#0E1428`/`#F9F5EB`/`#989FB3`/`#D3937E`，零 `#000000`）与三档正文体。
+  3. **阅读区交互与文档 (`apps/web/src/`, `DESIGN.md`, `ADR-0004`, `openspec/config.yaml`)**：更新 `ReadingControlsDrawer`、`CommandPalette`、`HomeSkyView` 与 `App.tsx`，新增 `0.5px` 极细线、`--lantern-seal` 未读点、开启封面且无图时的 `52px × 52px` 首字母线框方块（[`monogram.ts`](apps/web/src/lib/monogram.ts)），以及悬浮栏/列表/快捷键 `e` 主墨色归档与搜索排除；同步更新 [`DESIGN.md`](DESIGN.md)、[`docs/adr/0004-theme-and-design-system.md`](docs/adr/0004-theme-and-design-system.md) 与 [`openspec/config.yaml`](openspec/config.yaml)。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 6 个工作区包共 10 个测试文件、58 项测试全部通过（`protocol` 3/3、`feed-engine` 7/7、`storage-dexie` 4/4、`proxy` 12/12、`app-state` 12/12、`web` 20/20，覆盖全 10 组配色对比度校验、Dexie 归档保留、首字母方块与 `e` 快捷键归档场景）。
+  3. `mise x -- pnpm build` -> 全仓 6 个包构建成功；`mise x -- openspec validate stage1-ios-museum-typography-sync --strict` 0 错误通过；`apps/web/src` 扫描 0 处 `transition-all`。
+- 下一步 / Next steps:
+  等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 将 3 份 delta 规格同步至 `openspec/specs/` 并归档本变更。
+- PR: 待创建 / Pending PR creation
+
 ## 2026-12-13 05:45 America/Chicago — 归档 Stage 1 第 1 层主题控制 OpenSpec 变更并同步主规格 / Archive stage1-layer1-theme-controls & sync main specs
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
