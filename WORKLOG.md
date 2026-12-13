@@ -31,7 +31,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   2. `mise x -- openspec list --json` -> `changes: []`（无残留未归档变更）。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本归档 PR 后，可进入下一阶段里程碑（Cloudflare 双 Worker 部署联调或阶段 2 扩展）。
-- PR: 待创建 / Pending PR creation
+- PR: [#23](https://github.com/alexxhchen-nu/lantern/pull/23)
 
 ## 2026-12-13 06:42 America/Chicago — 同步 iOS「现代博物」视觉、中英混排字体与归档/首字母方块 / Sync iOS Modern Museum Theme, CJK-Latin Typography, and Archive/Monogram
 
