@@ -45,7 +45,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Rss,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -57,6 +56,7 @@ import { SnippetHost } from "./components/SnippetHost";
 import { WelcomeGallery } from "./components/WelcomeGallery";
 import { EmptySkyState } from "./components/EmptySkyState";
 import { HomeSkyView } from "./components/HomeSkyView";
+import { FeedLogo } from "./components/FeedLogo";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
@@ -304,8 +304,13 @@ function LanternShell({
               : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
           }`}
         >
-          <span className="flex min-w-0 items-center gap-1.5">
-            <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
+          <span className="flex min-w-0 items-center gap-2">
+            <FeedLogo
+              title={feed.title}
+              siteUrl={feed.siteUrl}
+              rawUrl={feed.rawUrl}
+              size="sm"
+            />
             <span className="truncate">{feed.title}</span>
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
@@ -336,7 +341,7 @@ function LanternShell({
       <div
         key={feed.id}
         data-lantern-manage-feed={feed.id}
-        className="space-y-1.5 rounded-xl border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2"
+        className="space-y-2 rounded-xl border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2.5"
       >
         {isEditing ? (
           <form
@@ -352,63 +357,30 @@ function LanternShell({
               aria-label={`编辑订阅名称 ${feed.title}`}
               value={editingFeedTitle}
               onChange={(e) => setEditingFeedTitle(e.target.value)}
-              className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-2 py-0.5 text-[12px] text-[var(--lantern-ink-title)] outline-none"
+              className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-2 py-1 text-[12px] text-[var(--lantern-ink-title)] outline-none"
             />
             <button
               type="submit"
               aria-label={`保存订阅名称 ${feed.title}`}
-              className="lantern-press rounded-md bg-[var(--primary)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--primary-foreground)]"
+              className="lantern-press shrink-0 rounded-md bg-[var(--primary)] px-2 py-1 text-[11.5px] font-medium text-[var(--primary-foreground)]"
             >
               保存
             </button>
           </form>
         ) : (
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="truncate text-[12px] font-semibold text-[var(--lantern-ink-title)]">
+          <div className="flex items-center gap-2">
+            <FeedLogo
+              title={feed.title}
+              siteUrl={feed.siteUrl}
+              rawUrl={feed.rawUrl}
+              size="sm"
+            />
+            <span
+              title={feed.title}
+              className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-[var(--lantern-ink-title)]"
+            >
               {feed.title}
             </span>
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                aria-label={`刷新 ${feed.title}`}
-                onClick={() => void workspace.refreshFeed(feed.id)}
-                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-              >
-                <RefreshCw className="lantern-icon-snap h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label={`重命名 ${feed.title}`}
-                onClick={() => {
-                  setEditingFeedId(feed.id);
-                  setEditingFeedTitle(feed.title);
-                }}
-                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-              >
-                <Pencil className="lantern-icon-snap h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                aria-label={isConfirmUnsub ? `确认退订 ${feed.title}` : `取消订阅 ${feed.title}`}
-                onClick={() => {
-                  if (!isConfirmUnsub) {
-                    setConfirmUnsubFeedId(feed.id);
-                    return;
-                  }
-                  workspace.removeFeed(feed.id);
-                  setConfirmUnsubFeedId(null);
-                  flashNotice(`已退订 ${feed.title}`);
-                }}
-                className={`lantern-press inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
-                  isConfirmUnsub
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                    : "border-[0.5px] border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
-                }`}
-              >
-                <UserMinus className="lantern-icon-snap h-3 w-3" />
-                {isConfirmUnsub ? "确认退订" : "取消订阅"}
-              </button>
-            </div>
           </div>
         )}
 
@@ -418,7 +390,7 @@ function LanternShell({
             aria-label={`调整 ${feed.title} 分组`}
             value={feed.groupId && knownGroupIds.has(feed.groupId) ? feed.groupId : ""}
             onChange={(e) => workspace.assignFeedGroup(feed.id, e.target.value || null)}
-            className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-1.5 py-0.5 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
+            className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-1.5 py-1 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
           >
             <option value="">未分组</option>
             {sortedGroups.map((g) => (
@@ -427,6 +399,53 @@ function LanternShell({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="flex items-center justify-between gap-1.5 border-t-[0.5px] border-[var(--lantern-hairline)] pt-1.5">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={`刷新 ${feed.title}`}
+              title="刷新订阅"
+              onClick={() => void workspace.refreshFeed(feed.id)}
+              className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+            >
+              <RefreshCw className="lantern-icon-snap h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              aria-label={`重命名 ${feed.title}`}
+              title="重命名"
+              onClick={() => {
+                setEditingFeedId(feed.id);
+                setEditingFeedTitle(feed.title);
+              }}
+              className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+            >
+              <Pencil className="lantern-icon-snap h-3 w-3" />
+            </button>
+          </div>
+          <button
+            type="button"
+            aria-label={isConfirmUnsub ? `确认退订 ${feed.title}` : `取消订阅 ${feed.title}`}
+            onClick={() => {
+              if (!isConfirmUnsub) {
+                setConfirmUnsubFeedId(feed.id);
+                return;
+              }
+              workspace.removeFeed(feed.id);
+              setConfirmUnsubFeedId(null);
+              flashNotice(`已退订 ${feed.title}`);
+            }}
+            className={`lantern-press inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
+              isConfirmUnsub
+                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                : "border-[0.5px] border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+            }`}
+          >
+            <UserMinus className="lantern-icon-snap h-3 w-3" />
+            {isConfirmUnsub ? "确认退订" : "取消订阅"}
+          </button>
         </div>
       </div>
     );
@@ -804,6 +823,7 @@ function LanternShell({
               {isHomeView ? (
                 <HomeSkyView
                   articles={activeNonArchivedArticles}
+                  feeds={workspace.feeds}
                   layout={workspace.homeLayout}
                   onChangeLayout={workspace.setHomeLayout}
                   showCovers={workspace.showCovers}
@@ -871,7 +891,12 @@ function LanternShell({
                           }
                           className="lantern-press inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--lantern-ink-title)] hover:border-[var(--lantern-hairline-strong)]"
                         >
-                          <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
+                          <FeedLogo
+                            title={activeChannel?.title ?? workspace.activeArticle.author ?? "Lantern"}
+                            siteUrl={activeChannel?.siteUrl}
+                            rawUrl={activeChannel?.rawUrl}
+                            size="sm"
+                          />
                           <span>{activeChannel?.title ?? workspace.activeArticle.author ?? "Lantern"}</span>
                         </button>
                       </div>
@@ -1217,6 +1242,8 @@ function LanternShell({
                     filteredTimelineArticles.map((item, idx) => {
                       const selected = workspace.activeArticle?.id === item.id;
                       const showCoverSlot = workspace.showCovers;
+                      const itemFeed = workspace.feeds.find((f) => f.id === item.feedId);
+                      const sourceLabel = itemFeed?.title ?? item.author ?? "Lantern";
 
                       if (workspace.timelineLayout === "card") {
                         return (
@@ -1260,13 +1287,19 @@ function LanternShell({
                                   {formatRelativeAge(item.publishedAt)}
                                 </span>
                                 <span
-                                  className={`truncate font-medium ${
+                                  className={`inline-flex min-w-0 items-center gap-1.5 font-medium ${
                                     item.isStarred
                                       ? "text-[var(--lantern-ink-title)]"
                                       : "text-[var(--lantern-ink-muted)]"
                                   }`}
                                 >
-                                  {item.author ?? "Lantern"}
+                                  <FeedLogo
+                                    title={sourceLabel}
+                                    siteUrl={itemFeed?.siteUrl}
+                                    rawUrl={itemFeed?.rawUrl}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">{item.author ?? sourceLabel}</span>
                                 </span>
                               </div>
                               <div
@@ -1336,13 +1369,19 @@ function LanternShell({
                                 className="mb-1 flex items-center justify-between gap-2 text-[11.5px] tabular-nums"
                               >
                                 <span
-                                  className={`truncate font-medium ${
+                                  className={`inline-flex min-w-0 items-center gap-1.5 font-medium ${
                                     item.isStarred
                                       ? "text-[var(--lantern-ink-title)]"
                                       : "text-[var(--lantern-ink-muted)]"
                                   }`}
                                 >
-                                  {item.author ?? "Lantern"}
+                                  <FeedLogo
+                                    title={sourceLabel}
+                                    siteUrl={itemFeed?.siteUrl}
+                                    rawUrl={itemFeed?.rawUrl}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">{item.author ?? sourceLabel}</span>
                                 </span>
                                 <span className="shrink-0 font-mono text-[var(--lantern-ink-muted)]">
                                   {formatRelativeAge(item.publishedAt)}
