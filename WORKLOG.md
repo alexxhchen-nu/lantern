@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
   3. `mise x -- pnpm build` -> 全仓 6 个包构建成功；`mise x -- openspec validate stage1-ios-museum-typography-sync --strict` 0 错误通过；`apps/web/src` 扫描 0 处 `transition-all`。
 - 下一步 / Next steps:
   等待 Alex 审阅并合并本 PR 后，运行 `/openspec-archive-change` 将 3 份 delta 规格同步至 `openspec/specs/` 并归档本变更。
-- PR: 待创建 / Pending PR creation
+- PR: [#22](https://github.com/alexxhchen-nu/lantern/pull/22)
 
 ## 2026-12-13 05:45 America/Chicago — 归档 Stage 1 第 1 层主题控制 OpenSpec 变更并同步主规格 / Archive stage1-layer1-theme-controls & sync main specs
 
