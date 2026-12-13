@@ -32,7 +32,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   1. Alex 本人通过 `wrangler secret put PROXY_ACCESS_TOKEN` 为 `lantern-proxy` 写入访问令牌（零明文进对话），并在已发布的 `lantern-web` 中用真实 RSS / `rsshub://` 订阅源验证抓取同步。
   2. 合并本 PR 并正式立项 **Lantern 品牌 Logo 设计**。
-- PR: 待创建
+- PR: [#26](https://github.com/alexxhchen-nu/lantern/pull/26)
 
 ## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
 
