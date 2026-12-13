@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Article, Feed, ThemeSnippet } from "@lantern/protocol";
+import type { Article, Feed, Group, ThemeSnippet } from "@lantern/protocol";
 import {
   LanternProvider,
   useLanternWorkspace,
@@ -22,15 +22,32 @@ import { Button } from "@/components/ui/button";
 import {
   Archive,
   ArchiveRestore,
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
   Check,
+  ChevronRight,
+  Compass,
+  Copy,
+  Download,
   ExternalLink,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  Inbox,
   LayoutGrid,
   List,
+  MoreHorizontal,
+  Pencil,
   Plus,
   RefreshCw,
+  Rss,
   Search,
   Settings2,
-  Star
+  SlidersHorizontal,
+  Star,
+  Trash2,
+  UserMinus
 } from "lucide-react";
 import { SnippetHost } from "./components/SnippetHost";
 import { WelcomeGallery } from "./components/WelcomeGallery";
@@ -70,12 +87,32 @@ function formatRelativeAge(ts: number): string {
   return `${Math.round(diffHr / 24)}d`;
 }
 
+function triggerOpmlDownload(xml: string): void {
+  if (typeof window === "undefined" || typeof Blob === "undefined") return;
+  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
+  try {
+    const blob = new Blob([xml], { type: "text/xml;charset=utf-8" });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = href;
+    link.download = `lantern-subscriptions-${new Date().toISOString().slice(0, 10)}.opml`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(href);
+  } catch {
+    // Ignore download failures in constrained environments
+  }
+}
+
 function LanternShell({
+  initialGroups = [],
   initialFeeds = [],
   initialArticles = [],
   initialSnippets = [],
   search
 }: {
+  initialGroups?: readonly Group[];
   initialFeeds?: readonly Feed[];
   initialArticles?: readonly Article[];
   initialSnippets?: readonly ThemeSnippet[];
@@ -87,6 +124,7 @@ function LanternShell({
     getSystemPrefersDark()
   );
   const workspace = useLanternWorkspace({
+    groups: initialGroups,
     feeds: initialFeeds,
     articles: initialArticles,
     snippets: initialSnippets,
@@ -99,16 +137,39 @@ function LanternShell({
   const [controlsOpen, setControlsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
+  const [manageMode, setManageMode] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  const [newGroupName, setNewGroupName] = useState("");
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [editingGroupName, setEditingGroupName] = useState("");
+  const [editingFeedId, setEditingFeedId] = useState<string | null>(null);
+  const [editingFeedTitle, setEditingFeedTitle] = useState("");
+  const [confirmUnsubFeedId, setConfirmUnsubFeedId] = useState<string | null>(null);
+  const [dockMenuOpen, setDockMenuOpen] = useState(false);
+  const [dockUnsubConfirm, setDockUnsubConfirm] = useState(false);
+  const [statusToast, setStatusToast] = useState<string | null>(null);
   const [timelineQuery, setTimelineQuery] = useState("");
   const [feedInput, setFeedInput] = useState("");
   const [feedError, setFeedError] = useState<string | null>(null);
   const readerScrollRef = useRef<HTMLElement | null>(null);
 
-  // Reset reader scroll position cleanly when switching articles
+  const flashNotice = (msg: string) => {
+    setStatusToast(msg);
+  };
+
+  useEffect(() => {
+    if (!statusToast) return;
+    const timer = window.setTimeout(() => setStatusToast(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [statusToast]);
+
+  // Reset reader scroll position & transient dock menu when switching articles
   useEffect(() => {
     if (readerScrollRef.current) {
       readerScrollRef.current.scrollTop = 0;
     }
+    setDockMenuOpen(false);
+    setDockUnsubConfirm(false);
   }, [workspace.activeArticle?.id]);
 
   // Listen to OS prefers-color-scheme updates when using "system" mode
@@ -187,6 +248,174 @@ function LanternShell({
   const feedErrorCount = Object.values(workspace.feedSyncStatus).filter(
     (s) => s.status === "error"
   ).length;
+  const knownGroupIds = new Set(workspace.groups.map((g) => g.id));
+  const sortedGroups = [...workspace.groups].sort((a, b) => a.sortOrder - b.sortOrder);
+  const ungroupedFeeds = workspace.feeds.filter(
+    (f) => !f.groupId || !knownGroupIds.has(f.groupId)
+  );
+  const activeChannel = workspace.activeArticle
+    ? workspace.feeds.find((f) => f.id === workspace.activeArticle?.feedId) ?? null
+    : null;
+
+  const handleExportOpml = () => {
+    const xml = workspace.exportSubscriptionsToOpml();
+    triggerOpmlDownload(xml);
+    flashNotice("已导出 OPML 2.0 订阅备份");
+  };
+
+  const renderSidebarFeedItem = (feed: Feed) => {
+    const feedUnread = workspace.articles.filter(
+      (a) => a.feedId === feed.id && !a.isRead && !a.isArchived
+    ).length;
+    const feedSync = workspace.feedSyncStatus[feed.id];
+    const active = workspace.selectedFeedId === feed.id;
+    const isConfirmUnsub = confirmUnsubFeedId === feed.id;
+    const isEditing = editingFeedId === feed.id;
+
+    if (!manageMode) {
+      return (
+        <button
+          key={feed.id}
+          type="button"
+          onClick={() =>
+            runViewTransition(() => {
+              workspace.setSelectedFeedId(feed.id);
+              workspace.setView("all");
+            })
+          }
+          className={`lantern-press flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${
+            active
+              ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
+              : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
+            <span className="truncate">{feed.title}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5">
+            {feedSync?.status === "error" ? (
+              <span
+                data-lantern-feed-error="true"
+                title={feedSync.error}
+                aria-label={`${feed.title} 同步异常：${feedSync.error ?? "抓取失败"}`}
+                className="text-[11px] font-medium text-[var(--lantern-seal)]"
+              >
+                异常
+              </span>
+            ) : null}
+            {!workspace.hideUnreadBadges && feedUnread > 0 ? (
+              <span
+                data-lantern-unread-badge="true"
+                className="tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
+              >
+                {feedUnread}
+              </span>
+            ) : null}
+          </span>
+        </button>
+      );
+    }
+
+    return (
+      <div
+        key={feed.id}
+        data-lantern-manage-feed={feed.id}
+        className="space-y-1.5 rounded-xl border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] p-2"
+      >
+        {isEditing ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              workspace.renameFeed(feed.id, editingFeedTitle);
+              setEditingFeedId(null);
+            }}
+            className="flex items-center gap-1"
+          >
+            <input
+              type="text"
+              aria-label={`编辑订阅名称 ${feed.title}`}
+              value={editingFeedTitle}
+              onChange={(e) => setEditingFeedTitle(e.target.value)}
+              className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-2 py-0.5 text-[12px] text-[var(--lantern-ink-title)] outline-none"
+            />
+            <button
+              type="submit"
+              aria-label={`保存订阅名称 ${feed.title}`}
+              className="lantern-press rounded-md bg-[var(--primary)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--primary-foreground)]"
+            >
+              保存
+            </button>
+          </form>
+        ) : (
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[12px] font-semibold text-[var(--lantern-ink-title)]">
+              {feed.title}
+            </span>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                aria-label={`刷新 ${feed.title}`}
+                onClick={() => void workspace.refreshFeed(feed.id)}
+                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+              >
+                <RefreshCw className="lantern-icon-snap h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                aria-label={`重命名 ${feed.title}`}
+                onClick={() => {
+                  setEditingFeedId(feed.id);
+                  setEditingFeedTitle(feed.title);
+                }}
+                className="lantern-press grid h-6 w-6 place-items-center rounded-md text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+              >
+                <Pencil className="lantern-icon-snap h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                aria-label={isConfirmUnsub ? `确认退订 ${feed.title}` : `取消订阅 ${feed.title}`}
+                onClick={() => {
+                  if (!isConfirmUnsub) {
+                    setConfirmUnsubFeedId(feed.id);
+                    return;
+                  }
+                  workspace.removeFeed(feed.id);
+                  setConfirmUnsubFeedId(null);
+                  flashNotice(`已退订 ${feed.title}`);
+                }}
+                className={`lantern-press inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11.5px] font-medium ${
+                  isConfirmUnsub
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "border-[0.5px] border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+                }`}
+              >
+                <UserMinus className="lantern-icon-snap h-3 w-3" />
+                {isConfirmUnsub ? "确认退订" : "取消订阅"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+          <span className="shrink-0 text-[var(--lantern-ink-muted)]">分组</span>
+          <select
+            aria-label={`调整 ${feed.title} 分组`}
+            value={feed.groupId && knownGroupIds.has(feed.groupId) ? feed.groupId : ""}
+            onChange={(e) => workspace.assignFeedGroup(feed.id, e.target.value || null)}
+            className="min-w-0 flex-1 rounded-md border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-1.5 py-0.5 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
+          >
+            <option value="">未分组</option>
+            {sortedGroups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[var(--lantern-canvas)] text-[var(--lantern-ink-body)]">
@@ -212,16 +441,16 @@ function LanternShell({
       ) : (
         <div className="h-screen w-full overflow-hidden">
           <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
-            {/* LEFT: Quiet Cotton Sidebar */}
+            {/* LEFT: Quiet Museum Sidebar (18%) */}
             <ResizablePanel
-              defaultSize="16%"
-              minSize="13%"
-              maxSize="24%"
+              defaultSize="18%"
+              minSize="14%"
+              maxSize="26%"
               className="hidden md:block"
             >
               <aside
                 data-lantern-region="sidebar"
-                className="flex h-full flex-col border-r border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-3.5 py-4"
+                className="flex h-full flex-col border-r-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-3.5 py-4"
               >
                 <div className="mb-5 flex items-center justify-between px-2">
                   <div className="flex items-center gap-2">
@@ -246,7 +475,7 @@ function LanternShell({
                     onClick={() => setCommandOpen(true)}
                     className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
                   >
-                    <Search className="h-3.5 w-3.5" />
+                    <Search className="lantern-icon-snap h-3.5 w-3.5" />
                   </button>
                 </div>
 
@@ -257,14 +486,20 @@ function LanternShell({
                   <nav className="space-y-0.5">
                     {(
                       [
-                        { id: "home", label: "首页", count: null },
-                        { id: "unread", label: "全部未读", count: workspace.unreadCount },
-                        { id: "today", label: "今日精选", count: activeNonArchivedArticles.length },
-                        { id: "starred", label: "星标", count: workspace.starredCount }
+                        { id: "home", label: "首页", count: null, Icon: Compass },
+                        { id: "unread", label: "全部未读", count: workspace.unreadCount, Icon: Inbox },
+                        {
+                          id: "today",
+                          label: "今日精选",
+                          count: activeNonArchivedArticles.length,
+                          Icon: CalendarDays
+                        },
+                        { id: "starred", label: "星标", count: workspace.starredCount, Icon: Star }
                       ] as const
                     ).map((item) => {
                       const active =
                         workspace.selectedFeedId === null && workspace.view === item.id;
+                      const ItemIcon = item.Icon;
                       return (
                         <button
                           key={item.id}
@@ -281,7 +516,16 @@ function LanternShell({
                               : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
                           }`}
                         >
-                          <span>{item.label}</span>
+                          <span className="flex items-center gap-2">
+                            <ItemIcon
+                              className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
+                                item.id === "starred" && active
+                                  ? "text-[var(--lantern-seal)]"
+                                  : "text-[var(--lantern-ink-muted)]"
+                              }`}
+                            />
+                            <span>{item.label}</span>
+                          </span>
                           {!workspace.hideUnreadBadges && item.count !== null ? (
                             <span
                               data-lantern-unread-badge="true"
@@ -296,57 +540,189 @@ function LanternShell({
                   </nav>
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                  <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
-                    我的天幕
-                  </p>
-                  <nav className="space-y-0.5">
-                    {workspace.feeds.map((feed) => {
-                      const feedUnread = workspace.articles.filter(
-                        (a) => a.feedId === feed.id && !a.isRead && !a.isArchived
-                      ).length;
-                      const feedSync = workspace.feedSyncStatus[feed.id];
-                      const active = workspace.selectedFeedId === feed.id;
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex items-center justify-between gap-1 px-2 pb-1.5">
+                    <p className="text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                      我的天幕
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label="导出 OPML"
+                        title="导出 OPML 2.0"
+                        onClick={handleExportOpml}
+                        className="lantern-press inline-flex items-center gap-1 rounded-full border-[0.5px] border-[var(--lantern-hairline-strong)] px-2 py-0.5 text-[11px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <Download className="lantern-icon-snap h-3 w-3" />
+                        导出 OPML
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="管理订阅源"
+                        aria-pressed={manageMode}
+                        onClick={() => {
+                          setManageMode((prev) => !prev);
+                          setConfirmUnsubFeedId(null);
+                          setEditingFeedId(null);
+                          setEditingGroupId(null);
+                        }}
+                        className={`lantern-press inline-flex items-center gap-1 rounded-full border-[0.5px] px-2 py-0.5 text-[11px] font-medium ${
+                          manageMode
+                            ? "border-[var(--lantern-ink-title)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                            : "border-[var(--lantern-hairline-strong)] text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+                        }`}
+                      >
+                        {manageMode ? (
+                          <Check className="lantern-icon-snap h-3 w-3" />
+                        ) : (
+                          <SlidersHorizontal className="lantern-icon-snap h-3 w-3" />
+                        )}
+                        {manageMode ? "完成" : "管理"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {manageMode ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const created = workspace.createGroup(newGroupName);
+                        if (created) {
+                          setNewGroupName("");
+                          flashNotice(`已新建分组「${created.name}」`);
+                        }
+                      }}
+                      className="mb-2 flex items-center gap-1 px-1"
+                    >
+                      <input
+                        type="text"
+                        aria-label="新建分组名称"
+                        placeholder="新建分组名称…"
+                        value={newGroupName}
+                        onChange={(e) => setNewGroupName(e.target.value)}
+                        className="min-w-0 flex-1 rounded-lg border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] px-2 py-1 text-[12px] text-[var(--lantern-ink-title)] outline-none"
+                      />
+                      <button
+                        type="submit"
+                        aria-label="添加分组"
+                        className="lantern-press inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2 py-1 text-[11.5px] font-medium text-[var(--primary-foreground)]"
+                      >
+                        <FolderPlus className="lantern-icon-snap h-3 w-3" />
+                        添加
+                      </button>
+                    </form>
+                  ) : null}
+
+                  <nav className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-0.5">
+                    {sortedGroups.map((group) => {
+                      const groupFeeds = workspace.feeds.filter((f) => f.groupId === group.id);
+                      const isCollapsed = Boolean(collapsedGroups[group.id]);
+                      const isEditingGroup = editingGroupId === group.id;
+
                       return (
-                        <button
-                          key={feed.id}
-                          type="button"
-                          onClick={() =>
-                            runViewTransition(() => {
-                              workspace.setSelectedFeedId(feed.id);
-                              workspace.setView("all");
-                            })
-                          }
-                          className={`lantern-press flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${
-                            active
-                              ? "bg-[var(--lantern-surface-active)] font-medium text-[var(--lantern-ink-title)]"
-                              : "text-[var(--lantern-ink-body)] hover:bg-[var(--lantern-surface-hover)]"
-                          }`}
-                        >
-                          <span className="truncate">{feed.title}</span>
-                          <span className="flex shrink-0 items-center gap-1.5">
-                            {feedSync?.status === "error" ? (
-                              <span
-                                data-lantern-feed-error="true"
-                                title={feedSync.error}
-                                aria-label={`${feed.title} 同步异常：${feedSync.error ?? "抓取失败"}`}
-                                className="text-[11px] font-medium text-[var(--lantern-seal)]"
+                        <div key={group.id} data-lantern-group-id={group.id} className="space-y-0.5">
+                          <div className="flex items-center justify-between gap-1 px-1.5 py-0.5 text-[11.5px] text-[var(--lantern-ink-muted)]">
+                            {isEditingGroup ? (
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();
+                                  workspace.renameGroup(group.id, editingGroupName);
+                                  setEditingGroupId(null);
+                                }}
+                                className="flex flex-1 items-center gap-1"
                               >
-                                异常
-                              </span>
-                            ) : null}
-                            {!workspace.hideUnreadBadges && feedUnread > 0 ? (
-                              <span
-                                data-lantern-unread-badge="true"
-                                className="tabular-nums text-[12px] text-[var(--lantern-ink-muted)]"
-                              >
-                                {feedUnread}
-                              </span>
-                            ) : null}
-                          </span>
-                        </button>
+                                <input
+                                  type="text"
+                                  aria-label={`编辑分组名称 ${group.name}`}
+                                  value={editingGroupName}
+                                  onChange={(e) => setEditingGroupName(e.target.value)}
+                                  className="min-w-0 flex-1 rounded border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] px-1.5 py-0.5 text-[11.5px] text-[var(--lantern-ink-title)] outline-none"
+                                />
+                                <button
+                                  type="submit"
+                                  aria-label={`保存分组 ${group.name}`}
+                                  className="rounded bg-[var(--primary)] px-1.5 py-0.5 text-[11px] text-[var(--primary-foreground)]"
+                                >
+                                  保存
+                                </button>
+                              </form>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  aria-expanded={!isCollapsed}
+                                  onClick={() =>
+                                    setCollapsedGroups((prev) => ({
+                                      ...prev,
+                                      [group.id]: !isCollapsed
+                                    }))
+                                  }
+                                  className="lantern-press flex min-w-0 items-center gap-1 text-left font-medium text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                                >
+                                  <ChevronRight
+                                    className={`h-3 w-3 shrink-0 transition-transform ${
+                                      isCollapsed ? "" : "rotate-90"
+                                    }`}
+                                  />
+                                  {isCollapsed ? (
+                                    <Folder className="lantern-icon-snap h-3 w-3 shrink-0" />
+                                  ) : (
+                                    <FolderOpen className="lantern-icon-snap h-3 w-3 shrink-0" />
+                                  )}
+                                  <span className="truncate">{group.name}</span>
+                                  <span className="tabular-nums text-[11px] opacity-75">
+                                    {groupFeeds.length}
+                                  </span>
+                                </button>
+                                {manageMode ? (
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    <button
+                                      type="button"
+                                      aria-label={`重命名分组 ${group.name}`}
+                                      onClick={() => {
+                                        setEditingGroupId(group.id);
+                                        setEditingGroupName(group.name);
+                                      }}
+                                      className="lantern-press rounded p-0.5 hover:text-[var(--lantern-ink-title)]"
+                                    >
+                                      <Pencil className="lantern-icon-snap h-3 w-3" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`删除分组 ${group.name}`}
+                                      onClick={() => {
+                                        workspace.deleteGroup(group.id);
+                                        flashNotice(`已删除分组「${group.name}」`);
+                                      }}
+                                      className="lantern-press rounded p-0.5 hover:text-[var(--lantern-ink-title)]"
+                                    >
+                                      <Trash2 className="lantern-icon-snap h-3 w-3" />
+                                    </button>
+                                  </div>
+                                ) : null}
+                              </>
+                            )}
+                          </div>
+
+                          {!isCollapsed ? (
+                            <div className="space-y-1 pl-1">
+                              {groupFeeds.map((feed) => renderSidebarFeedItem(feed))}
+                            </div>
+                          ) : null}
+                        </div>
                       );
                     })}
+
+                    {ungroupedFeeds.length > 0 ? (
+                      <div className="space-y-1">
+                        {sortedGroups.length > 0 ? (
+                          <p className="px-2 pt-1 text-[11.5px] font-medium text-[var(--lantern-ink-muted)]">
+                            未分组
+                          </p>
+                        ) : null}
+                        {ungroupedFeeds.map((feed) => renderSidebarFeedItem(feed))}
+                      </div>
+                    ) : null}
                   </nav>
                 </div>
 
@@ -396,8 +772,8 @@ function LanternShell({
 
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
 
-            {/* CENTER: Home Sky Overview OR Pure White Centered Editorial Reader */}
-            <ResizablePanel defaultSize={isHomeView ? "84%" : "59%"} minSize="38%">
+            {/* CENTER: Home Sky Overview OR Balanced 56% Centered Editorial Reader */}
+            <ResizablePanel defaultSize={isHomeView ? "82%" : "56%"} minSize="38%">
               {isHomeView ? (
                 <HomeSkyView
                   articles={activeNonArchivedArticles}
@@ -424,9 +800,9 @@ function LanternShell({
                   >
                     <div
                       data-lantern-meta="true"
-                      className="mb-6 flex items-center justify-between text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
+                      className="mb-6 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           onClick={() =>
@@ -435,12 +811,26 @@ function LanternShell({
                               workspace.setView("home");
                             })
                           }
-                          className="lantern-press text-[var(--lantern-ink-muted)] hover:-translate-x-0.5 hover:text-[var(--lantern-ink-title)]"
+                          className="lantern-press inline-flex items-center gap-1 text-[var(--lantern-ink-muted)] hover:-translate-x-0.5 hover:text-[var(--lantern-ink-title)]"
                         >
-                          ← 首页
+                          <ArrowLeft className="lantern-icon-snap h-3.5 w-3.5" />
+                          <span>← 首页</span>
                         </button>
                         <span>·</span>
-                        <span>{workspace.activeArticle.author ?? "Lantern"}</span>
+                        <button
+                          type="button"
+                          data-lantern-channel-chip="true"
+                          onClick={() =>
+                            runViewTransition(() => {
+                              workspace.setSelectedFeedId(workspace.activeArticle!.feedId);
+                              workspace.setView("all");
+                            })
+                          }
+                          className="lantern-press inline-flex items-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-surface-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--lantern-ink-title)] hover:border-[var(--lantern-hairline-strong)]"
+                        >
+                          <Rss className="lantern-icon-snap h-3 w-3 shrink-0 text-[var(--lantern-ink-muted)]" />
+                          <span>{activeChannel?.title ?? workspace.activeArticle.author ?? "Lantern"}</span>
+                        </button>
                       </div>
                       <span>
                         {workspace.visibleArticles.findIndex(
@@ -494,92 +884,173 @@ function LanternShell({
                   />
                 )}
 
-                {/* Floating Minimal Frosted Reader Dock */}
-                <div
-                  data-lantern-region="toolbar"
-                  className="lantern-dock-in lantern-glass-surface fixed bottom-6 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)]"
-                >
-                  {workspace.activeArticle ? (
-                    <>
-                      <button
-                        type="button"
-                        aria-label="切换已读状态"
-                        onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
-                        className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-                      >
-                        <Check
-                          key={workspace.activeArticle.isRead ? "read" : "unread"}
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            workspace.activeArticle.isRead ? "lantern-pop text-[var(--lantern-ink-title)]" : ""
-                          }`}
-                        />
-                        {workspace.activeArticle.isRead ? "未读" : "已读"}
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="切换朱印收藏"
-                        aria-pressed={workspace.activeArticle.isStarred}
-                        onClick={() => workspace.toggleStar(workspace.activeArticle!.id)}
-                        className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
-                          workspace.activeArticle.isStarred
-                            ? "text-[var(--lantern-seal)]"
-                            : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
-                        }`}
-                      >
-                        <Star
-                          key={workspace.activeArticle.isStarred ? "starred" : "unstarred"}
-                          className={`h-3.5 w-3.5 shrink-0 ${
-                            workspace.activeArticle.isStarred ? "lantern-pop" : ""
-                          }`}
-                          fill={workspace.activeArticle.isStarred ? "currentColor" : "none"}
-                        />
-                        收藏
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={workspace.activeArticle.isArchived ? "取消归档" : "归档文章"}
-                        aria-pressed={Boolean(workspace.activeArticle.isArchived)}
-                        onClick={() => workspace.toggleArchive(workspace.activeArticle!.id)}
-                        className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
-                          workspace.activeArticle.isArchived
-                            ? "text-[var(--lantern-ink-title)]"
-                            : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
-                        }`}
-                      >
-                        {workspace.activeArticle.isArchived ? (
-                          <ArchiveRestore className="h-3.5 w-3.5 shrink-0" />
-                        ) : (
-                          <Archive className="h-3.5 w-3.5 shrink-0" />
-                        )}
-                        {workspace.activeArticle.isArchived ? "取消归档" : "归档"}
-                      </button>
-                      <span
-                        aria-hidden="true"
-                        className="mx-1 h-4 w-px bg-[var(--lantern-hairline)]"
-                      />
-                    </>
-                  ) : null}
-
-                  <button
-                    type="button"
-                    aria-label="打开排版设置"
-                    onClick={() => setControlsOpen(true)}
-                    className="lantern-press inline-flex h-8 items-center rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
-                  >
-                    Aa
-                  </button>
-
-                  {workspace.activeArticle?.url ? (
-                    <a
-                      href={workspace.activeArticle.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="打开原文链接"
-                      className="lantern-press inline-flex h-8 items-center rounded-full px-2.5 text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                {/* Floating Minimal Frosted Reader Dock + Overflow Menu */}
+                <div className="fixed bottom-6 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2">
+                  {dockMenuOpen && workspace.activeArticle ? (
+                    <div
+                      data-lantern-dock-menu="true"
+                      className="lantern-glide-in lantern-glass-surface w-52 space-y-0.5 rounded-2xl border-[0.5px] border-[var(--lantern-hairline-strong)] p-1.5 text-[12.5px] shadow-[var(--lantern-shadow-float)]"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetUrl = workspace.activeArticle?.url;
+                          if (targetUrl && typeof navigator !== "undefined") {
+                            void navigator.clipboard?.writeText(targetUrl).catch(() => {});
+                          }
+                          setDockMenuOpen(false);
+                          flashNotice("已复制文章链接");
+                        }}
+                        className="lantern-press flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+                      >
+                        <span>复制文章链接</span>
+                        <Copy className="lantern-icon-snap h-3.5 w-3.5 text-[var(--lantern-ink-muted)]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetFeedId = workspace.activeArticle?.feedId;
+                          if (targetFeedId) {
+                            runViewTransition(() => {
+                              workspace.setSelectedFeedId(targetFeedId);
+                              workspace.setView("all");
+                            });
+                          }
+                          setDockMenuOpen(false);
+                        }}
+                        className="lantern-press flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+                      >
+                        <span>前往所属订阅源</span>
+                        <ArrowUpRight className="lantern-icon-snap h-3.5 w-3.5 text-[var(--lantern-ink-muted)]" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!dockUnsubConfirm) {
+                            setDockUnsubConfirm(true);
+                            return;
+                          }
+                          const targetFeedId = workspace.activeArticle?.feedId;
+                          if (targetFeedId) {
+                            workspace.removeFeed(targetFeedId);
+                            flashNotice("已取消订阅该源");
+                          }
+                          setDockUnsubConfirm(false);
+                          setDockMenuOpen(false);
+                        }}
+                        className={`lantern-press flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium ${
+                          dockUnsubConfirm
+                            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                            : "text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+                        }`}
+                      >
+                        <span>{dockUnsubConfirm ? "确认退订该源" : "取消订阅该源"}</span>
+                        <UserMinus className="lantern-icon-snap h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   ) : null}
+
+                  <div
+                    data-lantern-region="toolbar"
+                    className="lantern-dock-in lantern-glass-surface inline-flex items-center gap-0.5 rounded-full border border-[var(--lantern-hairline-strong)] px-2 py-1.5 shadow-[var(--lantern-shadow-float)]"
+                  >
+                    {workspace.activeArticle ? (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="切换已读状态"
+                          onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
+                          className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                        >
+                          <Check
+                            key={workspace.activeArticle.isRead ? "read" : "unread"}
+                            className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
+                              workspace.activeArticle.isRead ? "lantern-pop text-[var(--lantern-ink-title)]" : ""
+                            }`}
+                          />
+                          {workspace.activeArticle.isRead ? "未读" : "已读"}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="切换朱印收藏"
+                          aria-pressed={workspace.activeArticle.isStarred}
+                          onClick={() => workspace.toggleStar(workspace.activeArticle!.id)}
+                          className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                            workspace.activeArticle.isStarred
+                              ? "text-[var(--lantern-seal)]"
+                              : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          }`}
+                        >
+                          <Star
+                            key={workspace.activeArticle.isStarred ? "starred" : "unstarred"}
+                            className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
+                              workspace.activeArticle.isStarred ? "lantern-pop" : ""
+                            }`}
+                            fill={workspace.activeArticle.isStarred ? "currentColor" : "none"}
+                          />
+                          收藏
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={workspace.activeArticle.isArchived ? "取消归档" : "归档文章"}
+                          aria-pressed={Boolean(workspace.activeArticle.isArchived)}
+                          onClick={() => workspace.toggleArchive(workspace.activeArticle!.id)}
+                          className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                            workspace.activeArticle.isArchived
+                              ? "text-[var(--lantern-ink-title)]"
+                              : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          }`}
+                        >
+                          {workspace.activeArticle.isArchived ? (
+                            <ArchiveRestore className="lantern-icon-snap h-3.5 w-3.5 shrink-0" />
+                          ) : (
+                            <Archive className="lantern-icon-snap h-3.5 w-3.5 shrink-0" />
+                          )}
+                          {workspace.activeArticle.isArchived ? "取消归档" : "归档"}
+                        </button>
+                        <span
+                          aria-hidden="true"
+                          className="mx-1 h-4 w-px bg-[var(--lantern-hairline)]"
+                        />
+                      </>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      aria-label="打开排版设置"
+                      onClick={() => setControlsOpen(true)}
+                      className="lantern-press inline-flex h-8 items-center rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                    >
+                      Aa
+                    </button>
+
+                    {workspace.activeArticle?.url ? (
+                      <a
+                        href={workspace.activeArticle.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="打开原文链接"
+                        className="lantern-press inline-flex h-8 items-center rounded-full px-2.5 text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <ExternalLink className="lantern-icon-snap h-3.5 w-3.5" />
+                      </a>
+                    ) : null}
+
+                    {workspace.activeArticle ? (
+                      <button
+                        type="button"
+                        aria-label="更多阅读操作"
+                        aria-expanded={dockMenuOpen}
+                        onClick={() => {
+                          setDockMenuOpen((prev) => !prev);
+                          setDockUnsubConfirm(false);
+                        }}
+                        className="lantern-press inline-flex h-8 items-center rounded-full px-2.5 text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <MoreHorizontal className="lantern-icon-snap h-3.5 w-3.5" />
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               </section>
               )}
@@ -589,9 +1060,9 @@ function LanternShell({
               <>
             <ResizableHandle className="hidden bg-[var(--lantern-hairline)] md:flex" />
 
-            {/* RIGHT: Borderless Hairline Article Queue */}
+            {/* RIGHT: Borderless Hairline Article Queue (26%) */}
             <ResizablePanel
-              defaultSize="25%"
+              defaultSize="26%"
               minSize="20%"
               maxSize="36%"
               className="hidden md:block"
@@ -779,7 +1250,7 @@ function LanternShell({
                             data-read={item.isRead ? "true" : "false"}
                             data-archived={item.isArchived ? "true" : "false"}
                             onClick={() => workspace.selectArticle(item.id)}
-                            className={`lantern-row-interactive relative grid w-full gap-3 rounded-[10px] py-3.5 pr-8 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
+                            className={`lantern-row-interactive relative grid w-full gap-3 rounded-[10px] py-4 pr-8 pl-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--lantern-ink-title)] ${
                               showCoverSlot
                                 ? "grid-cols-[minmax(0,1fr)_52px]"
                                 : "grid-cols-[minmax(0,1fr)]"
@@ -943,9 +1414,21 @@ function LanternShell({
         onOpenControls={() => setControlsOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
         onRefreshAll={() => void workspace.refreshAllFeeds()}
+        onExportOpml={handleExportOpml}
+        onToggleManage={() => setManageMode((prev) => !prev)}
         onChangeColorScheme={workspace.setColorScheme}
         onChangePreset={workspace.setPreset}
       />
+
+      {statusToast ? (
+        <div
+          role="status"
+          data-lantern-toast="true"
+          className="fixed top-4 right-5 z-50 rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--primary-foreground)] shadow-[var(--lantern-shadow-float)]"
+        >
+          {statusToast}
+        </div>
+      ) : null}
 
       <Dialog open={addFeedOpen} onOpenChange={setAddFeedOpen}>
         <DialogContent className="bg-[var(--lantern-canvas)] sm:max-w-lg">
@@ -996,12 +1479,14 @@ function LanternShell({
 
 export function App({
   ports,
+  initialGroups,
   initialFeeds,
   initialArticles,
   initialSnippets,
   search
 }: {
   ports: LanternPorts;
+  initialGroups?: readonly Group[];
   initialFeeds?: readonly Feed[];
   initialArticles?: readonly Article[];
   initialSnippets?: readonly ThemeSnippet[];
@@ -1010,6 +1495,7 @@ export function App({
   return (
     <LanternProvider ports={ports}>
       <LanternShell
+        initialGroups={initialGroups}
         initialFeeds={initialFeeds}
         initialArticles={initialArticles}
         initialSnippets={initialSnippets}

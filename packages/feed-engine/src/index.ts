@@ -28,4 +28,9 @@ export function getFeedDedupeSource(feed: Pick<Feed, "rawUrl">): string {
 
 export { detectCharset, decodeFeedBytes } from "./decode.js";
 export { computeArticleId, parseFeedBytes, type ParseFeedResult } from "./parse.js";
-export { parseOpml, type OpmlFeedEntry, type ParsedOpmlResult } from "./opml.js";
+export {
+  parseOpml,
+  serializeOpml,
+  type OpmlFeedEntry,
+  type ParsedOpmlResult
+} from "./opml.js";

@@ -15,6 +15,7 @@ import type {
   Feed,
   FeedFetcher,
   FeedSyncStatus,
+  Group,
   ReaderBodyFont,
   ResolvedColorScheme,
   StorageAdapter,
@@ -23,7 +24,7 @@ import type {
   ThemeSnippet,
   TimelineLayout
 } from "@lantern/protocol";
-import { DEFAULT_RSSHUB_INSTANCE, resolveFeedUrl } from "@lantern/feed-engine";
+import { DEFAULT_RSSHUB_INSTANCE, resolveFeedUrl, serializeOpml } from "@lantern/feed-engine";
 import {
   CURATED_STARTER_PACKS,
   parseSubscriptionsInput,
@@ -36,8 +37,10 @@ export {
   DEFAULT_RSSHUB_INSTANCE,
   parseSubscriptionsInput,
   resolveFeedUrl,
+  serializeOpml,
   type AppearancePreferences,
   type ColorSchemePreference,
+  type Group,
   type ReaderBodyFont,
   type ResolvedColorScheme,
   type StarterPack,
@@ -228,6 +231,7 @@ export function useReadingSelection(initialArticles: readonly Article[]) {
 }
 
 export interface LanternWorkspaceInitial {
+  groups?: readonly Group[];
   feeds?: readonly Feed[];
   articles?: readonly Article[];
   snippets?: readonly ThemeSnippet[];
@@ -235,6 +239,37 @@ export interface LanternWorkspaceInitial {
   initialAppearance?: Partial<AppearancePreferences>;
   ports?: LanternPorts;
   rsshubInstance?: string;
+}
+
+const STARTER_GROUP_LABELS: Record<string, string> = {
+  design: "设计工艺",
+  engineering: "工程技术",
+  culture: "文化随笔",
+  ai: "人工智能",
+  imported: "已导入"
+};
+
+function ensureMissingGroups(
+  existingGroups: readonly Group[],
+  feeds: readonly Feed[],
+  nameHints?: ReadonlyMap<string, string>
+): Group[] {
+  const seen = new Set(existingGroups.map((g) => g.id));
+  const created: Group[] = [];
+  let nextOrder = existingGroups.reduce((max, g) => Math.max(max, g.sortOrder), 0);
+
+  for (const feed of feeds) {
+    if (!feed.groupId || seen.has(feed.groupId)) continue;
+    seen.add(feed.groupId);
+    nextOrder += 1;
+    created.push({
+      id: feed.groupId,
+      name: nameHints?.get(feed.groupId) ?? STARTER_GROUP_LABELS[feed.groupId] ?? feed.groupId,
+      parentId: null,
+      sortOrder: nextOrder
+    });
+  }
+  return created;
 }
 
 function mergeFeedArticles(
@@ -250,10 +285,12 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   const contextPorts = useContext(LanternPortsContext);
   const resolvedPorts = initial.ports ?? contextPorts ?? undefined;
   const hasInitialSeed =
+    (initial.groups?.length ?? 0) > 0 ||
     (initial.feeds?.length ?? 0) > 0 ||
     (initial.articles?.length ?? 0) > 0 ||
     (initial.snippets?.length ?? 0) > 0;
 
+  const [groups, setGroups] = useState<Group[]>(() => [...(initial.groups ?? [])]);
   const [feeds, setFeeds] = useState<Feed[]>(() => [...(initial.feeds ?? [])]);
   const [articles, setArticles] = useState<Article[]>(() => [...(initial.articles ?? [])]);
   const [view, setView] = useState<SmartView>(initial.initialView ?? "unread");
@@ -290,6 +327,8 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [feedSyncStatus, setFeedSyncStatus] = useState<Record<string, FeedSyncStatus>>({});
 
+  const groupsRef = useRef(groups);
+  groupsRef.current = groups;
   const feedsRef = useRef(feeds);
   feedsRef.current = feeds;
   const articlesRef = useRef(articles);
@@ -308,13 +347,20 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     let cancelled = false;
     void (async () => {
       try {
-        const [storedFeeds, storedArticles, storedSnippets] = await Promise.all([
+        const [storedGroups, storedFeeds, storedArticles, storedSnippets] = await Promise.all([
+          resolvedPorts.storage.listGroups(),
           resolvedPorts.storage.listFeeds(),
           resolvedPorts.storage.listArticles(),
           resolvedPorts.storage.listSnippets()
         ]);
         if (cancelled) return;
-        if (storedFeeds.length > 0 || storedArticles.length > 0 || storedSnippets.length > 0) {
+        if (
+          storedGroups.length > 0 ||
+          storedFeeds.length > 0 ||
+          storedArticles.length > 0 ||
+          storedSnippets.length > 0
+        ) {
+          setGroups(storedGroups);
           setFeeds(storedFeeds);
           setArticles(storedArticles);
           setSnippets(storedSnippets);
@@ -483,13 +529,26 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
       const existingArticleIds = new Set(articlesRef.current.map((a) => a.id));
       const newArticles = pack.articles.filter((a) => !existingArticleIds.has(a.id));
 
-      setFeeds((prev) => [...prev, ...newFeeds]);
-      setArticles((prev) => [...newArticles, ...prev]);
+      const createdGroups = ensureMissingGroups(groupsRef.current, newFeeds);
+      if (createdGroups.length > 0) {
+        const nextGroups = [...groupsRef.current, ...createdGroups];
+        groupsRef.current = nextGroups;
+        setGroups(nextGroups);
+      }
+      const nextFeeds = [...feedsRef.current, ...newFeeds];
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      const nextArticles = [...newArticles, ...articlesRef.current];
+      articlesRef.current = nextArticles;
+      setArticles(nextArticles);
       setView("unread");
       setSelectedFeedId(null);
       setSelectedArticleId(pack.articles[0]?.id ?? null);
 
       if (resolvedPorts) {
+        for (const g of createdGroups) {
+          void resolvedPorts.storage.upsertGroup(g).catch(() => {});
+        }
         for (const f of newFeeds) {
           void resolvedPorts.storage.upsertFeed(f).catch(() => {});
         }
@@ -513,14 +572,27 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
 
       const acceptedFeedIds = new Set(newFeeds.map((f) => f.id));
       const newArticles = parsed.articles.filter((a) => acceptedFeedIds.has(a.feedId));
+      const createdGroups = ensureMissingGroups(groupsRef.current, newFeeds, parsed.groupNames);
 
-      setFeeds((prev) => [...prev, ...newFeeds]);
-      setArticles((prev) => [...newArticles, ...prev]);
+      if (createdGroups.length > 0) {
+        const nextGroups = [...groupsRef.current, ...createdGroups];
+        groupsRef.current = nextGroups;
+        setGroups(nextGroups);
+      }
+      const nextFeeds = [...feedsRef.current, ...newFeeds];
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      const nextArticles = [...newArticles, ...articlesRef.current];
+      articlesRef.current = nextArticles;
+      setArticles(nextArticles);
       setView("unread");
       setSelectedFeedId(null);
       setSelectedArticleId(newArticles[0]?.id ?? null);
 
       if (resolvedPorts) {
+        for (const g of createdGroups) {
+          void resolvedPorts.storage.upsertGroup(g).catch(() => {});
+        }
         for (const f of newFeeds) {
           void resolvedPorts.storage.upsertFeed(f).catch(() => {});
         }
@@ -533,10 +605,102 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     [resolvedPorts]
   );
 
+  const createGroup = useCallback(
+    (name: string): Group | null => {
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      const maxOrder = groupsRef.current.reduce((max, g) => Math.max(max, g.sortOrder), 0);
+      const slug =
+        trimmed
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "group";
+      const next: Group = {
+        id: `${slug}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+        name: trimmed,
+        parentId: null,
+        sortOrder: maxOrder + 1
+      };
+      const nextGroups = [...groupsRef.current, next];
+      groupsRef.current = nextGroups;
+      setGroups(nextGroups);
+      void resolvedPorts?.storage.upsertGroup(next).catch(() => {});
+      return next;
+    },
+    [resolvedPorts]
+  );
+
+  const renameGroup = useCallback(
+    (groupId: string, name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const target = groupsRef.current.find((g) => g.id === groupId);
+      if (!target) return;
+      const updated: Group = { ...target, name: trimmed };
+      const nextGroups = groupsRef.current.map((g) => (g.id === groupId ? updated : g));
+      groupsRef.current = nextGroups;
+      setGroups(nextGroups);
+      void resolvedPorts?.storage.upsertGroup(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const deleteGroup = useCallback(
+    (groupId: string) => {
+      const nextGroups = groupsRef.current.filter((g) => g.id !== groupId);
+      groupsRef.current = nextGroups;
+      setGroups(nextGroups);
+      const nextFeeds = feedsRef.current.map((f) =>
+        f.groupId === groupId ? { ...f, groupId: null } : f
+      );
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      void resolvedPorts?.storage.deleteGroup(groupId).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const assignFeedGroup = useCallback(
+    (feedId: string, groupId: string | null) => {
+      const target = feedsRef.current.find((f) => f.id === feedId);
+      if (!target) return;
+      const updated: Feed = { ...target, groupId: groupId || null };
+      const nextFeeds = feedsRef.current.map((f) => (f.id === feedId ? updated : f));
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      void resolvedPorts?.storage.upsertFeed(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const renameFeed = useCallback(
+    (feedId: string, title: string) => {
+      const trimmed = title.trim();
+      if (!trimmed) return;
+      const target = feedsRef.current.find((f) => f.id === feedId);
+      if (!target) return;
+      const updated: Feed = { ...target, title: trimmed };
+      const nextFeeds = feedsRef.current.map((f) => (f.id === feedId ? updated : f));
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      void resolvedPorts?.storage.upsertFeed(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const exportSubscriptionsToOpml = useCallback(
+    () => serializeOpml(groupsRef.current, feedsRef.current),
+    []
+  );
+
   const removeFeed = useCallback(
     (feedId: string) => {
-      setFeeds((prev) => prev.filter((f) => f.id !== feedId));
-      setArticles((prev) => prev.filter((a) => a.feedId !== feedId));
+      const nextFeeds = feedsRef.current.filter((f) => f.id !== feedId);
+      feedsRef.current = nextFeeds;
+      setFeeds(nextFeeds);
+      const nextArticles = articlesRef.current.filter((a) => a.feedId !== feedId);
+      articlesRef.current = nextArticles;
+      setArticles(nextArticles);
       setSelectedFeedId((prev) => (prev === feedId ? null : prev));
       setFeedSyncStatus((prev) => {
         const next = { ...prev };
@@ -658,6 +822,7 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   }, [resolvedPorts, syncSingleFeedAndApply]);
 
   return {
+    groups,
     feeds,
     articles,
     view,
@@ -706,7 +871,13 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     stepArticle,
     applyStarterPack,
     importSubscriptions,
+    createGroup,
+    renameGroup,
+    deleteGroup,
+    assignFeedGroup,
+    renameFeed,
     removeFeed,
+    exportSubscriptionsToOpml,
     isHydrated,
     isRefreshing,
     feedSyncStatus,

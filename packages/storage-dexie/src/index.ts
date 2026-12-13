@@ -49,6 +49,12 @@ export function createDexieStorageAdapter(
     upsertGroup: async (group) => {
       await db.groups.put(group);
     },
+    deleteGroup: async (groupId) => {
+      await db.transaction("rw", db.groups, db.feeds, async () => {
+        await db.groups.delete(groupId);
+        await db.feeds.where("groupId").equals(groupId).modify({ groupId: null });
+      });
+    },
     listFeeds: () => db.feeds.toArray(),
     upsertFeed: async (feed) => {
       await db.feeds.put(feed);
@@ -127,6 +133,14 @@ export function createMemoryStorageAdapter(initial?: {
       [...groups.values()].sort((a, b) => a.sortOrder - b.sortOrder),
     upsertGroup: async (group) => {
       groups.set(group.id, group);
+    },
+    deleteGroup: async (groupId) => {
+      groups.delete(groupId);
+      for (const [feedId, feed] of feeds.entries()) {
+        if (feed.groupId === groupId) {
+          feeds.set(feedId, { ...feed, groupId: null });
+        }
+      }
     },
     listFeeds: async () => [...feeds.values()],
     upsertFeed: async (feed) => {

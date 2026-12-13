@@ -23,9 +23,15 @@ function createTestStorageAdapter(): StorageAdapter {
   const snippets = new Map<string, ThemeSnippet>();
 
   return {
-    listGroups: async () => [...groups.values()],
+    listGroups: async () => [...groups.values()].sort((a, b) => a.sortOrder - b.sortOrder),
     upsertGroup: async (g) => {
       groups.set(g.id, g);
+    },
+    deleteGroup: async (groupId) => {
+      groups.delete(groupId);
+      for (const [id, f] of feeds.entries()) {
+        if (f.groupId === groupId) feeds.set(id, { ...f, groupId: null });
+      }
     },
     listFeeds: async () => [...feeds.values()],
     upsertFeed: async (f) => {
@@ -362,5 +368,60 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
     expect(result.current.preset).toBe("museum");
     expect(result.current.appearance).toEqual(DEFAULT_APPEARANCE_PREFERENCES);
     expect(result.current.snippets).toEqual(initialSnippets);
+  });
+
+  it("Scenario: Creating, renaming, assigning, safely deleting groups, and exporting OPML 2.0", async () => {
+    const storage = createTestStorageAdapter();
+    const fetcher: FeedFetcher = {
+      async fetchFeed() {
+        return {
+          status: 304,
+          notModified: true,
+          contentType: null,
+          bodyBytes: null,
+          etag: null,
+          lastModified: null
+        };
+      }
+    };
+    const ports: LanternPorts = { storage, fetcher, sync: createTestSync() };
+    const { result, unmount } = renderHook(() => useLanternWorkspace({ ports }));
+    await waitFor(() => expect(result.current.isHydrated).toBe(true));
+
+    act(() => {
+      result.current.applyStarterPack("design-craft");
+    });
+
+    const targetFeed = result.current.feeds.find((f) => f.rawUrl.startsWith("rsshub://"))!;
+    let createdGroupId = "";
+    act(() => {
+      const g = result.current.createGroup("My Curated");
+      createdGroupId = g!.id;
+      result.current.renameGroup(createdGroupId, "Reading Craft");
+      result.current.assignFeedGroup(targetFeed.id, createdGroupId);
+      result.current.renameFeed(targetFeed.id, "SSPAI Curated");
+    });
+
+    const opml = result.current.exportSubscriptionsToOpml();
+    expect(opml).toContain('<opml version="2.0">');
+    expect(opml).toContain('text="Reading Craft"');
+    expect(opml).toContain('title="SSPAI Curated"');
+    expect(opml).toContain('xmlUrl="rsshub://sspai/matrix"');
+
+    // Deleting group preserves feeds & articles while resetting groupId to null
+    const articleCountBefore = result.current.articles.length;
+    act(() => {
+      result.current.deleteGroup(createdGroupId);
+    });
+    expect(result.current.groups.some((g) => g.id === createdGroupId)).toBe(false);
+    expect(result.current.feeds.find((f) => f.id === targetFeed.id)?.groupId).toBeNull();
+    expect(result.current.articles).toHaveLength(articleCountBefore);
+
+    await waitFor(async () => {
+      const persisted = (await storage.listFeeds()).find((f) => f.id === targetFeed.id);
+      expect(persisted?.title).toBe("SSPAI Curated");
+      expect(persisted?.groupId).toBeNull();
+    });
+    unmount();
   });
 });

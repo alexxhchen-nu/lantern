@@ -1,3 +1,4 @@
+import type { Feed, Group } from "@lantern/protocol";
 import { parseOpml as parseOpmlDocument, type Opml } from "feedsmith";
 
 export interface OpmlFeedEntry {
@@ -73,4 +74,67 @@ export function parseOpml(opmlXml: string): ParsedOpmlResult {
   collectOutlines(doc.body?.outlines, null, groups, groupSet, feeds, seenUrls);
 
   return { groups, feeds };
+}
+
+function escapeXmlAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function formatFeedOutline(
+  feed: Pick<Feed, "title" | "rawUrl" | "siteUrl">,
+  indent: string
+): string {
+  const title = escapeXmlAttr(feed.title);
+  const xmlUrl = escapeXmlAttr(feed.rawUrl);
+  const htmlAttr = feed.siteUrl ? ` htmlUrl="${escapeXmlAttr(feed.siteUrl)}"` : "";
+  return `${indent}<outline type="rss" text="${title}" title="${title}" xmlUrl="${xmlUrl}"${htmlAttr} />`;
+}
+
+/**
+ * Pure DOM-free OPML 2.0 serializer preserving group hierarchy, rsshub:// raw URLs,
+ * and escaped XML attributes.
+ */
+export function serializeOpml(
+  groups: readonly Pick<Group, "id" | "name" | "sortOrder">[],
+  feeds: readonly Pick<Feed, "title" | "rawUrl" | "siteUrl" | "groupId">[],
+  options: { title?: string; now?: Date } = {}
+): string {
+  const sortedGroups = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
+  const groupIds = new Set(sortedGroups.map((g) => g.id));
+  const docTitle = escapeXmlAttr(options.title?.trim() || "Lantern Subscriptions");
+  const dateCreated = (options.now ?? new Date()).toUTCString();
+  const lines: string[] = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<opml version="2.0">',
+    "  <head>",
+    `    <title>${docTitle}</title>`,
+    `    <dateCreated>${escapeXmlAttr(dateCreated)}</dateCreated>`,
+    "  </head>",
+    "  <body>"
+  ];
+
+  for (const group of sortedGroups) {
+    const memberFeeds = feeds.filter((f) => f.groupId === group.id);
+    if (memberFeeds.length === 0) continue;
+    const name = escapeXmlAttr(group.name);
+    lines.push(`    <outline text="${name}" title="${name}">`);
+    for (const feed of memberFeeds) {
+      lines.push(formatFeedOutline(feed, "      "));
+    }
+    lines.push("    </outline>");
+  }
+
+  for (const feed of feeds) {
+    if (!feed.groupId || !groupIds.has(feed.groupId)) {
+      lines.push(formatFeedOutline(feed, "    "));
+    }
+  }
+
+  lines.push("  </body>", "</opml>");
+  return lines.join("\n");
 }

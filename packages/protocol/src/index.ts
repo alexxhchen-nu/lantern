@@ -68,6 +68,7 @@ export interface FeedFetcher {
 export interface StorageAdapter {
   listGroups(): Promise<Group[]>;
   upsertGroup(group: Group): Promise<void>;
+  deleteGroup(groupId: string): Promise<void>;
   listFeeds(): Promise<Feed[]>;
   upsertFeed(feed: Feed): Promise<void>;
   deleteFeed(feedId: string): Promise<void>;

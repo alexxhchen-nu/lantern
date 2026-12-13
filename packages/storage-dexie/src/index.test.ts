@@ -77,6 +77,16 @@ async function runAdapterScenarios(createAdapter: () => StorageAdapter) {
   await store.toggleArticleArchive("a1", false);
   expect((await store.listArticles("f1")).find((a) => a.id === "a1")?.isArchived).toBe(false);
 
+  // Group CRUD & safe deletion (resets feed.groupId to null without deleting feeds or articles)
+  await store.upsertGroup({ id: "g1", name: "Design & Craft", parentId: null, sortOrder: 1 });
+  await store.upsertFeed({ ...sampleFeed("f2"), groupId: "g1" });
+  expect((await store.listGroups()).map((g) => g.id)).toEqual(["g1"]);
+  await store.deleteGroup("g1");
+  expect(await store.listGroups()).toEqual([]);
+  const f2AfterGroupDelete = (await store.listFeeds()).find((f) => f.id === "f2");
+  expect(f2AfterGroupDelete?.groupId).toBeNull();
+  expect((await store.listArticles("f2")).map((a) => a.id)).toEqual(["a2"]);
+
   // Scenario: Cascade feed deletion removes feed and its articles only
   await store.deleteFeed("f1");
   expect((await store.listFeeds()).map((f) => f.id)).toEqual(["f2"]);
