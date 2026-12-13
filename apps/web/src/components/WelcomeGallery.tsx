@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { Upload } from "lucide-react";
 import { CURATED_STARTER_PACKS } from "@lantern/app-state";
 import {
   Dialog,
@@ -8,6 +9,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { readFileText } from "../lib/read-file-text";
 
 export function WelcomeGallery({
   onSelectPack,
@@ -19,6 +21,7 @@ export function WelcomeGallery({
   const [importOpen, setImportOpen] = useState(false);
   const [rawInput, setRawInput] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleImportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +33,26 @@ export function WelcomeGallery({
     setImportError(null);
     setRawInput("");
     setImportOpen(false);
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const text = await readFileText(file);
+      const count = onImportText(text);
+      if (count === 0) {
+        setRawInput(text);
+        setImportError("未识别到有效的 OPML 订阅源，请确认文件内容。");
+        return;
+      }
+      setImportError(null);
+      setRawInput("");
+      setImportOpen(false);
+    } catch {
+      setImportError("读取文件失败，请重试或直接粘贴 OPML 内容。");
+    }
   };
 
   return (
@@ -116,10 +139,31 @@ export function WelcomeGallery({
               导入 OPML 或订阅链接
             </DialogTitle>
             <DialogDescription className="text-[13px] text-[var(--lantern-ink-muted)]">
-              粘贴 OPML XML 内容，或每行一条 http(s):// / rsshub:// 订阅地址。
+              直接上传 Feedly / Folo 导出的 `.opml` 文件，或粘贴 OPML XML / 订阅链接。
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleImportSubmit} className="space-y-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-3 py-2.5">
+              <span className="text-[12px] text-[var(--lantern-ink-muted)]">
+                支持 `.opml` / `.xml` 订阅导出文件
+              </span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".opml,.xml,text/xml,application/xml"
+                aria-label="上传 OPML 文件"
+                onChange={(e) => void handleFileChange(e)}
+                className="sr-only"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="lantern-press inline-flex shrink-0 items-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>选择 .opml 文件</span>
+              </button>
+            </div>
             <textarea
               aria-label="OPML 或订阅链接输入"
               value={rawInput}

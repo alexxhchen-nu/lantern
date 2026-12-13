@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 11:16 America/Chicago — 支持直接上传 .opml/.xml 文件导入订阅 / Native .opml/.xml File Upload Import
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/specs/web-reader-workspace/spec.md`](openspec/specs/web-reader-workspace/spec.md)（OPML 导入交互增强，复用现有 `parseSubscriptionsInput`）
+- 变更 / What changed:
+  1. **欢迎页与工作区双弹窗新增 `.opml` 文件上传 (`WelcomeGallery.tsx`, `App.tsx`, `lib/read-file-text.ts`)**：在「导入 OPML 或订阅链接」与「添加订阅或导入 OPML」弹窗顶部新增「选择 .opml 文件」上传区（支持 `.opml` / `.xml`），导入成功后自动关闭弹窗、弹出提示，并在代理已配置时自动触发拉取。
+  2. **线上前端同步发布 (`lantern-web`)**：携生产 `VITE_PROXY_URL` 重建并重新部署至 `https://lantern-web.alex2019-chen.workers.dev`。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 11 个测试文件、66 项测试全部通过（含新增 `.opml` 文件上传测试）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功。
+- 下一步 / Next steps:
+  1. Alex 在线上 `https://lantern-web.alex2019-chen.workers.dev` 直接上传 Feedly / Folo 导出的 `.opml` 文件并刷新试看。
+  2. 合并 PR #26 与本 PR，然后启动 **Lantern 品牌 Logo 设计**。
+- PR: 待创建
+
 ## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
