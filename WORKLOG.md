@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 08:05 America/Chicago — 截图反馈精修：收敛全局晃动、侧栏管理卡片重排与自动源 Logo/状态图标 / Screenshot Polish: Calm Motion, Balanced Manage Cards, Auto Publisher Logos & Status Icons
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage1-feed-management-apple-news-layout/`](openspec/changes/stage1-feed-management-apple-news-layout/proposal.md)（`home-sky-overview`、`web-reader-workspace`）
+- 变更 / What changed:
+  1. **收敛全局晃动与点击缩放 (`apps/web/src/styles/tokens.css`, `DESIGN.md`)**：移除 `.lantern-press:active`、`.lantern-row-interactive:active`、`.lantern-card-interactive:active` 与 `.lantern-icon-snap` 的弹簧过冲缩放和位移，将 `lantern-vt-in/out`、`lantern-stage-in`、`lantern-article-in` 与 `.lantern-stagger-item` 收敛为 120–160ms 纯透明度淡入，仅保留星标/打勾的 `.lantern-pop` 与清空态独灯的 `.lantern-breathe`。
+  2. **自动发布者 Logo 组件与回退 (`apps/web/src/components/FeedLogo.tsx`, `FeedLogo.test.tsx`)**：新增 `FeedLogo` 与 `resolveFaviconUrl`，为真实公开站点域名自动拉取 Favicon，遇到 `.example` / `localhost` 等占位域名或加载失败时无痕退回现代博物 `0.5px` 首字方印，并在侧栏、阅读头部分类芯片、右侧队列及首页全视图启用。
+  3. **重排侧栏管理卡片与首页状态图标 (`apps/web/src/App.tsx`, `HomeSkyView.tsx`)**：将管理模式订阅卡改为三行舒展结构（首行独占全宽 `FeedLogo + 标题` 不再截断至 3 字符，次行分组下拉，底行放刷新/重命名/取消订阅）；首页「今日天幕」页脚状态引入 `CircleDot`（未读）、`CheckCircle2`（已读）与 `BookOpen` 阅读引导图标。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包全部通过（新增 `FeedLogo.test.tsx`）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功；`apps/web/src` 扫描 0 处 `transition-all`。
+- 下一步 / Next steps:
+  1. Alex 审阅并合并 PR #24 后，执行 `/openspec-archive-change` 同步主规格并推进第 2 项 Cloudflare 双 Worker 部署。
+  2. 正式立项 **Lantern 品牌 Logo 设计**（结合 [`docs/brand-philosophy.md`](docs/brand-philosophy.md)、[`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md) 与 Will 的设计笔记）。
+- PR: [#24](https://github.com/alexxhchen-nu/lantern/pull/24)
+
 ## 2026-12-13 07:26 America/Chicago — 订阅源管理、OPML 2.0 导出、Apple News 布局精修与 Favicon/微动效图标 / Feed Management, OPML Export, Apple News Layout & Micro-Animated Icons
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
