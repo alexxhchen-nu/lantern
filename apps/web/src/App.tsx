@@ -485,7 +485,29 @@ function LanternShell({
           }}
         />
       ) : (
-        <div className="h-screen w-full overflow-hidden">
+        <div className="relative h-screen w-full overflow-hidden">
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              aria-label="展开左侧栏"
+              title="展开左侧栏 ([)"
+              onClick={() => setSidebarCollapsed(false)}
+              className="lantern-press absolute top-4 left-3 z-30 hidden h-8 w-8 place-items-center rounded-lg border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]/90 text-[var(--lantern-ink-muted)] shadow-xs hover:border-[var(--lantern-hairline-strong)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+            >
+              <PanelLeftOpen className="lantern-icon-snap h-4 w-4" />
+            </button>
+          ) : null}
+          {!isHomeView && timelineCollapsed ? (
+            <button
+              type="button"
+              aria-label="展开右侧队列"
+              title="展开右侧队列 (])"
+              onClick={() => setTimelineCollapsed(false)}
+              className="lantern-press absolute top-4 right-3 z-30 hidden h-8 w-8 place-items-center rounded-lg border-[0.5px] border-[var(--lantern-hairline)] bg-[var(--lantern-canvas)]/90 text-[var(--lantern-ink-muted)] shadow-xs hover:border-[var(--lantern-hairline-strong)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
+            >
+              <PanelRightOpen className="lantern-icon-snap h-4 w-4" />
+            </button>
+          ) : null}
           <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
             {/* LEFT: Quiet Museum Sidebar (18%, collapsible) */}
             {!sidebarCollapsed ? (
@@ -850,8 +872,6 @@ function LanternShell({
                   layout={workspace.homeLayout}
                   onChangeLayout={workspace.setHomeLayout}
                   showCovers={workspace.showCovers}
-                  sidebarCollapsed={sidebarCollapsed}
-                  onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
                   onOpenArticle={workspace.openArticleFromHome}
                   onShowAllRead={() => {
                     workspace.setSelectedFeedId(null);
@@ -874,52 +894,26 @@ function LanternShell({
                       data-lantern-meta="true"
                       className="mb-5 flex items-center justify-between gap-3 text-[12px] tabular-nums text-[var(--lantern-ink-muted)]"
                     >
-                      <div className="flex items-center gap-2">
-                        {sidebarCollapsed ? (
-                          <button
-                            type="button"
-                            aria-label="展开左侧栏"
-                            title="展开左侧栏 ([)"
-                            onClick={() => setSidebarCollapsed(false)}
-                            className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
-                          >
-                            <PanelLeftOpen className="lantern-icon-snap h-3.5 w-3.5" />
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          aria-label="返回首页"
-                          onClick={() =>
-                            runViewTransition(() => {
-                              workspace.setSelectedFeedId(null);
-                              workspace.setView("home");
-                            })
-                          }
-                          className="lantern-press inline-flex items-center gap-1 text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
-                        >
-                          <ArrowLeft className="lantern-icon-snap h-3.5 w-3.5" />
-                          <span>返回首页</span>
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span>
-                          {workspace.visibleArticles.findIndex(
-                            (a) => a.id === workspace.activeArticle?.id
-                          ) + 1}{" "}
-                          / {workspace.visibleArticles.length}
-                        </span>
-                        {timelineCollapsed ? (
-                          <button
-                            type="button"
-                            aria-label="展开右侧队列"
-                            title="展开右侧队列 (])"
-                            onClick={() => setTimelineCollapsed(false)}
-                            className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
-                          >
-                            <PanelRightOpen className="lantern-icon-snap h-3.5 w-3.5" />
-                          </button>
-                        ) : null}
-                      </div>
+                      <button
+                        type="button"
+                        aria-label="返回首页"
+                        onClick={() =>
+                          runViewTransition(() => {
+                            workspace.setSelectedFeedId(null);
+                            workspace.setView("home");
+                          })
+                        }
+                        className="lantern-press inline-flex items-center gap-1 text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                      >
+                        <ArrowLeft className="lantern-icon-snap h-3.5 w-3.5" />
+                        <span>返回首页</span>
+                      </button>
+                      <span>
+                        {workspace.visibleArticles.findIndex(
+                          (a) => a.id === workspace.activeArticle?.id
+                        ) + 1}{" "}
+                        / {workspace.visibleArticles.length}
+                      </span>
                     </div>
 
                     {(() => {
