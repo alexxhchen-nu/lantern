@@ -22,6 +22,8 @@ export function CommandPalette({
   onOpenControls,
   onOpenImport,
   onRefreshAll,
+  onExportOpml,
+  onToggleManage,
   onChangeColorScheme,
   onChangePreset
 }: {
@@ -35,6 +37,8 @@ export function CommandPalette({
   onOpenControls: () => void;
   onOpenImport: () => void;
   onRefreshAll?: () => void;
+  onExportOpml?: () => void;
+  onToggleManage?: () => void;
   onChangeColorScheme?: (scheme: ColorSchemePreference) => void;
   onChangePreset?: (preset: ThemePreset) => void;
 }) {
@@ -106,6 +110,16 @@ export function CommandPalette({
           <CommandItem onSelect={() => run(onOpenImport)}>
             导入 OPML 或添加订阅链接
           </CommandItem>
+          {onExportOpml ? (
+            <CommandItem onSelect={() => run(onExportOpml)}>
+              导出 OPML 2.0 订阅备份
+            </CommandItem>
+          ) : null}
+          {onToggleManage ? (
+            <CommandItem onSelect={() => run(onToggleManage)}>
+              切换订阅源管理与分组整理
+            </CommandItem>
+          ) : null}
         </CommandGroup>
         {onSelectArticle && searchableArticles.length > 0 ? (
           <>

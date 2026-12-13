@@ -318,6 +318,25 @@
   transform: scale(0.965);
 }
 
+/* Snapicon-style spring micro-animated icon feedback */
+.lantern-icon-snap {
+  transition:
+    transform var(--spring-pop-duration) var(--spring-pop),
+    color 160ms var(--ease-out);
+  transform-origin: center;
+}
+@media (hover: hover) {
+  button:hover > .lantern-icon-snap,
+  a:hover > .lantern-icon-snap,
+  .group:hover .lantern-icon-snap {
+    transform: scale(1.12) translateY(-0.5px);
+  }
+}
+button:active > .lantern-icon-snap,
+a:active > .lantern-icon-snap {
+  transform: scale(0.9);
+}
+
 /* Interactive editorial card: subtle <= 2px lift on hover, tactile press detent */
 .lantern-card-interactive {
   transition:
@@ -518,6 +537,12 @@
   }
   .lantern-press,
   .lantern-press:active,
+  .lantern-icon-snap,
+  button:hover > .lantern-icon-snap,
+  a:hover > .lantern-icon-snap,
+  .group:hover .lantern-icon-snap,
+  button:active > .lantern-icon-snap,
+  a:active > .lantern-icon-snap,
   .lantern-card-interactive,
   .lantern-card-interactive:hover,
   .lantern-card-interactive:active,

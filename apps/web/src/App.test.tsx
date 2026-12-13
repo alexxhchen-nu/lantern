@@ -546,4 +546,92 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     fireEvent.click(timeline.querySelectorAll("button")[1]!);
     expect(container.querySelector('[data-lantern-article-id="art-starred-archive"]')).not.toBeNull();
   });
+
+  it("Scenario: Sidebar manage mode handles collapsible groups, feed rename, safe group deletion, two-step unsubscribe, and OPML export", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const createObjectURL = vi.fn(() => "blob:lantern-opml");
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
+
+    const { container } = render(
+      <App
+        ports={ports}
+        initialGroups={[{ id: "design", name: "设计工艺", parentId: null, sortOrder: 1 }]}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    // Collapsible group toggles cleanly
+    const groupHeader = screen.getByRole("button", { name: /设计工艺/ });
+    expect(groupHeader.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(groupHeader);
+    expect(groupHeader.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(groupHeader);
+    expect(groupHeader.getAttribute("aria-expanded")).toBe("true");
+
+    // Enter manage mode -> create new group, rename feed, reassign group
+    fireEvent.click(screen.getByLabelText("管理订阅源"));
+    fireEvent.change(screen.getByLabelText("新建分组名称"), { target: { value: "深度阅读" } });
+    fireEvent.click(screen.getByLabelText("添加分组"));
+    expect(container.querySelectorAll("[data-lantern-group-id]").length).toBe(2);
+
+    const feedTitle = PACK.feeds[0]!.title;
+    fireEvent.click(screen.getByLabelText(`重命名 ${feedTitle}`));
+    fireEvent.change(screen.getByLabelText(`编辑订阅名称 ${feedTitle}`), {
+      target: { value: "DailyArt 精编" }
+    });
+    fireEvent.click(screen.getByLabelText(`保存订阅名称 ${feedTitle}`));
+    expect(screen.getAllByText("DailyArt 精编").length).toBeGreaterThan(0);
+
+    // Deleting group preserves its feeds & articles cleanly
+    fireEvent.click(screen.getByLabelText("删除分组 设计工艺"));
+    expect(screen.getAllByText("DailyArt 精编").length).toBeGreaterThan(0);
+
+    // Two-step unsubscribe: first click shows confirmation without removing feed
+    fireEvent.click(screen.getByLabelText("取消订阅 DailyArt 精编"));
+    expect(container.querySelector(`[data-lantern-manage-feed="${PACK.feeds[0]!.id}"]`)).not.toBeNull();
+    fireEvent.click(screen.getByLabelText("确认退订 DailyArt 精编"));
+    expect(container.querySelector(`[data-lantern-manage-feed="${PACK.feeds[0]!.id}"]`)).toBeNull();
+
+    // OPML export triggers download toast
+    fireEvent.click(screen.getByLabelText("导出 OPML"));
+    expect(screen.getByRole("status").textContent).toContain("OPML 2.0");
+  });
+
+  it("Scenario: Home Sky Lead Story, reader channel chip, and floating dock overflow menu work cleanly", () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const { container } = render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    // Home Sky left-aligned masthead + Lead Story hero emphasis
+    fireEvent.click(screen.getByText("首页"));
+    expect(container.querySelector('[data-lantern-lead-story="true"]')).not.toBeNull();
+    fireEvent.click(container.querySelector('[data-lantern-lead-story="true"]')!);
+
+    // Reader header channel chip jumps to feed view
+    const channelChip = container.querySelector('[data-lantern-channel-chip="true"]');
+    expect(channelChip).not.toBeNull();
+    fireEvent.click(channelChip!);
+
+    // Floating dock overflow menu (...) supports Copy Link, Go to Channel, and two-step Unfollow
+    fireEvent.click(screen.getByLabelText("更多阅读操作"));
+    expect(container.querySelector('[data-lantern-dock-menu="true"]')).not.toBeNull();
+    fireEvent.click(screen.getByText("前往所属订阅源"));
+    expect(container.querySelector('[data-lantern-dock-menu="true"]')).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("更多阅读操作"));
+    fireEvent.click(screen.getByText("取消订阅该源"));
+    expect(screen.getByText("确认退订该源")).toBeTruthy();
+    fireEvent.click(screen.getByText("确认退订该源"));
+    expect(screen.getByRole("status").textContent).toContain("已取消订阅该源");
+  });
 });

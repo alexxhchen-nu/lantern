@@ -6,7 +6,8 @@ import {
   detectCharset,
   parseFeedBytes,
   parseOpml,
-  resolveFeedUrl
+  resolveFeedUrl,
+  serializeOpml
 } from "./index.js";
 
 function asciiBytes(str: string): Uint8Array {
@@ -246,5 +247,47 @@ describe("@lantern/feed-engine OpenSpec scenarios", () => {
       groupName: "Tech"
     });
     expect(parsed.feeds[1]?.rawUrl).toBe("https://example.com/feed.xml");
+  });
+
+  it("Scenario: Exporting subscriptions generates OPML 2.0 preserving rsshub URLs, groups, and XML escaping", () => {
+    const xml = serializeOpml(
+      [{ id: "g1", name: 'Design & "Craft"', sortOrder: 1 }],
+      [
+        {
+          title: "SSPAI & <Matrix>",
+          rawUrl: "rsshub://sspai/matrix",
+          siteUrl: "https://sspai.com/matrix",
+          groupId: "g1"
+        },
+        {
+          title: "Ungrouped Feed",
+          rawUrl: "https://example.com/feed.xml",
+          siteUrl: null,
+          groupId: null
+        }
+      ],
+      { now: new Date("2026-12-13T00:00:00Z") }
+    );
+
+    expect(xml).toContain('<opml version="2.0">');
+    expect(xml).toContain('xmlUrl="rsshub://sspai/matrix"');
+    expect(xml).toContain("Design &amp; &quot;Craft&quot;");
+
+    const roundTrip = parseOpml(xml);
+    expect(roundTrip.groups).toEqual(['Design & "Craft"']);
+    expect(roundTrip.feeds).toEqual([
+      {
+        title: "SSPAI & <Matrix>",
+        rawUrl: "rsshub://sspai/matrix",
+        siteUrl: "https://sspai.com/matrix",
+        groupName: 'Design & "Craft"'
+      },
+      {
+        title: "Ungrouped Feed",
+        rawUrl: "https://example.com/feed.xml",
+        siteUrl: null,
+        groupName: null
+      }
+    ]);
   });
 });

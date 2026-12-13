@@ -29,6 +29,7 @@ describe("@lantern/protocol contracts", () => {
     const syncStatus: FeedSyncStatus = { status: "error", error: "Timeout", updatedAt: 1234 };
     const adapterKeys: Array<keyof StorageAdapter> = [
       "listGroups",
+      "deleteGroup",
       "listFeeds",
       "deleteFeed",
       "listArticles",
@@ -39,7 +40,7 @@ describe("@lantern/protocol contracts", () => {
     expect(health.ok).toBe(true);
     expect(proxyErr.ok).toBe(false);
     expect(syncStatus.status).toBe("error");
-    expect(adapterKeys).toHaveLength(7);
+    expect(adapterKeys).toHaveLength(8);
   });
 
   it("models AppearancePreferences Layer 1 theme and glass contract fields", () => {

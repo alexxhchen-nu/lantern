@@ -213,6 +213,7 @@ export const CURATED_STARTER_PACKS: readonly StarterPack[] = [
 export interface ParsedImportResult {
   feeds: Feed[];
   articles: Article[];
+  groupNames?: Map<string, string>;
 }
 
 function makeSlug(input: string, index: number): string {
@@ -242,6 +243,7 @@ export function parseSubscriptionsInput(
     groupId: string;
   }> = [];
 
+  const groupNames = new Map<string, string>();
   if (trimmed.includes("<outline")) {
     const opmlXml = /<opml\b/i.test(trimmed)
       ? trimmed
@@ -254,6 +256,9 @@ export function parseSubscriptionsInput(
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/^-+|-+$/g, "") || "imported"
         : "imported";
+      if (item.groupName && !groupNames.has(groupSlug)) {
+        groupNames.set(groupSlug, item.groupName);
+      }
       entries.push({
         title: item.title,
         rawUrl: item.rawUrl,
@@ -316,5 +321,5 @@ export function parseSubscriptionsInput(
     });
   });
 
-  return { feeds, articles };
+  return { feeds, articles, groupNames };
 }
