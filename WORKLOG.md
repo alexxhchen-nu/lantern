@@ -33,7 +33,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   1. Alex 在线上 `https://lantern-web.alex2019-chen.workers.dev` 直接上传 Feedly / Folo 导出的 `.opml` 文件并刷新试看。
   2. 合并 PR #26 与本 PR，然后启动 **Lantern 品牌 Logo 设计**。
-- PR: 待创建
+- PR: [#27](https://github.com/alexxhchen-nu/lantern/pull/27)
 
 ## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
 
