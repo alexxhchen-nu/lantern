@@ -10,7 +10,6 @@ import {
   Columns3,
   LayoutGrid,
   List,
-  PanelLeftClose,
   PanelLeftOpen,
   Sparkles,
   Star
@@ -90,19 +89,15 @@ export function HomeSkyView({
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-[0.5px] border-[var(--lantern-hairline-strong)] pb-5">
           <div>
             <div className="flex items-center gap-2.5">
-              {onToggleSidebar ? (
+              {sidebarCollapsed && onToggleSidebar ? (
                 <button
                   type="button"
-                  aria-label={sidebarCollapsed ? "展开左侧栏" : "收起左侧栏"}
-                  title="收起/展开左侧栏 ([)"
+                  aria-label="展开左侧栏"
+                  title="展开左侧栏 ([)"
                   onClick={onToggleSidebar}
                   className="lantern-press hidden h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)] md:grid"
                 >
-                  {sidebarCollapsed ? (
-                    <PanelLeftOpen className="lantern-icon-snap h-4 w-4" />
-                  ) : (
-                    <PanelLeftClose className="lantern-icon-snap h-4 w-4" />
-                  )}
+                  <PanelLeftOpen className="lantern-icon-snap h-4 w-4" />
                 </button>
               ) : null}
               <h1
