@@ -19,6 +19,22 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 归档 `stage1-feed-management-apple-news-layout` 至 [`openspec/changes/archive/2026-12-13-stage1-feed-management-apple-news-layout/`](openspec/changes/archive/2026-12-13-stage1-feed-management-apple-news-layout/proposal.md)，并同步 [`openspec/specs/home-sky-overview/spec.md`](openspec/specs/home-sky-overview/spec.md)、[`openspec/specs/local-persistence-and-sync/spec.md`](openspec/specs/local-persistence-and-sync/spec.md)、[`openspec/specs/web-reader-workspace/spec.md`](openspec/specs/web-reader-workspace/spec.md)。
+- 变更 / What changed:
+  1. **补齐 PR #24 提前合入后的 5 次界面精修提交 (`c652b08`..`51130e9`)**：包含 `Inter` 400 正文与 `Cal Sans` 600 标题字重分离、居中双栏排版设置弹窗、可独立收起/边缘展开的左/右栏、`FeedLogo` 自动源图标与博物方印回退、管理模式三行订阅卡、Apple News 标题上方源 Kicker（去重副行刊名）、侧栏激活导航图标统一陶土红，以及方案 A 静谧墨洗点击 + 收藏/已读陶土红轻光晕。
+  2. **OpenSpec 归档与主规格同步 (`openspec/`)**：通过 `openspec archive` 将 3 份 delta 规格同步进 `openspec/specs/`，确认当前活动变更清零。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 11 个测试文件、65 项测试全部通过。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功；`openspec list --json` 活动变更为空；`apps/web/src` 扫描 0 处 `transition-all`。
+- 下一步 / Next steps:
+  1. 合并本后续 PR 后，推进第 2 项 **Cloudflare 双 Worker 部署与真源联调**。
+  2. 正式立项 **Lantern 品牌 Logo 设计**（待补充 Will 的设计笔记，结合 [`docs/brand-philosophy.md`](docs/brand-philosophy.md) 与 [`research/design-refs/lantern-visual-moodboard.md`](research/design-refs/lantern-visual-moodboard.md)）。
+- PR: 待创建
+
 ## 2026-12-13 08:05 America/Chicago — 截图反馈精修：收敛全局晃动、侧栏管理卡片重排与自动源 Logo/状态图标 / Screenshot Polish: Calm Motion, Balanced Manage Cards, Auto Publisher Logos & Status Icons
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
