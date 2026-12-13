@@ -19,6 +19,21 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 10:28 America/Chicago — Cloudflare 双 Worker 公网部署与 CORS/代理串联 / Cloudflare Dual-Worker Deployment & CORS Wiring
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: 阶段 1 运维发布与环境配置（无新增功能规格变更，仅同步 Cloudflare 部署配置）
+- 变更 / What changed:
+  1. **发布 `lantern-proxy` 与 `lantern-web` 至 Cloudflare Workers (`*.workers.dev`)**：使用本机 Wrangler OAuth 会话先部署 `lantern-proxy`（`https://lantern-proxy.alex2019-chen.workers.dev`），再以构建时变量 `VITE_PROXY_URL` 指向该代理地址构建并发布 `lantern-web`（`https://lantern-web.alex2019-chen.workers.dev`）。
+  2. **打通生产环境 CORS 白名单 (`apps/proxy/wrangler.jsonc`)**：将 `ALLOWED_ORIGINS` 更新为 `http://localhost:5173,https://lantern-web.alex2019-chen.workers.dev` 并重新发布 `lantern-proxy`。
+- 测试 / Tests run + result:
+  1. 线上端点验证：`GET /api/health` 返回 `200 {"ok":true,"service":"lantern-proxy"}`；未配置令牌时 `GET /api/protected/ping` 返回 `401`（鉴权门禁生效）；`GET https://lantern-web.alex2019-chen.workers.dev` 返回 `200` 且包含 `Lantern`；`OPTIONS /api/fetch`（`Origin: https://lantern-web.alex2019-chen.workers.dev`）返回 `204` 与精确 `Access-Control-Allow-Origin` 头。
+  2. `mise x -- pnpm typecheck` 与 `mise x -- pnpm test`：全仓 6 个工作区包共 11 个测试文件、65 项测试全部通过。
+- 下一步 / Next steps:
+  1. Alex 本人通过 `wrangler secret put PROXY_ACCESS_TOKEN` 为 `lantern-proxy` 写入访问令牌（零明文进对话），并在已发布的 `lantern-web` 中用真实 RSS / `rsshub://` 订阅源验证抓取同步。
+  2. 合并本 PR 并正式立项 **Lantern 品牌 Logo 设计**。
+- PR: 待创建
+
 ## 2026-12-13 09:02 America/Chicago — 补交 PR #24 后界面精修并归档主规格 / Follow-up UI Polish & OpenSpec Archive for stage1-feed-management-apple-news-layout
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）
