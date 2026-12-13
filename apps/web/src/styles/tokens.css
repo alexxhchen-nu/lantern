@@ -28,6 +28,7 @@
   --lantern-ink-muted: var(--zgs-museum-muted);
   --lantern-accent: var(--zgs-museum-navy);
   --lantern-seal: var(--zgs-museum-terracotta);
+  --lantern-seal-rgb: 201 123 99;
   --lantern-hairline: rgba(34, 53, 111, 0.1);
   --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
   --lantern-glass-rgb: 255 255 255;
@@ -181,6 +182,7 @@
   --lantern-ink-muted: #989fb3;
   --lantern-accent: #f9f5eb;
   --lantern-seal: #d3937e;
+  --lantern-seal-rgb: 211 147 126;
   --lantern-hairline: rgba(249, 245, 235, 0.14);
   --lantern-hairline-strong: rgba(249, 245, 235, 0.22);
   --lantern-glass-rgb: 14 20 40;
@@ -306,13 +308,17 @@
   }
 }
 
-/* Press feedback (calm, interruptible opacity + color only; zero scale tremble) */
+/* Press feedback (calm ink-wash detent: opacity + color only; zero scale tremble) */
 .lantern-press {
   transition:
     background-color 150ms var(--ease-out),
     color 150ms var(--ease-out),
     border-color 150ms var(--ease-out),
     opacity 150ms var(--ease-out);
+}
+.lantern-press:active {
+  background-color: var(--lantern-surface-active);
+  transition-duration: 70ms;
 }
 
 /* Subtle icon feedback (calm ease-out, zero overshoot tremble or vertical jump) */
@@ -330,7 +336,7 @@
   }
 }
 
-/* Interactive editorial card: subtle 1px lift on hover, calm color transition */
+/* Interactive editorial card: subtle 1px lift on hover, calm ink-wash click detent */
 .lantern-card-interactive {
   transition:
     transform 160ms var(--ease-out),
@@ -343,13 +349,41 @@
     transform: translateY(-1px);
   }
 }
+.lantern-card-interactive:active {
+  background-color: var(--lantern-surface-active);
+  transition-duration: 75ms;
+}
 
-/* Interactive list row: crisp color feedback without scale bounce */
+/* Interactive list row: crisp ink-wash feedback without scale bounce */
 .lantern-row-interactive {
   transition:
     background-color 140ms var(--ease-out),
     color 140ms var(--ease-out),
     opacity 140ms var(--ease-out);
+}
+.lantern-row-interactive:active {
+  background-color: var(--lantern-surface-active);
+  transition-duration: 70ms;
+}
+
+/* Radial terracotta seal halo reserved strictly for Star / Read toggle clicks */
+@keyframes lantern-seal-halo-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+.lantern-seal-halo {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgb(var(--lantern-seal-rgb) / 0.26) 0%, transparent 72%);
+  animation: lantern-seal-halo-pulse 280ms var(--ease-out) forwards;
 }
 
 /* View Transitions API stage continuity (calm crossfade, zero scale/slide tremble) */
@@ -502,6 +536,7 @@
   }
   .lantern-breathe,
   .lantern-pop,
+  .lantern-seal-halo,
   .lantern-glide-in,
   .lantern-stage-in,
   .lantern-article-in,

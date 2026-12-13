@@ -197,8 +197,8 @@ export function HomeSkyView({
                     </>
                   )}
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--lantern-ink-title)]">
-                  <BookOpen className="h-3.5 w-3.5 text-[var(--lantern-ink-muted)]" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--lantern-ink-title)] transition-colors group-hover:text-[var(--lantern-seal)]">
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--lantern-ink-muted)] transition-colors group-hover:text-[var(--lantern-seal)]" />
                   <span>进入阅读</span>
                   <ArrowRight className="lantern-icon-snap h-3.5 w-3.5" />
                 </span>
@@ -278,7 +278,7 @@ export function HomeSkyView({
                           </>
                         )}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-ink-title)]">
+                      <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-seal)]">
                         <BookOpen className="h-3 w-3" />
                         <span>点击阅读</span>
                         <ArrowRight className="lantern-icon-snap h-3 w-3" />
@@ -375,7 +375,7 @@ export function HomeSkyView({
                       </>
                     )}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-ink-title)]">
+                  <span className="inline-flex items-center gap-1.5 transition-colors group-hover:text-[var(--lantern-seal)]">
                     <BookOpen className="h-3 w-3" />
                     <span>阅读</span>
                     <ArrowRight className="lantern-icon-snap h-3 w-3" />
