@@ -165,6 +165,10 @@ function LanternShell({
   const [confirmUnsubFeedId, setConfirmUnsubFeedId] = useState<string | null>(null);
   const [dockMenuOpen, setDockMenuOpen] = useState(false);
   const [dockUnsubConfirm, setDockUnsubConfirm] = useState(false);
+  const [sealHaloPulse, setSealHaloPulse] = useState<{ read: number; star: number }>({
+    read: 0,
+    star: 0
+  });
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [timelineQuery, setTimelineQuery] = useState("");
   const [feedInput, setFeedInput] = useState("");
@@ -1071,9 +1075,26 @@ function LanternShell({
                         <button
                           type="button"
                           aria-label="切换已读状态"
-                          onClick={() => workspace.toggleRead(workspace.activeArticle!.id)}
-                          className="lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                          onClick={() => {
+                            const article = workspace.activeArticle!;
+                            if (!article.isRead) {
+                              setSealHaloPulse((prev) => ({ ...prev, read: prev.read + 1 }));
+                            }
+                            workspace.toggleRead(article.id);
+                          }}
+                          className={`lantern-press relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                            workspace.activeArticle.isRead
+                              ? "text-[var(--lantern-ink-title)]"
+                              : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
+                          }`}
                         >
+                          {sealHaloPulse.read > 0 && workspace.activeArticle.isRead ? (
+                            <span
+                              key={`read-halo-${sealHaloPulse.read}`}
+                              aria-hidden="true"
+                              className="lantern-seal-halo"
+                            />
+                          ) : null}
                           <Check
                             key={workspace.activeArticle.isRead ? "read" : "unread"}
                             className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
@@ -1086,13 +1107,26 @@ function LanternShell({
                           type="button"
                           aria-label="切换朱印收藏"
                           aria-pressed={workspace.activeArticle.isStarred}
-                          onClick={() => workspace.toggleStar(workspace.activeArticle!.id)}
-                          className={`lantern-press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
+                          onClick={() => {
+                            const article = workspace.activeArticle!;
+                            if (!article.isStarred) {
+                              setSealHaloPulse((prev) => ({ ...prev, star: prev.star + 1 }));
+                            }
+                            workspace.toggleStar(article.id);
+                          }}
+                          className={`lantern-press relative inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-medium hover:bg-[var(--lantern-surface-hover)] ${
                             workspace.activeArticle.isStarred
                               ? "text-[var(--lantern-seal)]"
                               : "text-[var(--lantern-ink-muted)] hover:text-[var(--lantern-ink-title)]"
                           }`}
                         >
+                          {sealHaloPulse.star > 0 && workspace.activeArticle.isStarred ? (
+                            <span
+                              key={`star-halo-${sealHaloPulse.star}`}
+                              aria-hidden="true"
+                              className="lantern-seal-halo"
+                            />
+                          ) : null}
                           <Star
                             key={workspace.activeArticle.isStarred ? "starred" : "unstarred"}
                             className={`lantern-icon-snap h-3.5 w-3.5 shrink-0 ${
