@@ -32,7 +32,7 @@ export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
   {
     id: "museum",
     label: "现代博物",
-    subtitle: "默认藏蓝纸面与陶土印",
+    subtitle: "默认藏蓝纸面与朱砂印",
     light: {
       canvas: "#ffffff",
       surfaceSoft: "#edeff3",
@@ -40,7 +40,7 @@ export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
       inkBody: "#22356f",
       inkMuted: "#596893",
       accent: "#22356f",
-      seal: "#c97b63",
+      seal: "#c83226",
       primaryForeground: "#ffffff"
     },
     dark: {
@@ -50,7 +50,7 @@ export const THEME_PRESETS: readonly ThemePresetDefinition[] = [
       inkBody: "#f9f5eb",
       inkMuted: "#989fb3",
       accent: "#f9f5eb",
-      seal: "#d3937e",
+      seal: "#f05445",
       primaryForeground: "#0e1428"
     }
   },
