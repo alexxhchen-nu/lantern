@@ -34,7 +34,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   1. 试看远端 Cloudflare 沙盒预览链接，审阅并合并本 PR 后执行 `/openspec-archive-change`。
   2. 推进 **Stage 2B · 一键全文提取 (`Readability`)**。
-- PR: 待创建
+- PR: [#29](https://github.com/alexxhchen-nu/lantern/pull/29)
 
 ## 2026-12-13 23:58 America/Chicago — 品牌视觉标识与朱砂正红配色升级（方向 F + Cinnabar Red）/ Brand Mark & Cinnabar Red Contrast Upgrade
 
