@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Article, Feed, Group, ThemeSnippet } from "@lantern/protocol";
 import {
   LanternProvider,
@@ -50,6 +50,7 @@ import {
   SlidersHorizontal,
   Star,
   Trash2,
+  Upload,
   UserMinus
 } from "lucide-react";
 import { SnippetHost } from "./components/SnippetHost";
@@ -61,6 +62,7 @@ import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
 import { getTitleInitial } from "./lib/monogram";
+import { readFileText } from "./lib/read-file-text";
 import { sanitizeArticleHtml } from "./lib/sanitize";
 import {
   clearProxyConfig,
@@ -174,6 +176,7 @@ function LanternShell({
   const [feedInput, setFeedInput] = useState("");
   const [feedError, setFeedError] = useState<string | null>(null);
   const readerScrollRef = useRef<HTMLElement | null>(null);
+  const opmlFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const flashNotice = (msg: string) => {
     setStatusToast(msg);
@@ -264,6 +267,33 @@ function LanternShell({
     setFeedError(null);
     setFeedInput("");
     setAddFeedOpen(false);
+  };
+
+  const handleOpmlFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const text = await readFileText(file);
+      let added = 0;
+      runViewTransition(() => {
+        added = workspace.importSubscriptions(text);
+      });
+      if (added === 0) {
+        setFeedInput(text);
+        setFeedError("未识别到有效的 OPML 订阅源，请确认文件内容。");
+        return;
+      }
+      setFeedError(null);
+      setFeedInput("");
+      setAddFeedOpen(false);
+      flashNotice(`已从 ${file.name} 导入 ${added} 个订阅源`);
+      if (proxyConfig.proxyUrl && proxyConfig.proxyToken) {
+        void workspace.refreshAllFeeds();
+      }
+    } catch {
+      setFeedError("读取文件失败，请重试或直接粘贴 OPML 内容。");
+    }
   };
 
   const hasSubscriptions = workspace.feeds.length > 0;
@@ -1609,10 +1639,31 @@ function LanternShell({
               添加订阅或导入 OPML
             </DialogTitle>
             <DialogDescription className="text-[13px] text-[var(--lantern-ink-muted)]">
-              粘贴 OPML XML 或以 http(s)://、rsshub:// 开头的订阅地址。
+              上传 Feedly / Folo 导出的 `.opml` 文件，或粘贴 OPML XML 与订阅地址。
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddFeedSubmit} className="space-y-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--lantern-hairline-strong)] bg-[var(--lantern-surface-soft)] px-3 py-2.5">
+              <span className="text-[12px] text-[var(--lantern-ink-muted)]">
+                支持 `.opml` / `.xml` 订阅导出文件
+              </span>
+              <input
+                ref={opmlFileInputRef}
+                type="file"
+                accept=".opml,.xml,text/xml,application/xml"
+                aria-label="上传 OPML 文件"
+                onChange={(e) => void handleOpmlFileUpload(e)}
+                className="sr-only"
+              />
+              <button
+                type="button"
+                onClick={() => opmlFileInputRef.current?.click()}
+                className="lantern-press inline-flex shrink-0 items-center gap-1.5 rounded-full border-[0.5px] border-[var(--lantern-hairline-strong)] bg-[var(--lantern-canvas)] px-3 py-1 text-[12px] font-medium text-[var(--lantern-ink-title)] hover:bg-[var(--lantern-surface-hover)]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>选择 .opml 文件</span>
+              </button>
+            </div>
             <textarea
               aria-label="添加订阅输入"
               value={feedInput}

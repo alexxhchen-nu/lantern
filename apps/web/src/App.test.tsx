@@ -661,4 +661,34 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
     fireEvent.keyDown(window, { key: "]" });
     expect(container.querySelector('[data-lantern-region="timeline"]')).not.toBeNull();
   });
+
+  it("Scenario: Uploading an .opml file imports feeds and closes the Add Subscription dialog", async () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={PACK.articles}
+        search=""
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "添加订阅" }));
+    const input = screen.getByLabelText("上传 OPML 文件") as HTMLInputElement;
+    const opmlXml = `<?xml version="1.0" encoding="UTF-8"?>
+      <opml version="2.0">
+        <body>
+          <outline text="阅读清单" title="阅读清单">
+            <outline type="rss" text="Daring Fireball" title="Daring Fireball" xmlUrl="https://daringfireball.net/feeds/main" htmlUrl="https://daringfireball.net/" />
+          </outline>
+        </body>
+      </opml>`;
+    const file = new File([opmlXml], "feedly.opml", { type: "text/xml" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Daring Fireball").length).toBeGreaterThan(0);
+      expect(screen.getByRole("status").textContent).toContain("feedly.opml");
+    });
+  });
 });
