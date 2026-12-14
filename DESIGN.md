@@ -7,6 +7,7 @@
 - 阶段 1 默认视觉与 iOS 端（`lantern-ios`）对齐为「现代博物（Modern Museum）」：纯白 `#ffffff` 画布叠加极细棉质宣纸微肌理、藏蓝墨阶（`#22356f` / `#596893` / `#edeff3`）与 0.5px 极细线秩序；底层完整保留 `--lantern-*` 三层语义变量架构与官方中国色预设（用户确认）。
 - 桌面三栏采用 `18% / 56% / 26%` 舒展居中配比（「左轻导航 + 中央 39rem 主阅读画布 + 右侧无框排版文章队列」；首页 `18% / 82%`），取消切屏通栏顶条；首页「今日天幕」采用 Apple News 式左对齐刊头（含 `tabular-nums` 本地日期与 `0.5px` 极细线）及头条 Lead Story 主次层级；高频阅读操作与 `...` 更多菜单收进正文底部中央的半透明悬浮磨砂胶囊（用户确认）。
 - 视觉主角锁定 2 张无表情浅色原创画册图：素宣纯净三灯组（欢迎页）与素宣独灯（清空态），去除传统流苏与内嵌杂物（用户确认）。
+- 官方品牌标识定案为 **方向 F · 宋韵折纸天灯（Neo-Song Minimalism）**：深靛青 `#0e1428` 月晕底面上托起柔和透光的宣纸竹骨孔明灯与一点陶土暖焰 `#c97b63`（无流苏），主视觉母板存档于 [`docs/brand/lantern-vi-master-f.jpg`](docs/brand/lantern-vi-master-f.jpg)，矢量标识与浏览器图标同步落地于 [`apps/web/public/favicon.svg`](apps/web/public/favicon.svg) 与 [`LanternMark`](apps/web/src/components/LanternMark.tsx)（用户确认）。
 
 ## 品牌资产（不动）/ Brand Assets
 

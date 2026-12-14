@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 23:52 America/Chicago — 品牌视觉标识落地（方向 F · 宋韵折纸天灯）/ Brand Mark Rollout (Direction F · Neo-Song Minimalism)
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`DESIGN.md`](DESIGN.md)、[`docs/brand-philosophy.md`](docs/brand-philosophy.md)（按 `brand-vi-system` Step 1 选定方向 F 母板落地矢量品牌标与 Favicon）
+- 变更 / What changed:
+  1. **存档主视觉方向母板 (`docs/brand/lantern-vi-master-f.jpg`)**：锁定方向 F「宋韵折纸天灯（Neo-Song Minimalism）」作为后续 `lantern-ios` 与多端物料延伸的唯一视觉参考母板。
+  2. **矢量品牌标识与站点图标 (`apps/web/public/favicon.svg`, `apps/web/src/components/LanternMark.tsx`, `apps/web/index.html`, `apps/web/src/App.tsx`)**：绘制深靛青 `#0E1428` 月晕底 + 宣纸竹骨孔明灯 + 陶土暖焰 `#C97B63` 矢量图标，替换左侧栏临时「灯」字红块并刷新 Favicon 缓存参数（`?v=lantern-f`）。
+  3. **更新设计规范 (`DESIGN.md`)**：在品牌资产章节记录方向 F 定案与文件落点。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 11 个测试文件、66 项测试全部通过（`protocol` 3、`proxy` 12、`storage-dexie` 4、`feed-engine` 8、`app-state` 13、`web` 26）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量生产构建成功；`apps/web/src` 扫描零 `transition-all`。
+- 下一步 / Next steps:
+  1. 审阅并合并本 PR 后，带着 `VITE_PROXY_URL` 重建并重新部署 `lantern-web`。
+  2. 如需后续活动海报/App Store 图继续复用本视觉，可将方向 F 配色与版式存为 `looks-bakery` 配方。
+- PR: 待创建
+
 ## 2026-12-13 11:16 America/Chicago — 支持直接上传 .opml/.xml 文件导入订阅 / Native .opml/.xml File Upload Import
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

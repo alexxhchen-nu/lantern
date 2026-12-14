@@ -58,6 +58,7 @@ import { WelcomeGallery } from "./components/WelcomeGallery";
 import { EmptySkyState } from "./components/EmptySkyState";
 import { HomeSkyView } from "./components/HomeSkyView";
 import { FeedLogo } from "./components/FeedLogo";
+import { LanternMark } from "./components/LanternMark";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
@@ -558,13 +559,10 @@ function LanternShell({
               >
                 <div className="mb-5 flex items-center justify-between px-2">
                   <div className="flex items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="grid h-5 w-5 place-items-center rounded-[5px] bg-[var(--lantern-seal)] text-[11px] font-semibold text-white"
-                      style={{ fontFamily: "var(--lantern-font-display)" }}
-                    >
-                      灯
-                    </span>
+                    <LanternMark
+                      size={22}
+                      className="shrink-0 rounded-[5.5px] shadow-[0_1px_2px_rgba(14,20,40,0.18)]"
+                    />
                     <span
                       className="text-[15.5px] font-semibold tracking-tight text-[var(--lantern-ink-title)]"
                       style={{ fontFamily: "var(--lantern-font-display)" }}
