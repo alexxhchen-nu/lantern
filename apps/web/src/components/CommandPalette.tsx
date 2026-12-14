@@ -20,6 +20,7 @@ export function CommandPalette({
   onSelectFeed,
   onSelectArticle,
   onOpenControls,
+  onOpenRules,
   onOpenImport,
   onRefreshAll,
   onExportOpml,
@@ -35,6 +36,7 @@ export function CommandPalette({
   onSelectFeed: (feedId: string) => void;
   onSelectArticle?: (articleId: string) => void;
   onOpenControls: () => void;
+  onOpenRules?: () => void;
   onOpenImport: () => void;
   onRefreshAll?: () => void;
   onExportOpml?: () => void;
@@ -107,6 +109,11 @@ export function CommandPalette({
           <CommandItem onSelect={() => run(onOpenControls)}>
             打开排版与 CSS 片段设置
           </CommandItem>
+          {onOpenRules ? (
+            <CommandItem onSelect={() => run(onOpenRules)}>
+              打开声明式降噪规则
+            </CommandItem>
+          ) : null}
           <CommandItem onSelect={() => run(onOpenImport)}>
             导入 OPML 或添加订阅链接
           </CommandItem>

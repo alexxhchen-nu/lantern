@@ -19,6 +19,23 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-14 00:15 America/Chicago — 阶段 2A：纯本地声明式降噪规则 / Stage 2A: Local-First Declarative Action Rules (`stage2-declarative-action-rules`)
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`openspec/changes/stage2-declarative-action-rules/`](openspec/changes/stage2-declarative-action-rules/proposal.md)
+- 变更 / What changed:
+  1. **规则协议与纯函数引擎 (`packages/protocol`, `packages/feed-engine/src/rules.ts`)**：定义 `ActionRule` / `RuleCondition` 模型，实现按范围（全局/分组/订阅源）与 `all`/`any` 逻辑求值、`<=200` 字符安全正则门禁、新文章批量处置与只读 `previewActionRule` 试运行预览。
+  2. **Dexie v3 持久化与工作区编排 (`packages/storage-dexie`, `packages/app-state`)**：无损升级 Dexie 至 v3（新增 `actionRules` 表），在 `refreshSingleFeed` 入库前自动对新文章执行规则（绝不覆盖既有人工阅读/星标/归档状态），并暴露规则 CRUD、实时预览与显式回溯应用 `applyActionRuleRetroactively`。
+  3. **现代博物规则弹窗 (`apps/web/src/components/ActionRulesDialog.tsx`, `CommandPalette.tsx`, `App.tsx`)**：在侧栏底部与命令面板 `⌘K` 提供安静的规则管理弹窗，编辑期实时显示当前库中命中篇数与样本文档标题，支持一键回溯、启停与删除（零 `transition-all`）。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 12 个测试文件、74 项测试全部通过（`protocol` 3、`storage-dexie` 5、`feed-engine` 13、`proxy` 12、`app-state` 14、`web` 27）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量构建成功；`openspec validate stage2-declarative-action-rules --strict` 通过；`apps/web/src` 扫描零 `transition-all`。
+- 下一步 / Next steps:
+  1. 试看远端 Cloudflare 沙盒预览链接，审阅并合并本 PR 后执行 `/openspec-archive-change`。
+  2. 推进 **Stage 2B · 一键全文提取 (`Readability`)**。
+- PR: 待创建
+
 ## 2026-12-13 23:58 America/Chicago — 品牌视觉标识与朱砂正红配色升级（方向 F + Cinnabar Red）/ Brand Mark & Cinnabar Red Contrast Upgrade
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

@@ -37,6 +37,7 @@ import {
   Inbox,
   LayoutGrid,
   List,
+  ListFilter,
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
@@ -60,6 +61,7 @@ import { HomeSkyView } from "./components/HomeSkyView";
 import { FeedLogo } from "./components/FeedLogo";
 import { LanternMark } from "./components/LanternMark";
 import { ReadingControlsDrawer } from "./components/ReadingControlsDrawer";
+import { ActionRulesDialog } from "./components/ActionRulesDialog";
 import { CommandPalette } from "./components/CommandPalette";
 import { runViewTransition } from "./lib/motion";
 import { getTitleInitial } from "./lib/monogram";
@@ -154,6 +156,7 @@ function LanternShell({
   const resolvedTheme = resolveColorScheme(workspace.colorScheme, systemPrefersDark);
 
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [addFeedOpen, setAddFeedOpen] = useState(false);
   const [manageMode, setManageMode] = useState(false);
@@ -868,6 +871,15 @@ function LanternShell({
                       <RefreshCw
                         className={`lantern-icon-snap h-3.5 w-3.5 ${workspace.isRefreshing ? "animate-spin" : ""}`}
                       />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="打开降噪规则"
+                      title="声明式降噪规则"
+                      onClick={() => setRulesOpen(true)}
+                      className="lantern-press grid h-7 w-7 place-items-center rounded-lg text-[var(--lantern-ink-muted)] hover:bg-[var(--lantern-surface-hover)] hover:text-[var(--lantern-ink-title)]"
+                    >
+                      <ListFilter className="lantern-icon-snap h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
@@ -1609,12 +1621,26 @@ function LanternShell({
           })
         }
         onOpenControls={() => setControlsOpen(true)}
+        onOpenRules={() => setRulesOpen(true)}
         onOpenImport={() => setAddFeedOpen(true)}
         onRefreshAll={() => void workspace.refreshAllFeeds()}
         onExportOpml={handleExportOpml}
         onToggleManage={() => setManageMode((prev) => !prev)}
         onChangeColorScheme={workspace.setColorScheme}
         onChangePreset={workspace.setPreset}
+      />
+
+      <ActionRulesDialog
+        open={rulesOpen}
+        onOpenChange={setRulesOpen}
+        rules={workspace.actionRules}
+        feeds={workspace.feeds}
+        groups={workspace.groups}
+        onSaveRule={workspace.saveActionRule}
+        onToggleRule={workspace.toggleActionRule}
+        onDeleteRule={workspace.deleteActionRule}
+        onPreviewRule={workspace.previewActionRuleMatches}
+        onApplyRetroactively={workspace.applyActionRuleRetroactively}
       />
 
       {statusToast ? (

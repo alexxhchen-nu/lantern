@@ -691,4 +691,60 @@ describe("@lantern/web Stage 1 OpenSpec scenarios", () => {
       expect(screen.getByRole("status").textContent).toContain("feedly.opml");
     });
   });
+
+  it("Scenario: Creating, live-previewing, toggling, and applying a noise-reduction rule in web workspace", async () => {
+    const ports = createWebPorts({ useMemoryStore: true });
+    const sponsorArticle = {
+      ...PACK.articles[0]!,
+      id: "art-sponsor-ui",
+      guid: "guid-sponsor-ui",
+      title: "[Sponsor] Tooling Deal of the Week",
+      isRead: false,
+      isArchived: false
+    };
+    render(
+      <App
+        ports={ports}
+        initialFeeds={PACK.feeds}
+        initialArticles={[sponsorArticle, ...PACK.articles]}
+        search=""
+      />
+    );
+
+    expect(screen.getAllByText("[Sponsor] Tooling Deal of the Week").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByLabelText("打开降噪规则"));
+    await screen.findByText("声明式降噪规则");
+
+    fireEvent.change(screen.getByLabelText("规则名称"), {
+      target: { value: "屏蔽 Sponsor" }
+    });
+    fireEvent.change(screen.getByLabelText("匹配内容 1"), {
+      target: { value: "Sponsor" }
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/当前命中 1 篇文章/)).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "保存规则" }));
+    await screen.findByText("屏蔽 Sponsor");
+
+    fireEvent.click(screen.getByRole("button", { name: "应用到现有文章" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("[Sponsor] Tooling Deal of the Week")).toBeNull();
+    });
+
+    // Toggle and delete rule cleanly
+    fireEvent.click(screen.getByLabelText("打开降噪规则"));
+    const toggle = screen.getByLabelText("启用规则 屏蔽 Sponsor");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(screen.getByLabelText("删除规则 屏蔽 Sponsor"));
+    await waitFor(() => {
+      expect(screen.queryByText("屏蔽 Sponsor")).toBeNull();
+    });
+  });
 });

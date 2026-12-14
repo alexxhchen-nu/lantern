@@ -81,7 +81,10 @@ function createTestStorageAdapter(): StorageAdapter {
     },
     deleteSnippet: async (id) => {
       snippets.delete(id);
-    }
+    },
+    listActionRules: async () => [],
+    upsertActionRule: async () => {},
+    deleteActionRule: async () => {}
   };
 }
 
@@ -422,6 +425,110 @@ describe("@lantern/app-state workspace hydration & refresh scenarios", () => {
       expect(persisted?.title).toBe("SSPAI Curated");
       expect(persisted?.groupId).toBeNull();
     });
+    unmount();
+  });
+
+  it("Scenario: Action rules auto-triage newly ingested articles while preserving manual state and previewing cleanly", async () => {
+    const ruleStorage: StorageAdapter = {
+      ...createTestStorageAdapter()
+    };
+    const storedRules = new Map<string, import("@lantern/protocol").ActionRule>();
+    ruleStorage.listActionRules = async () =>
+      [...storedRules.values()].sort((a, b) => a.sortOrder - b.sortOrder);
+    ruleStorage.upsertActionRule = async (r) => {
+      storedRules.set(r.id, r);
+    };
+    ruleStorage.deleteActionRule = async (id) => {
+      storedRules.delete(id);
+    };
+
+    const existingFeed: Feed = {
+      id: "feed-rules",
+      title: "Noise Feed",
+      rawUrl: "https://example.com/noise.xml",
+      siteUrl: "https://example.com",
+      groupId: "tech",
+      etag: null,
+      lastModified: null,
+      lastFetchedAt: null
+    };
+    await ruleStorage.upsertFeed(existingFeed);
+
+    let pollCount = 0;
+    const fetcher: FeedFetcher = {
+      async fetchFeed() {
+        pollCount += 1;
+        const xml =
+          pollCount === 1
+            ? `<?xml version="1.0"?><rss version="2.0"><channel><title>Noise Feed</title><item><guid>old-1</guid><title>Old Manual Article</title><link>https://example.com/old</link></item></channel></rss>`
+            : `<?xml version="1.0"?><rss version="2.0"><channel><title>Noise Feed</title><item><guid>old-1</guid><title>[AD] Old Manual Article</title><link>https://example.com/old</link></item><item><guid>new-ad</guid><title>[AD] Sponsored Post</title><link>https://example.com/ad</link></item><item><guid>new-rel</guid><title>v2.1 Release Note</title><link>https://example.com/rel</link></item></channel></rss>`;
+        return {
+          status: 200,
+          notModified: false,
+          contentType: "application/xml",
+          bodyBytes: new TextEncoder().encode(xml),
+          etag: null,
+          lastModified: null
+        };
+      }
+    };
+
+    const ports: LanternPorts = { storage: ruleStorage, fetcher, sync: createTestSync() };
+    const { result, unmount } = renderHook(() => useLanternWorkspace({ ports }));
+    await waitFor(() => expect(result.current.isHydrated).toBe(true));
+
+    await act(async () => {
+      await result.current.refreshFeed("feed-rules");
+    });
+
+    const oldId = result.current.articles.find((a) => a.guid === "old-1")!.id;
+    act(() => {
+      result.current.toggleStar(oldId);
+    });
+    expect(result.current.articles.find((a) => a.id === oldId)?.isStarred).toBe(true);
+
+    act(() => {
+      result.current.saveActionRule({
+        name: "Auto archive AD",
+        matchMode: "all",
+        conditions: [{ field: "title", operator: "contains", value: "[AD]" }],
+        actions: ["archive"]
+      });
+      result.current.saveActionRule({
+        name: "Auto mark release read",
+        matchMode: "all",
+        conditions: [{ field: "title", operator: "contains", value: "Release Note" }],
+        actions: ["mark_read"]
+      });
+    });
+
+    await act(async () => {
+      await result.current.refreshFeed("feed-rules");
+    });
+
+    const newAd = result.current.articles.find((a) => a.guid === "new-ad");
+    const newRel = result.current.articles.find((a) => a.guid === "new-rel");
+    const oldStill = result.current.articles.find((a) => a.id === oldId);
+
+    expect(newAd?.isArchived).toBe(true);
+    expect(newRel?.isRead).toBe(true);
+    expect(oldStill?.isStarred).toBe(true);
+    expect(oldStill?.isArchived).toBe(false);
+
+    // Dry-run preview must not mutate
+    const adRule = result.current.actionRules[0]!;
+    const preview = result.current.previewActionRuleMatches(adRule);
+    expect(preview.matchCount).toBe(2);
+    expect(result.current.articles.find((a) => a.id === oldId)?.isArchived).toBe(false);
+
+    // Explicit retroactive apply updates existing non-archived match
+    let updatedCount = 0;
+    act(() => {
+      updatedCount = result.current.applyActionRuleRetroactively(adRule.id);
+    });
+    expect(updatedCount).toBe(1);
+    expect(result.current.articles.find((a) => a.id === oldId)?.isArchived).toBe(true);
+
     unmount();
   });
 });
