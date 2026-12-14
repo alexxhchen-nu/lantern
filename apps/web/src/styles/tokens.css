@@ -15,7 +15,7 @@
   --zgs-museum-soft: #edeff3;
   --zgs-museum-navy: #22356f;
   --zgs-museum-muted: #596893;
-  --zgs-museum-terracotta: #c97b63;
+  --zgs-museum-terracotta: #c83226;
 
   /* Layer B: Stable public semantic tokens (--lantern-*) */
   --lantern-canvas: var(--zgs-pure-white);
@@ -28,7 +28,7 @@
   --lantern-ink-muted: var(--zgs-museum-muted);
   --lantern-accent: var(--zgs-museum-navy);
   --lantern-seal: var(--zgs-museum-terracotta);
-  --lantern-seal-rgb: 201 123 99;
+  --lantern-seal-rgb: 200 50 38;
   --lantern-hairline: rgba(34, 53, 111, 0.1);
   --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
   --lantern-glass-rgb: 255 255 255;
@@ -91,7 +91,8 @@
   --lantern-ink-body: #22356f;
   --lantern-ink-muted: #596893;
   --lantern-accent: #22356f;
-  --lantern-seal: #c97b63;
+  --lantern-seal: #c83226;
+  --lantern-seal-rgb: 200 50 38;
   --lantern-hairline: rgba(34, 53, 111, 0.1);
   --lantern-hairline-strong: rgba(34, 53, 111, 0.16);
   --lantern-glass-rgb: 255 255 255;
@@ -181,8 +182,8 @@
   --lantern-ink-body: #f9f5eb;
   --lantern-ink-muted: #989fb3;
   --lantern-accent: #f9f5eb;
-  --lantern-seal: #d3937e;
-  --lantern-seal-rgb: 211 147 126;
+  --lantern-seal: #f05445;
+  --lantern-seal-rgb: 240 84 69;
   --lantern-hairline: rgba(249, 245, 235, 0.14);
   --lantern-hairline-strong: rgba(249, 245, 235, 0.22);
   --lantern-glass-rgb: 14 20 40;

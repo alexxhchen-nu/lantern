@@ -19,6 +19,24 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 
 ---
 
+## 2026-12-13 23:58 America/Chicago — 品牌视觉标识与朱砂正红配色升级（方向 F + Cinnabar Red）/ Brand Mark & Cinnabar Red Contrast Upgrade
+
+- 作者 / Agent or person: Antigravity（编码代理 / coding agent）
+- 规格 / Spec: [`DESIGN.md`](DESIGN.md)、[`docs/brand-philosophy.md`](docs/brand-philosophy.md)（方向 F「宋韵折纸天灯」配合新东方高对比「朱砂正红」主印色）
+- 变更 / What changed:
+  1. **存档主视觉方向母板 (`docs/brand/lantern-vi-master-f.jpg`)**：锁定方向 F「宋韵折纸天灯（Neo-Song Minimalism）」作为多端延伸参考母板。
+  2. **升级现代博物赤红为朱砂正红 (`apps/web/src/styles/tokens.css`, `apps/web/src/lib/appearance.ts`, `apps/web/src/lib/appearance.test.ts`)**：将 `--lantern-seal` 从偏柔暗的 `#c97b63`/`#d3937e` 升级为高对比 **朱砂正红** `#c83226`（浅色 5.33:1 WCAG AA）与 `#f05445`（深色 5.27:1 WCAG AA），移除旧的 `3.0` 例外，全面执行 `>= 4.5:1` 校验。
+  3. **矢量品牌标识与站点图标 (`apps/web/public/favicon.svg`, `apps/web/src/components/LanternMark.tsx`, `apps/web/index.html`, `apps/web/src/App.tsx`)**：以深靛青 `#0E1428` 月晕底 + 宣纸竹骨孔明灯 + 朱砂正红 `#C83226` 焰火绘制矢量标，替换左侧栏临时「灯」字方块并更新缓存参数 `?v=lantern-f1`。
+  4. **更新设计规范 (`DESIGN.md`)**：同步记录方向 F 品牌标与朱砂正红令牌。
+- 测试 / Tests run + result:
+  1. `mise x -- pnpm typecheck` -> 全仓 `tsc -b` 0 错误通过。
+  2. `mise x -- pnpm test` -> 全仓 6 个工作区包共 11 个测试文件、66 项测试全部通过（`protocol` 3、`proxy` 12、`storage-dexie` 4、`feed-engine` 8、`app-state` 13、`web` 26）。
+  3. `mise x -- pnpm build` -> 6 个工作区包全量生产构建成功；`apps/web/src` 扫描零 `transition-all`。
+- 下一步 / Next steps:
+  1. 审阅并合并本 PR 后，带着 `VITE_PROXY_URL` 重建并重新部署 `lantern-web`。
+  2. 如需后续活动海报/App Store 图继续复用本视觉，可将方向 F 配色与版式存为 `looks-bakery` 配方。
+- PR: [#28](https://github.com/alexxhchen-nu/lantern/pull/28)
+
 ## 2026-12-13 11:16 America/Chicago — 支持直接上传 .opml/.xml 文件导入订阅 / Native .opml/.xml File Upload Import
 
 - 作者 / Agent or person: Antigravity（编码代理 / coding agent）

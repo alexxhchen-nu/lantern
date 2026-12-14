@@ -110,9 +110,9 @@ describe("Layer 1 appearance palettes, persistence, and DOM sync", () => {
         expect(contrastRatio(p.primaryForeground, p.accent)).toBeGreaterThanOrEqual(4.5);
 
         if (preset.id === "museum") {
-          // Terracotta seal (#C97B63 / #D3937E) is restricted strictly to non-text dot & star icons
+          // Cinnabar red seal (#C83226 / #F05445) meets full WCAG AA >= 4.5:1 while staying distinct from primary ink
           expect([p.inkTitle, p.inkBody, p.inkMuted, p.accent]).not.toContain(p.seal);
-          expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(3.0);
+          expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(4.5);
         } else {
           expect(contrastRatio(p.seal, p.canvas)).toBeGreaterThanOrEqual(4.5);
         }
