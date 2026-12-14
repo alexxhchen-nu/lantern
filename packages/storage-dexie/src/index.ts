@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
+  ActionRule,
   Article,
   Feed,
   Group,
@@ -12,6 +13,7 @@ export class LanternDexieDatabase extends Dexie {
   feeds!: EntityTable<Feed, "id">;
   articles!: EntityTable<Article, "id">;
   snippets!: EntityTable<ThemeSnippet, "id">;
+  actionRules!: EntityTable<ActionRule, "id">;
 
   constructor(name = "lantern-local-db") {
     super(name);
@@ -38,6 +40,13 @@ export class LanternDexieDatabase extends Dexie {
             }
           })
       );
+    this.version(3).stores({
+      groups: "id, parentId, sortOrder",
+      feeds: "id, rawUrl, groupId",
+      articles: "id, feedId, publishedAt, isRead, isStarred, isArchived",
+      snippets: "id, enabled",
+      actionRules: "id, enabled, sortOrder"
+    });
   }
 }
 
@@ -108,6 +117,13 @@ export function createDexieStorageAdapter(
     },
     deleteSnippet: async (snippetId) => {
       await db.snippets.delete(snippetId);
+    },
+    listActionRules: () => db.actionRules.orderBy("sortOrder").toArray(),
+    upsertActionRule: async (rule) => {
+      await db.actionRules.put(rule);
+    },
+    deleteActionRule: async (ruleId) => {
+      await db.actionRules.delete(ruleId);
     }
   };
 }
@@ -120,12 +136,16 @@ export function createMemoryStorageAdapter(initial?: {
   feeds?: Feed[];
   articles?: Article[];
   snippets?: ThemeSnippet[];
+  actionRules?: ActionRule[];
 }): StorageAdapter {
   const groups = new Map<string, Group>((initial?.groups ?? []).map((g) => [g.id, g]));
   const feeds = new Map<string, Feed>((initial?.feeds ?? []).map((f) => [f.id, f]));
   const articles = new Map<string, Article>((initial?.articles ?? []).map((a) => [a.id, a]));
   const snippets = new Map<string, ThemeSnippet>(
     (initial?.snippets ?? []).map((s) => [s.id, s])
+  );
+  const actionRules = new Map<string, ActionRule>(
+    (initial?.actionRules ?? []).map((r) => [r.id, r])
   );
 
   return {
@@ -196,6 +216,14 @@ export function createMemoryStorageAdapter(initial?: {
     },
     deleteSnippet: async (snippetId) => {
       snippets.delete(snippetId);
+    },
+    listActionRules: async () =>
+      [...actionRules.values()].sort((a, b) => a.sortOrder - b.sortOrder),
+    upsertActionRule: async (rule) => {
+      actionRules.set(rule.id, rule);
+    },
+    deleteActionRule: async (ruleId) => {
+      actionRules.delete(ruleId);
     }
   };
 }

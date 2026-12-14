@@ -1,5 +1,16 @@
-import type { Article, Feed, FeedFetcher, StorageAdapter, SyncAdapter } from "@lantern/protocol";
-import { DEFAULT_RSSHUB_INSTANCE, parseFeedBytes } from "@lantern/feed-engine";
+import type {
+  ActionRule,
+  Article,
+  Feed,
+  FeedFetcher,
+  StorageAdapter,
+  SyncAdapter
+} from "@lantern/protocol";
+import {
+  DEFAULT_RSSHUB_INSTANCE,
+  evaluateRulesOnArticles,
+  parseFeedBytes
+} from "@lantern/feed-engine";
 
 export const MAX_REFRESH_CONCURRENCY = 4;
 
@@ -50,11 +61,13 @@ export async function refreshSingleFeed({
   feed,
   ports,
   rsshubInstance = DEFAULT_RSSHUB_INSTANCE,
+  actionRules,
   now = Date.now()
 }: {
   feed: Feed;
   ports: Pick<LanternSyncPorts, "storage" | "fetcher">;
   rsshubInstance?: string;
+  actionRules?: readonly ActionRule[];
   now?: number;
 }): Promise<RefreshFeedOutcome> {
   try {
@@ -114,8 +127,15 @@ export async function refreshSingleFeed({
       lastFetchedAt: now
     };
 
+    const rules = actionRules ?? (await ports.storage.listActionRules());
+    const triagedArticles = evaluateRulesOnArticles(
+      parsed.articles,
+      rules,
+      updatedFeed.groupId
+    );
+
     await ports.storage.upsertFeed(updatedFeed);
-    await ports.storage.upsertArticles(parsed.articles);
+    await ports.storage.upsertArticles(triagedArticles);
     const mergedArticles = await ports.storage.listArticles(feed.id);
 
     return {

@@ -35,12 +35,15 @@ describe("@lantern/protocol contracts", () => {
       "listArticles",
       "toggleArticleArchive",
       "listSnippets",
-      "deleteSnippet"
+      "deleteSnippet",
+      "listActionRules",
+      "upsertActionRule",
+      "deleteActionRule"
     ];
     expect(health.ok).toBe(true);
     expect(proxyErr.ok).toBe(false);
     expect(syncStatus.status).toBe("error");
-    expect(adapterKeys).toHaveLength(8);
+    expect(adapterKeys).toHaveLength(11);
   });
 
   it("models AppearancePreferences Layer 1 theme and glass contract fields", () => {

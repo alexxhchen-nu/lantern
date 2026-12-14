@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
+import Dexie from "dexie";
 import { describe, expect, it } from "vitest";
-import type { Article, Feed, StorageAdapter } from "@lantern/protocol";
+import type { ActionRule, Article, Feed, StorageAdapter } from "@lantern/protocol";
 import {
   createDexieStorageAdapter,
   createMemoryStorageAdapter,
@@ -98,6 +99,33 @@ async function runAdapterScenarios(createAdapter: () => StorageAdapter) {
   expect(await store.listSnippets()).toHaveLength(1);
   await store.deleteSnippet("s1");
   expect(await store.listSnippets()).toEqual([]);
+
+  // Declarative ActionRule CRUD and sortOrder ordering
+  const r2: ActionRule = {
+    id: "rule-2",
+    name: "Second",
+    enabled: true,
+    sortOrder: 2,
+    matchMode: "all",
+    conditions: [{ field: "title", operator: "contains", value: "AD" }],
+    actions: ["archive"],
+    createdAt: 1000,
+    updatedAt: 1000
+  };
+  const r1: ActionRule = {
+    ...r2,
+    id: "rule-1",
+    name: "First",
+    sortOrder: 1,
+    actions: ["mark_read"]
+  };
+  await store.upsertActionRule(r2);
+  await store.upsertActionRule(r1);
+  expect((await store.listActionRules()).map((r) => r.id)).toEqual(["rule-1", "rule-2"]);
+  await store.deleteActionRule("rule-1");
+  expect((await store.listActionRules()).map((r) => r.id)).toEqual(["rule-2"]);
+  await store.deleteActionRule("rule-2");
+  expect(await store.listActionRules()).toEqual([]);
 }
 
 describe("@lantern/storage-dexie OpenSpec scenarios", () => {
@@ -125,6 +153,57 @@ describe("@lantern/storage-dexie OpenSpec scenarios", () => {
         await runAdapterScenarios(() => createDexieStorageAdapter(db));
       } finally {
         db.close();
+      }
+    },
+    20_000
+  );
+
+  it(
+    "Scenario: Existing workspace data survives Dexie v2 to v3 migration and persists action rules",
+    async () => {
+      const dbName = `lantern-v2-v3-${Date.now()}`;
+      const legacyDb = new Dexie(dbName);
+      legacyDb.version(1).stores({
+        groups: "id, parentId, sortOrder",
+        feeds: "id, rawUrl, groupId",
+        articles: "id, feedId, publishedAt, isRead, isStarred",
+        snippets: "id, enabled"
+      });
+      legacyDb.version(2).stores({
+        groups: "id, parentId, sortOrder",
+        feeds: "id, rawUrl, groupId",
+        articles: "id, feedId, publishedAt, isRead, isStarred, isArchived",
+        snippets: "id, enabled"
+      });
+      await legacyDb.open();
+      await legacyDb.table("feeds").put(sampleFeed("f-mig"));
+      await legacyDb.table("articles").put(
+        sampleArticle("a-mig", "f-mig", { isStarred: true, isArchived: true })
+      );
+      legacyDb.close();
+
+      const upgradedDb = new LanternDexieDatabase(dbName);
+      try {
+        const store = createDexieStorageAdapter(upgradedDb);
+        expect((await store.listFeeds()).map((f) => f.id)).toEqual(["f-mig"]);
+        const migratedArticle = (await store.listArticles("f-mig"))[0];
+        expect(migratedArticle?.isStarred).toBe(true);
+        expect(migratedArticle?.isArchived).toBe(true);
+
+        await store.upsertActionRule({
+          id: "rule-mig",
+          name: "Filter Sponsor",
+          enabled: true,
+          sortOrder: 1,
+          matchMode: "all",
+          conditions: [{ field: "title", operator: "contains", value: "Sponsor" }],
+          actions: ["archive"],
+          createdAt: 1000,
+          updatedAt: 1000
+        });
+        expect((await store.listActionRules()).map((r) => r.id)).toEqual(["rule-mig"]);
+      } finally {
+        upgradedDb.close();
       }
     },
     20_000

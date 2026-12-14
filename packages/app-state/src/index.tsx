@@ -9,6 +9,7 @@ import {
   type ReactNode
 } from "react";
 import type {
+  ActionRule,
   AppearancePreferences,
   Article,
   ColorSchemePreference,
@@ -18,13 +19,26 @@ import type {
   Group,
   ReaderBodyFont,
   ResolvedColorScheme,
+  RuleActionType,
+  RuleCondition,
+  RuleField,
+  RuleMatchMode,
+  RuleOperator,
   StorageAdapter,
   SyncAdapter,
   ThemePreset,
   ThemeSnippet,
   TimelineLayout
 } from "@lantern/protocol";
-import { DEFAULT_RSSHUB_INSTANCE, resolveFeedUrl, serializeOpml } from "@lantern/feed-engine";
+import {
+  DEFAULT_RSSHUB_INSTANCE,
+  matchesActionRule,
+  previewActionRule,
+  resolveFeedUrl,
+  serializeOpml,
+  validateRuleCondition,
+  type ActionRulePreview
+} from "@lantern/feed-engine";
 import {
   CURATED_STARTER_PACKS,
   parseSubscriptionsInput,
@@ -36,13 +50,22 @@ export {
   CURATED_STARTER_PACKS,
   DEFAULT_RSSHUB_INSTANCE,
   parseSubscriptionsInput,
+  previewActionRule,
   resolveFeedUrl,
   serializeOpml,
+  validateRuleCondition,
+  type ActionRule,
+  type ActionRulePreview,
   type AppearancePreferences,
   type ColorSchemePreference,
   type Group,
   type ReaderBodyFont,
   type ResolvedColorScheme,
+  type RuleActionType,
+  type RuleCondition,
+  type RuleField,
+  type RuleMatchMode,
+  type RuleOperator,
   type StarterPack,
   type ThemePreset,
   type TimelineLayout
@@ -235,10 +258,22 @@ export interface LanternWorkspaceInitial {
   feeds?: readonly Feed[];
   articles?: readonly Article[];
   snippets?: readonly ThemeSnippet[];
+  actionRules?: readonly ActionRule[];
   initialView?: SmartView;
   initialAppearance?: Partial<AppearancePreferences>;
   ports?: LanternPorts;
   rsshubInstance?: string;
+}
+
+export interface SaveActionRuleInput {
+  id?: string;
+  name: string;
+  enabled?: boolean;
+  matchMode: RuleMatchMode;
+  conditions: RuleCondition[];
+  actions: RuleActionType[];
+  feedIds?: string[];
+  groupIds?: string[];
 }
 
 const STARTER_GROUP_LABELS: Record<string, string> = {
@@ -288,7 +323,8 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     (initial.groups?.length ?? 0) > 0 ||
     (initial.feeds?.length ?? 0) > 0 ||
     (initial.articles?.length ?? 0) > 0 ||
-    (initial.snippets?.length ?? 0) > 0;
+    (initial.snippets?.length ?? 0) > 0 ||
+    (initial.actionRules?.length ?? 0) > 0;
 
   const [groups, setGroups] = useState<Group[]>(() => [...(initial.groups ?? [])]);
   const [feeds, setFeeds] = useState<Feed[]>(() => [...(initial.feeds ?? [])]);
@@ -321,6 +357,9 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   const [snippets, setSnippets] = useState<ThemeSnippet[]>(() => [
     ...(initial.snippets ?? [])
   ]);
+  const [actionRules, setActionRules] = useState<ActionRule[]>(() => [
+    ...(initial.actionRules ?? [])
+  ]);
   const [isHydrated, setIsHydrated] = useState<boolean>(
     () => !resolvedPorts || hasInitialSeed
   );
@@ -335,6 +374,8 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
   articlesRef.current = articles;
   const snippetsRef = useRef(snippets);
   snippetsRef.current = snippets;
+  const actionRulesRef = useRef(actionRules);
+  actionRulesRef.current = actionRules;
   const rsshubRef = useRef(initial.rsshubInstance ?? DEFAULT_RSSHUB_INSTANCE);
   rsshubRef.current = initial.rsshubInstance ?? DEFAULT_RSSHUB_INSTANCE;
 
@@ -347,23 +388,27 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     let cancelled = false;
     void (async () => {
       try {
-        const [storedGroups, storedFeeds, storedArticles, storedSnippets] = await Promise.all([
-          resolvedPorts.storage.listGroups(),
-          resolvedPorts.storage.listFeeds(),
-          resolvedPorts.storage.listArticles(),
-          resolvedPorts.storage.listSnippets()
-        ]);
+        const [storedGroups, storedFeeds, storedArticles, storedSnippets, storedRules] =
+          await Promise.all([
+            resolvedPorts.storage.listGroups(),
+            resolvedPorts.storage.listFeeds(),
+            resolvedPorts.storage.listArticles(),
+            resolvedPorts.storage.listSnippets(),
+            resolvedPorts.storage.listActionRules()
+          ]);
         if (cancelled) return;
         if (
           storedGroups.length > 0 ||
           storedFeeds.length > 0 ||
           storedArticles.length > 0 ||
-          storedSnippets.length > 0
+          storedSnippets.length > 0 ||
+          storedRules.length > 0
         ) {
           setGroups(storedGroups);
           setFeeds(storedFeeds);
           setArticles(storedArticles);
           setSnippets(storedSnippets);
+          setActionRules(storedRules);
           setSelectedArticleId((prev) => prev ?? storedArticles[0]?.id ?? null);
         }
       } catch {
@@ -758,6 +803,138 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     [resolvedPorts]
   );
 
+  const saveActionRule = useCallback(
+    (input: SaveActionRuleInput): ActionRule => {
+      const now = Date.now();
+      const existing = input.id
+        ? actionRulesRef.current.find((r) => r.id === input.id)
+        : undefined;
+      const maxOrder = actionRulesRef.current.reduce(
+        (max, r) => Math.max(max, r.sortOrder),
+        0
+      );
+      const next: ActionRule = {
+        id:
+          existing?.id ??
+          input.id ??
+          `rule-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: input.name.trim() || "未命名规则",
+        enabled: input.enabled ?? existing?.enabled ?? true,
+        sortOrder: existing?.sortOrder ?? maxOrder + 1,
+        matchMode: input.matchMode,
+        conditions: input.conditions,
+        actions: input.actions,
+        feedIds: input.feedIds?.length ? [...input.feedIds] : undefined,
+        groupIds: input.groupIds?.length ? [...input.groupIds] : undefined,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now
+      };
+      const nextRules = existing
+        ? actionRulesRef.current.map((r) => (r.id === next.id ? next : r))
+        : [...actionRulesRef.current, next];
+      actionRulesRef.current = nextRules;
+      setActionRules(nextRules);
+      void resolvedPorts?.storage.upsertActionRule(next).catch(() => {});
+      return next;
+    },
+    [resolvedPorts]
+  );
+
+  const toggleActionRule = useCallback(
+    (ruleId: string) => {
+      const target = actionRulesRef.current.find((r) => r.id === ruleId);
+      if (!target) return;
+      const updated: ActionRule = {
+        ...target,
+        enabled: !target.enabled,
+        updatedAt: Date.now()
+      };
+      const nextRules = actionRulesRef.current.map((r) => (r.id === ruleId ? updated : r));
+      actionRulesRef.current = nextRules;
+      setActionRules(nextRules);
+      void resolvedPorts?.storage.upsertActionRule(updated).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const deleteActionRule = useCallback(
+    (ruleId: string) => {
+      const nextRules = actionRulesRef.current.filter((r) => r.id !== ruleId);
+      actionRulesRef.current = nextRules;
+      setActionRules(nextRules);
+      void resolvedPorts?.storage.deleteActionRule(ruleId).catch(() => {});
+    },
+    [resolvedPorts]
+  );
+
+  const previewActionRuleMatches = useCallback(
+    (draft: ActionRule): ActionRulePreview =>
+      previewActionRule(draft, articlesRef.current, feedsRef.current),
+    []
+  );
+
+  const applyActionRuleRetroactively = useCallback(
+    (ruleId: string): number => {
+      const rule = actionRulesRef.current.find((r) => r.id === ruleId);
+      if (!rule || rule.actions.length === 0) return 0;
+
+      const feedGroupById = new Map<string, string | null>();
+      for (const feed of feedsRef.current) {
+        feedGroupById.set(feed.id, feed.groupId);
+      }
+
+      const activeRule: ActionRule = { ...rule, enabled: true };
+      const wantsRead = rule.actions.includes("mark_read");
+      const wantsStar = rule.actions.includes("star");
+      const wantsArchive = rule.actions.includes("archive");
+      let updatedCount = 0;
+
+      const nextArticles = articlesRef.current.map((article) => {
+        if (!matchesActionRule(article, activeRule, feedGroupById.get(article.feedId))) {
+          return article;
+        }
+        const nextRead = wantsRead ? true : article.isRead;
+        const nextStarred = wantsStar ? true : article.isStarred;
+        const nextArchived = wantsArchive ? true : Boolean(article.isArchived);
+        const changed =
+          nextRead !== article.isRead ||
+          nextStarred !== article.isStarred ||
+          nextArchived !== Boolean(article.isArchived);
+
+        if (!changed) return article;
+        updatedCount += 1;
+
+        if (resolvedPorts) {
+          if (nextRead !== article.isRead) {
+            void resolvedPorts.storage.markArticleRead(article.id, nextRead).catch(() => {});
+          }
+          if (nextStarred !== article.isStarred) {
+            void resolvedPorts.storage.toggleArticleStar(article.id, nextStarred).catch(() => {});
+          }
+          if (nextArchived !== Boolean(article.isArchived)) {
+            void resolvedPorts.storage
+              .toggleArticleArchive(article.id, nextArchived)
+              .catch(() => {});
+          }
+        }
+
+        return {
+          ...article,
+          isRead: nextRead,
+          isStarred: nextStarred,
+          isArchived: nextArchived
+        };
+      });
+
+      if (updatedCount > 0) {
+        articlesRef.current = nextArticles;
+        setArticles(nextArticles);
+      }
+      return updatedCount;
+    },
+    [resolvedPorts]
+  );
+
   const syncSingleFeedAndApply = useCallback(
     async (feed: Feed) => {
       if (!resolvedPorts) return;
@@ -769,7 +946,8 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
       const outcome = await refreshSingleFeed({
         feed,
         ports: resolvedPorts,
-        rsshubInstance: rsshubRef.current
+        rsshubInstance: rsshubRef.current,
+        actionRules: actionRulesRef.current
       });
 
       if (outcome.error) {
@@ -865,6 +1043,12 @@ export function useLanternWorkspace(initial: LanternWorkspaceInitial = {}) {
     toggleSnippet,
     updateSnippetCss,
     removeSnippet,
+    actionRules,
+    saveActionRule,
+    toggleActionRule,
+    deleteActionRule,
+    previewActionRuleMatches,
+    applyActionRuleRetroactively,
     toggleRead,
     toggleStar,
     toggleArchive,

@@ -34,3 +34,13 @@ export {
   type OpmlFeedEntry,
   type ParsedOpmlResult
 } from "./opml.js";
+export {
+  MAX_RULE_REGEX_LENGTH,
+  applyRulesToArticle,
+  evaluateRulesOnArticles,
+  matchesActionRule,
+  previewActionRule,
+  validateRuleCondition,
+  type ActionRulePreview,
+  type RuleConditionValidation
+} from "./rules.js";

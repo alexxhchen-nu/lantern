@@ -65,6 +65,32 @@ export interface FeedFetcher {
   fetchFeed(req: FetchFeedRequest): Promise<FetchFeedResponse>;
 }
 
+export type RuleField = "title" | "summary" | "author" | "url";
+export type RuleOperator = "contains" | "not_contains" | "starts_with" | "regex";
+export type RuleMatchMode = "all" | "any";
+export type RuleActionType = "mark_read" | "star" | "archive";
+
+export interface RuleCondition {
+  field: RuleField;
+  operator: RuleOperator;
+  value: string;
+  caseSensitive?: boolean;
+}
+
+export interface ActionRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  sortOrder: number;
+  matchMode: RuleMatchMode;
+  conditions: RuleCondition[];
+  actions: RuleActionType[];
+  feedIds?: string[];
+  groupIds?: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface StorageAdapter {
   listGroups(): Promise<Group[]>;
   upsertGroup(group: Group): Promise<void>;
@@ -80,6 +106,9 @@ export interface StorageAdapter {
   listSnippets(): Promise<ThemeSnippet[]>;
   upsertSnippet(snippet: ThemeSnippet): Promise<void>;
   deleteSnippet(snippetId: string): Promise<void>;
+  listActionRules(): Promise<ActionRule[]>;
+  upsertActionRule(rule: ActionRule): Promise<void>;
+  deleteActionRule(ruleId: string): Promise<void>;
 }
 
 export type FeedSyncState = "idle" | "syncing" | "error";
