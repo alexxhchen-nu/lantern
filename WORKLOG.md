@@ -34,7 +34,7 @@ Newest first. Append an entry at the top before finishing a session or a PR.
 - 下一步 / Next steps:
   1. 审阅并合并本 PR 后，带着 `VITE_PROXY_URL` 重建并重新部署 `lantern-web`。
   2. 如需后续活动海报/App Store 图继续复用本视觉，可将方向 F 配色与版式存为 `looks-bakery` 配方。
-- PR: 待创建
+- PR: [#28](https://github.com/alexxhchen-nu/lantern/pull/28)
 
 ## 2026-12-13 11:16 America/Chicago — 支持直接上传 .opml/.xml 文件导入订阅 / Native .opml/.xml File Upload Import
 
